@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Efinix")(type "KiCad")(uri "${KIPRJMOD}/Efinix.kicad_sym")(options "")(descr ""))
+)
