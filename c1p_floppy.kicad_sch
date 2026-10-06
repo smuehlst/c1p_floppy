@@ -11319,10 +11319,6 @@
 		(uuid "8a656248-a33d-4c72-b341-2b6865af5788")
 	)
 	(no_connect
-		(at 154.94 172.72)
-		(uuid "8e40586d-140e-45f8-b214-17e155d1a316")
-	)
-	(no_connect
 		(at 397.51 146.05)
 		(uuid "8fdd2d54-052f-444f-9cbf-eab2e3d29106")
 	)
@@ -13318,13 +13314,33 @@
 	)
 	(wire
 		(pts
-			(xy 327.66 165.1) (xy 289.56 165.1)
+			(xy 314.96 165.1) (xy 289.56 165.1)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "4300fb17-d184-4683-a2ed-75cbfd16ab58")
+	)
+	(wire
+		(pts
+			(xy 327.66 165.1) (xy 322.58 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bff412bd-4a96-410b-837e-62373573fa80")
+	)
+	(wire
+		(pts
+			(xy 154.94 172.72) (xy 158.75 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdcf1ca4-f012-4e5a-b94b-f4d67926dbb8")
 	)
 	(wire
 		(pts
@@ -19206,6 +19222,26 @@
 		)
 		(uuid "52023561-95f1-4b06-905a-45489bf578e7")
 	)
+	(label "T_CLK12M"
+		(at 158.75 172.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4cd9d973-d270-4131-acb5-184dcf592175")
+	)
+	(label "T_CLK12M"
+		(at 327.66 148.59 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f5d89659-d0e9-4180-8a4b-0196f1e665ef")
+	)
 	(label "TESTN"
 		(at 158.75 168.91 0)
 		(effects
@@ -21424,6 +21460,74 @@
 			(project "c1p_floppy"
 				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
 					(reference "Q4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 318.77 165.1 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "1b864b93-2496-4385-bb43-7a8f866e8e22")
+		(property "Reference" "R36"
+			(at 318.77 158.75 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 318.77 161.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 318.77 166.878 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 318.77 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 318.77 165.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "69008cdf-4257-4be1-8315-d09246a281b6")
+		)
+		(pin "2"
+			(uuid "b36e2966-a882-43c9-ad0b-f89accb54d78")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R36")
 					(unit 1)
 				)
 			)
