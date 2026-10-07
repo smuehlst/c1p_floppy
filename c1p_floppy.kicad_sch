@@ -10231,6 +10231,12 @@
 		(uuid "fb07fe20-0cb8-4497-8751-7227c9c3b62b")
 	)
 	(junction
+		(at 551.18 285.75)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d27966bc-4b96-4a46-90be-2d3a66d7589e")
+	)
+	(junction
 		(at 570.23 303.53)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -10265,12 +10271,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "068d85fd-000d-4fbe-8b0d-ada7954914fb")
-	)
-	(junction
-		(at 194.31 100.33)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0792583e-f49b-452f-91d3-1c895eae12f9")
 	)
 	(junction
 		(at 45.72 360.68)
@@ -11287,10 +11287,6 @@
 		(uuid "34dd67b9-e27b-4b6c-9df0-7fb04b1b213f")
 	)
 	(no_connect
-		(at 45.72 232.41)
-		(uuid "4b1a91a0-a846-4403-9a12-0c115ddb7aff")
-	)
-	(no_connect
 		(at 154.94 233.68)
 		(uuid "4fff4704-54cc-40a8-8d8c-c8789e279738")
 	)
@@ -11315,10 +11311,6 @@
 		(uuid "6be924f6-400b-491f-8a6d-607dfba6dbd8")
 	)
 	(no_connect
-		(at 397.51 87.63)
-		(uuid "6c65574d-d7a7-4f51-ae7d-585dda93b4d4")
-	)
-	(no_connect
 		(at 45.72 217.17)
 		(uuid "706e252e-c936-4ec7-b5fc-c313c0116bbe")
 	)
@@ -11337,10 +11329,6 @@
 	(no_connect
 		(at 154.94 229.87)
 		(uuid "9311a982-3b49-421d-bccc-d511b9777c08")
-	)
-	(no_connect
-		(at 397.51 85.09)
-		(uuid "9834baf5-be0a-486d-aade-ac285e4bb19d")
 	)
 	(no_connect
 		(at 45.72 213.36)
@@ -11405,10 +11393,6 @@
 	(no_connect
 		(at 45.72 240.03)
 		(uuid "eedf45aa-5e32-40e8-998e-03ea45fa3eb4")
-	)
-	(no_connect
-		(at 45.72 175.26)
-		(uuid "fd26221b-ec1a-495b-b57b-4f4aa46433b1")
 	)
 	(no_connect
 		(at 397.51 115.57)
@@ -12703,16 +12687,6 @@
 			(type default)
 		)
 		(uuid "2dd2a43c-51fe-45e9-9f0d-a1b6d19fa2b4")
-	)
-	(wire
-		(pts
-			(xy 209.55 100.33) (xy 194.31 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ded6a58-6194-46e0-805b-759e78d95f35")
 	)
 	(wire
 		(pts
@@ -15793,6 +15767,96 @@
 			(type default)
 		)
 		(uuid "a0fd05da-6587-4d11-a2ae-bbc21300335f")
+	)
+	(wire
+		(pts
+			(xy 35.56 175.26) (xy 45.72 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4557b0bd-5330-448c-8058-cbd2c1254519")
+	)
+	(wire
+		(pts
+			(xy 35.56 232.41) (xy 45.72 232.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e8b6705-cb69-4872-baef-e9880d8c861f")
+	)
+	(wire
+		(pts
+			(xy 551.18 285.75) (xy 551.18 294.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5138a366-d029-46d6-ae13-702d78412dda")
+	)
+	(wire
+		(pts
+			(xy 549.91 294.64) (xy 551.18 294.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "694decfc-761e-4975-a20d-c87bcfefcbd0")
+	)
+	(wire
+		(pts
+			(xy 535.94 294.64) (xy 542.29 294.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23f22896-0394-48aa-ae0f-e3bd78141a40")
+	)
+	(wire
+		(pts
+			(xy 397.51 85.09) (xy 410.21 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5126943e-0559-4c35-a22e-134d7c05d978")
+	)
+	(wire
+		(pts
+			(xy 417.83 85.09) (xy 420.37 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b480eee-5f3f-4130-9c63-0a7014d570cd")
+	)
+	(wire
+		(pts
+			(xy 397.51 87.63) (xy 410.21 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0abf5221-e257-43e6-924c-ce8dc2370c42")
+	)
+	(wire
+		(pts
+			(xy 417.83 87.63) (xy 420.37 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6b5a929-fa05-44c5-9c1d-318e05f538c6")
 	)
 	(wire
 		(pts
@@ -19404,6 +19468,66 @@
 		)
 		(uuid "44b1af86-5d46-4b15-84f3-0d42bb9fad34")
 	)
+	(label "SS_N"
+		(at 35.56 175.26 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ccee6c39-e9dc-4fde-a87a-327aeaec03a6")
+	)
+	(label "SS_N"
+		(at 35.56 232.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "242c0e3e-d8ca-4c9c-a021-8dee492a1bd0")
+	)
+	(label "SS_N"
+		(at 535.94 294.64 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5e6d50b1-73be-4cab-a535-e6402cdd0247")
+	)
+	(label "RESET"
+		(at 420.37 85.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "641fb700-db0d-4009-ad96-f13e7614ed0b")
+	)
+	(label "SS_N"
+		(at 420.37 87.63 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "42be0501-3e1a-4ec1-9bab-9d5d5e3c8707")
+	)
+	(label "VCCIO"
+		(at 209.55 100.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "64f01bb8-962a-4e64-b7e2-dc239c3e4f54")
+	)
 	(label "CBSEL1"
 		(at 554.99 364.49 0)
 		(effects
@@ -22315,6 +22439,209 @@
 			(project "c1p_floppy"
 				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
 					(reference "#PWR053")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 546.1 294.64 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3c1e4f1c-36c3-4031-a457-a9096624b987")
+		(property "Reference" "R41"
+			(at 546.1 288.29 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10K"
+			(at 546.1 290.83 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 546.1 296.418 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 546.1 294.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 546.1 294.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4e347170-c116-43bd-a3a4-ef27474c9718")
+		)
+		(pin "2"
+			(uuid "7341f026-cef1-41f6-9c05-988f24c90f4e")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 414.02 85.09 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e61fbf9e-a2f1-43b3-af58-6cc1a29e2541")
+		(property "Reference" "R42"
+			(at 414.02 78.74 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1K"
+			(at 414.02 81.28 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 414.02 86.868 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 414.02 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 414.02 85.09 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "41edc6a3-40f8-4f5f-bba9-311c3bc0803c")
+		)
+		(pin "2"
+			(uuid "b52a24d3-73aa-444e-ba44-8c6f492018a6")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R42")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 414.02 87.63 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c553e76f-77d1-45ff-a480-56e261597b70")
+		(property "Reference" "R43"
+			(at 414.02 91.44 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1K"
+			(at 414.02 93.98 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 414.02 89.408 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 414.02 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 414.02 87.63 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "6316d7f9-0da3-46b7-94d6-2b1bec923393")
+		)
+		(pin "2"
+			(uuid "3ca98598-507c-4ccc-bb76-0a77893e0154")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R43")
 					(unit 1)
 				)
 			)
@@ -26860,7 +27187,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100K"
+		(property "Value" "10K"
 			(at 212.09 107.9499 0)
 			(effects
 				(font
@@ -29392,7 +29719,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF"
+		(property "Value" "100nF"
 			(at 201.93 129.5399 0)
 			(effects
 				(font

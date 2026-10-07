@@ -1,0 +1,35 @@
+{
+    "name": "C1P Floppy Board (FT4232H)",
+    "programmer": {
+        "programmer_type": "ftdi_program",
+        "supported_mode": ["JTAG", "SPI Active using JTAG Bridge"]
+    },
+    "usb": {
+        "vid": "0x0403",
+        "pid": "0x6011",
+        "device_type": "ft4232h"
+    },
+    "pinout": {
+        "CBUS0": "",
+        "CBUS1": "",
+        "CBUS2": "",
+        "CCK": "",
+        "CDI0": "",
+        "CDI1": "",
+        "CDI2": "",
+        "CDI3": "",
+        "SS": "FTDI_BDBUS5",
+        "CRESET_N": "FTDI_BDBUS4",
+        "CONDONE": "",
+        "HOLD": "",
+        "TCK": "FTDI_BDBUS0",
+        "TDI": "FTDI_BDBUS1",
+        "TDO": "FTDI_BDBUS2",
+        "TMS": "FTDI_BDBUS3",
+        "JTAG_SET": ""
+    },
+    "init": {
+        "val": "",
+        "dir": ""
+    }
+}
