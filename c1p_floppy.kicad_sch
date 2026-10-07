@@ -10213,12 +10213,6 @@
 		(uuid "68584232-75ed-49fb-baf9-fb09094e323d")
 	)
 	(junction
-		(at 570.23 364.49)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "38e3672b-53ad-4186-94d7-53c26a9acc0e")
-	)
-	(junction
 		(at 29.21 25.4)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -10235,6 +10229,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d27966bc-4b96-4a46-90be-2d3a66d7589e")
+	)
+	(junction
+		(at 551.18 294.64)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "34e3caa5-8204-4d31-b9bf-7752c7ab9293")
 	)
 	(junction
 		(at 570.23 303.53)
@@ -15770,6 +15770,36 @@
 	)
 	(wire
 		(pts
+			(xy 551.18 294.64) (xy 551.18 303.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5152d1e5-def7-4396-9101-4fdaaefab41a")
+	)
+	(wire
+		(pts
+			(xy 549.91 303.53) (xy 551.18 303.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad54c3d4-7e17-4a0f-b30e-e1243927cde2")
+	)
+	(wire
+		(pts
+			(xy 535.94 303.53) (xy 542.29 303.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77e937b7-c4f4-465d-b74e-09c65d49f2aa")
+	)
+	(wire
+		(pts
 			(xy 35.56 175.26) (xy 45.72 175.26)
 		)
 		(stroke
@@ -15857,36 +15887,6 @@
 			(type default)
 		)
 		(uuid "b6b5a929-fa05-44c5-9c1d-318e05f538c6")
-	)
-	(wire
-		(pts
-			(xy 570.23 364.49) (xy 570.23 374.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "245c891f-19be-46b0-9867-42de5bedd130")
-	)
-	(wire
-		(pts
-			(xy 554.99 374.65) (xy 561.34 374.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "83299c1d-c28a-44f6-a093-7bd1bbab89c3")
-	)
-	(wire
-		(pts
-			(xy 570.23 374.65) (xy 568.96 374.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "16165a55-88f6-4f2e-bb9c-b0817c95306e")
 	)
 	(wire
 		(pts
@@ -19459,7 +19459,7 @@
 		(uuid "677f40d2-9832-4bd8-887e-bb1d4bb6a423")
 	)
 	(label "T_OE_N"
-		(at 554.99 374.65 0)
+		(at 535.94 303.53 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -22106,7 +22106,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 565.15 374.65 90)
+		(at 546.1 303.53 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -22115,7 +22115,7 @@
 		(fields_autoplaced yes)
 		(uuid "16da0a3f-afe7-4f20-8589-47150afc4b56")
 		(property "Reference" "R40"
-			(at 565.15 368.3 90)
+			(at 546.1 297.18 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22123,7 +22123,7 @@
 			)
 		)
 		(property "Value" "10K"
-			(at 565.15 370.84 90)
+			(at 546.1 299.72 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22131,7 +22131,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
-			(at 565.15 376.428 90)
+			(at 546.1 305.308 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22140,7 +22140,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 565.15 374.65 0)
+			(at 546.1 303.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22149,7 +22149,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 565.15 374.65 0)
+			(at 546.1 303.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
