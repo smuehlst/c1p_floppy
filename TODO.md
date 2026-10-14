@@ -18,6 +18,15 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **Cosmetic:** the U2/U3 value "LM2832ZMY" ends just below the "SW" pin name; nudge the field in
       Eeschema.
 
+## From the M2 fix (VCC before VCCIO)
+
+- [ ] **First power-up:** scope VCC and VCCIO together. VCCIO should start 1.2–2.9 ms after VCC
+      passes ~0.87 V (U12 release + C50 270 pF delay) and be stable well within the T20's 10 ms
+      maximum after VCC (T20 DS Fig. 28). Repeat with the slow C1P 5 V supply, not only the bench
+      header.
+- [ ] **PCB:** place C49 at U12 VDD and C50 at U12 CT; keep the CT trace short, away from the
+      converter switch nodes (stray capacitance shifts the delay).
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
