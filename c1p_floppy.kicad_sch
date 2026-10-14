@@ -21986,7 +21986,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF 3.735mOhm"
+		(property "Value" "22µF X5R 10V"
 			(at 236.22 45.72 0)
 			(effects
 				(font
@@ -26926,7 +26926,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF 3.735mOhm"
+		(property "Value" "22µF X5R 10V"
 			(at 212.09 45.72 0)
 			(effects
 				(font
@@ -28435,7 +28435,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10K"
+		(property "Value" "10K 0.1%"
 			(at 179.07 46.99 0)
 			(effects
 				(font
@@ -31227,7 +31227,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10K"
+		(property "Value" "10K 0.1%"
 			(at 66.04 30.48 0)
 			(effects
 				(font
@@ -34051,7 +34051,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "44.2K"
+		(property "Value" "45.3K 0.1%"
 			(at 179.07 30.48 0)
 			(effects
 				(font
@@ -34550,7 +34550,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10K"
+		(property "Value" "10K 0.1%"
 			(at 66.04 48.26 0)
 			(effects
 				(font
