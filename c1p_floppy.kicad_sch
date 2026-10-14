@@ -4329,7 +4329,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
+			(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm"
 				(at 0 -22.86 0)
 				(effects
 					(font
@@ -4442,6 +4442,25 @@
 						)
 					)
 					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -15.24 90)
+					(length 2.54)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -9261,221 +9280,6 @@
 						)
 					)
 					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "LM2832Z_1"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "U"
-				(at 0 1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "LM2832Z"
-				(at 0 -1.27 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
-				(at 0 -22.86 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "LM2832 High Frequency 2.0A Load - Step-Down DC-DC Regulator"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "PMIC"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "LM2832Z_1_1_1"
-				(rectangle
-					(start -6.35 6.35)
-					(end 6.35 -12.7)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -8.89 -3.81 0)
-					(length 2.54)
-					(name "EN"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -3.81 -15.24 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -2.54 8.89 270)
-					(length 2.54)
-					(name "VIND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -15.24 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 2.54 8.89 270)
-					(length 2.54)
-					(name "VINA"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 3.81 -15.24 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 8.89 1.27 180)
-					(length 2.54)
-					(name "SW"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 8.89 -5.08 180)
-					(length 2.54)
-					(name "FB"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -21754,7 +21558,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "550mV 1A"
+		(property "Value" "SS14FL"
 			(at 191.77 45.4025 90)
 			(effects
 				(font
@@ -21763,7 +21567,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_1206_3216Metric"
+		(property "Footprint" "Diode_SMD:D_SOD-123F"
 			(at 189.23 44.45 0)
 			(effects
 				(font
@@ -22331,7 +22135,7 @@
 				)
 			)
 		)
-		(property "Value" "1.4µH 20mOhm"
+		(property "Value" "1.5µH NR4018"
 			(at 199.39 31.75 90)
 			(effects
 				(font
@@ -22339,7 +22143,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1206_3216Metric"
+		(property "Footprint" "Inductor_SMD:L_Taiyo-Yuden_NR-40xx"
 			(at 199.39 34.29 0)
 			(effects
 				(font
@@ -25890,7 +25694,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "550mV 2A"
+		(property "Value" "SS24FL"
 			(at 78.74 45.4025 90)
 			(effects
 				(font
@@ -25899,7 +25703,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_1206_3216Metric"
+		(property "Footprint" "Diode_SMD:D_SOD-123F"
 			(at 76.2 44.45 0)
 			(effects
 				(font
@@ -26311,7 +26115,7 @@
 				)
 			)
 		)
-		(property "Value" "1.4µH 20mOhm"
+		(property "Value" "1.5µH NR4018"
 			(at 86.36 31.75 90)
 			(effects
 				(font
@@ -26319,7 +26123,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Inductor_SMD:L_1206_3216Metric"
+		(property "Footprint" "Inductor_SMD:L_Taiyo-Yuden_NR-40xx"
 			(at 86.36 34.29 0)
 			(effects
 				(font
@@ -27818,7 +27622,7 @@
 				)
 			)
 		)
-		(property "Value" "LM2832Z"
+		(property "Value" "LM2832ZMY"
 			(at 162.56 35.56 0)
 			(effects
 				(font
@@ -27826,7 +27630,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
+		(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm"
 			(at 163.83 46.99 0)
 			(effects
 				(font
@@ -27873,6 +27677,9 @@
 		)
 		(pin "8"
 			(uuid "b6ed1cf7-8e8c-4eb4-ab71-43cd16775499")
+		)
+		(pin "9"
+			(uuid "88bcfaa8-6355-4df5-a06d-40790378d977")
 		)
 		(pin "3"
 			(uuid "af75944b-80aa-4bcc-abd2-4a200464b2b3")
@@ -34568,7 +34375,6 @@
 		)
 	)
 	(symbol
-		(lib_name "LM2832Z_1")
 		(lib_id "Efinix:LM2832Z")
 		(at 49.53 35.56 0)
 		(unit 1)
@@ -34586,7 +34392,7 @@
 				)
 			)
 		)
-		(property "Value" "LM2832Z"
+		(property "Value" "LM2832ZMY"
 			(at 49.53 35.56 0)
 			(effects
 				(font
@@ -34594,7 +34400,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-8_3x3mm_P0.65mm"
+		(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm"
 			(at 50.8 46.99 0)
 			(effects
 				(font
@@ -34641,6 +34447,9 @@
 		)
 		(pin "8"
 			(uuid "4e9184b5-cdef-496c-97e2-d460eef76e01")
+		)
+		(pin "9"
+			(uuid "f0fcaee4-a7dc-4b91-ad24-8a24127b69c3")
 		)
 		(pin "3"
 			(uuid "c3944497-9a66-4412-b479-ff773b259306")
