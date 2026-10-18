@@ -78,6 +78,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       U1's pins reach them through R51–R54 (33 Ω, also source termination for CLK/CMD/CS) and R50
       (1 kΩ, DET).
 
+## From the L1 fix (CDONE LED driver)
+
+- [ ] **PCB:** run "Update PCB from Schematic" so Q4 picks up the new value (BSS138). Same SOT-23
+      footprint and pin roles (1 = gate on CDONE, 2 = source on GND, 3 = drain on D3), so no
+      re-routing.
+- [ ] **First power-up:** check that CDONE rises to VCCIO (not about 2 V) after configuration and
+      that D3 lights only then.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
