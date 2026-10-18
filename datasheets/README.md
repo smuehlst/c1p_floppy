@@ -1,0 +1,41 @@
+# Datasheets
+
+Referenced from the symbols' Datasheet fields as `${KIPRJMOD}/datasheets/<file>`.
+Initial set copied on 2026-10-18 from `~/Dokumente/FPGA/Efinix/Bauteile SOC C1P`;
+further files downloaded on 2026-10-18.
+
+| Refs | Part | File | Document | Original file name |
+|---|---|---|---|---|
+| U1 | T20Q100F3I4 | `T20_Trion_DS_v6.0.pdf` | Efinix Trion T20 Data Sheet v6.0 | `trion20-ds-v6.0.pdf` |
+| U2, U3 | LM2832Z | `LM2832.pdf` | TI LM2832 (SNVS455A) | `Spannungsregler/lm2832.pdf` |
+| U6, U11 | 74ALVC164245 | `74ALVC164245-Q100.pdf` | Nexperia 74ALVC164245-Q100 Rev. 5 | `74ALVC164245_Q100.pdf` |
+| U7 | FT4232H | `FT4232H.pdf` | FTDI DS_FT4232H | `DS_FT4232H.pdf` |
+| U8 | 93LC56BT | `93LC56.pdf` | Microchip DS21794G | `21794G.pdf` |
+| U9 | TPS37042A3OFDDFRQ1 | `TPS3704-Q1.pdf` | TI TPS3704-Q1 | `tps3704-q1.pdf` |
+| U10 | SiT2001B | `SiT2001B.pdf` | SiTime SiT2001B | `12MHz Oscillator.pdf` |
+| U12 | TPS3808G09DBVR | `TPS3808.pdf` | TI TPS3808 (SBVS050N, rev. August 2026) | `tps3808.pdf` |
+| Q1–Q3 | BSS138 | `BSS138.pdf` | onsemi BSS138/D | `BSS138-D.PDF` |
+| Q4–Q7 | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (MUN2211 series) | `DTC114E-D.PDF` |
+| D1, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
+| D2 | SS14FL | `SS14FL.pdf` | onsemi SS13FL, SS14FL Rev. 2 (June 2018) | `SS14FL-D.PDF` |
+| L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
+| C2 | Murata GRM31CR60J476KE19 | `GRM31CR60J476KE19.pdf` | Murata reference sheet | `GRM31CR60J476KE19-01A-EN.pdf` |
+| J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
+| SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
+
+Note: the schematic value of L1/L2 still reads "1.5µH NR4018"; the part above
+is the automotive LCXN series.
+
+## Missing
+
+Every part with a part number in the schematic now has its datasheet here.
+
+No part chosen yet:
+
+- F1 polyfuse 750 mA, 1206
+- L3, L4 ferrite 600 Ω @ 100 MHz, 1206
+- D3–D6 LEDs, 1206
+
+Pending review finding M5 (socket choice): J3 microSD.
+
+App notes, user guides and the WEBENCH designs for U2/U3 are in `../docs/`.
