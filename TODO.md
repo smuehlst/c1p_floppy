@@ -105,6 +105,17 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       variant would be shorted to GND by SW1. AN006 Fig. 34 wants triggers on the supervisor's
       MR pin, which the TPS3704 lacks; tCRESET_N (320 ns, T20 DS) is met by a wide margin anyway.
 
+## From L6 (J5/J6 pinout verified, no schematic change)
+
+- [ ] **Gateware (`../soc_c1p`): DD.** Drive `T_DD` (U1 pin 100) as
+      `T_DD = T_PHI2 and T_RW and board_selected`, the same equation as the OSI 610 (sheet 5:
+      U8/U7 NAND into a 7417 open collector). `T_DD` high turns Q1 on, so `C1P_DD_N` (J5 pin 3)
+      goes low and the 600's 8T28 data buffers turn toward the 6502. The same signal sets
+      U11 1DIR high, so U11 drives `T_D*` (A) onto `C1P_D*` (B). Keep `T_DD` low outside
+      φ2-high reads from this board's range, otherwise the board fights the 600's data
+      buffers. Build it combinationally or from a clock fast enough that DD and the data are
+      valid well before φ2 falls (6502 data setup ≈ 100 ns at 1 MHz, φ2-high ≈ 500 ns).
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
