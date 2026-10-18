@@ -21,6 +21,7 @@ further files downloaded on 2026-10-18.
 | L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
 | C2 | Murata GRM31CR60J476KE19 | `GRM31CR60J476KE19.pdf` | Murata reference sheet | `GRM31CR60J476KE19-01A-EN.pdf` |
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
+| J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
 
 Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). The LCXN land pattern
@@ -35,7 +36,5 @@ No part chosen yet:
 - F1 polyfuse 750 mA, 1206
 - L3, L4 ferrite 600 Ω @ 100 MHz, 1206
 - D3–D6 LEDs, 1206
-
-Pending review finding M5 (socket choice): J3 microSD.
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../docs/`.

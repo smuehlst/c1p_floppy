@@ -48,6 +48,20 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **Parts:** pick the 10 µF X5R 10 V 0603 part (C67, C68) and check its DC-bias curve: 0603
       10 µF parts typically keep only about half their capacitance at 5 V.
 
+## From the M5 fix (microSD socket and pull-ups)
+
+- [x] **Datasheet:** Hirose drawing EDC-325165-00-00 is `datasheets/DM3AT-SF-PEJM5.pdf`, linked from J3.
+- [ ] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
+      (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
+      (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
+- [ ] **PCB:** run "Update PCB from Schematic": J3 shell pads (pad 11) are now on GND, R47–R49
+      (10K, 1206) are new: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2. Place them next to J3.
+- [x] **Footprint:** `microSD_HC_Hirose_DM3AT-SF-PEJM5` matches the drawing's recommended PCB layout:
+      all 14 pads (position and size) and its 5 F.Cu keepouts = the drawing's hatched areas. Only
+      difference: the drawing chamfers one corner of the 1.3 × 1.9 mm shell pad (C0.15).
+- [ ] **Fab:** Hirose specifies a 0.12 mm stencil for J3; check it against the rest of the board
+      when choosing the stencil.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
