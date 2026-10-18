@@ -116,6 +116,29 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       buffers. Build it combinationally or from a clock fast enough that DD and the data are
       valid well before φ2 falls (6502 data setup ≈ 100 ns at 1 MHz, φ2-high ≈ 500 ns).
 
+## J1 (Mill-Max 126-43-640-41-001000, plugs into the 600's J1)
+
+- [ ] **Before producing the board: measure the clearance on the 600.** With the board plugged
+      in, its underside is about 4.3 mm above the top of the 600's J1 socket (see Mechanics).
+      On the 600 itself, measure how far the tallest part under this board's outline rises above
+      the top of J1's socket (6502 in its socket, 7475s, 74125s, 8T28s), and add the height of
+      this board's bottom-side parts. If that exceeds about 4 mm, switch J1 to the 2-level
+      126-43-640-41-002000 (about 7.3 mm, same footprint) or move parts out of the way.
+- [ ] **Mechanics:** J1 sits on top of the board; its square wire-wrap posts pass through the
+      board, and their round 0.018" tips (3.2 mm) plug into the 600's J1 socket. About 7.5 mm of
+      pin sticks out below the board (4.3 mm square post + 3.2 mm tip); with the tips fully
+      inserted, the board's underside is about 4.3 mm above the top of the 600's J1 socket
+      (0.425" pin − 0.193" above-board height − 1.6 mm board). The 6502 next to J1 sticks out
+      about 3–4 mm above its socket, so keep bottom-side parts of this board clear of it.
+- [ ] **PCB:** J1 uses the project footprint `c1p_floppy:DIP-40_W15.24mm_MillMax_126` (1.1 mm
+      holes, 1.8 mm pads; Mill-Max wrapost mounting hole 0.043"). Place it with pin 1 matching
+      pin 1 of the 600's J1 when the board is plugged on (top view, no mirroring).
+- [ ] **Assembly:** solder the posts from the bottom close to the board only; keep solder off the
+      round tips, or they no longer fit the 600's socket.
+- [ ] **Probing:** the receptacles on top take round leads 0.38–0.64 mm (0.015–0.025"). Plug in
+      round machined pins or wire for scope and logic analyzer clips; Dupont jumpers' 0.64 mm
+      square pins would stretch the contacts.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the

@@ -102,7 +102,9 @@ Functional blocks, by designator:
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
   debug path (`T_RV_JTAG_*`). **U8** (93LC56BT) is its configuration EEPROM.
 - **U10** — SiT2001B 12 MHz MEMS oscillator, the FPGA reference clock.
-- **J1** — DIP-40 socket for the C1P expansion bus; pin numbers are those of J1 on the OSI 600.
+- **J1** — C1P expansion bus: Mill-Max 126-43-640-41-001000 pluggable wrapost DIP-40 socket. Its
+  pins plug into J1 on the OSI 600 from below, its receptacles on top are probe points; pin
+  numbers are those of the 600's J1.
 - **J2** micro-USB (also the +5 V source), **J3** microSD with card detect, **J4** 2-pin header.
 - **D3..D6** user/status LEDs.
 
@@ -111,8 +113,10 @@ Functional blocks, by designator:
 - `Efinix.kicad_sym` is a **project-local** symbol library (`${KIPRJMOD}`) holding the parts KiCad
   does not ship: `T20Q100F3I4`, `LM2832Z`, `74ALVC164245`, `74LVCH8T245`, `74LVCH2T45`,
   `93LC56BT`, `TPS37042A3OFDDFRQ1`, `SiT2001B`, `MMUN2211LT1G`. New non-stock parts belong here.
-- **All footprints come from stock KiCad libraries.** The `footprints` entry in `fp-lib-table`
-  points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused
+- `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
+  `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, 1.1 mm
+  holes). All other footprints come from stock KiCad libraries. The `footprints` entry in
+  `fp-lib-table` points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused
   dead configuration, not a missing dependency. Don't try to "fix" it by inventing a path.
 
 ## Current state of the design

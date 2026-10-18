@@ -23858,7 +23858,7 @@
 				)
 			)
 		)
-		(property "Value" "DIP-40 socket"
+		(property "Value" "126-43-640-41-001000"
 			(at 568.325 38.1 0)
 			(effects
 				(font
@@ -23866,7 +23866,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-40_W15.24mm_Socket"
+		(property "Footprint" "c1p_floppy:DIP-40_W15.24mm_MillMax_126"
 			(at 568.96 91.44 0)
 			(effects
 				(font
@@ -23875,7 +23875,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/OSI_600_schematic.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MillMax_126-43-640-41-001000.pdf"
 			(at 568.96 91.44 0)
 			(effects
 				(font
@@ -23893,7 +23893,7 @@
 				(hide yes)
 			)
 		)
-		(property "Comment" "Pin numbers are those of J1 on the OSI 600 (40-pin DIP expansion socket); the 610 cable plugs in here"
+		(property "Comment" "Pin numbers are those of J1 on the OSI 600 (40-pin DIP expansion socket, OSI_600_schematic.pdf sheet 1). Mill-Max pluggable wrapost socket: the round tips under the board plug into the 600's J1, the receptacles on top take probe pins"
 			(at 568.96 91.44 0)
 			(effects
 				(font
