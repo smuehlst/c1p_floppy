@@ -5,9 +5,11 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the H4 fix (converter parts and footprints)
 
-- [ ] **L1, L2 — Taiyo Yuden NR4018T1R5N (1.5 µH):** confirm in Taiyo Yuden's datasheet that the
-      saturation current is ≥ 2.5 A (above the LM2832's 2.4 A minimum current limit) and the DCR is
-      ≤ ~40 mΩ. Footprint: `Inductor_SMD:L_Taiyo-Yuden_NR-40xx`.
+- [x] **L1, L2 — Taiyo Yuden LCXND4040TKL1R5NDG (1.5 µH, replaces obsolete NR4018T1R5N, H6):**
+      Isat 3.3 A max (≥ LM2832's 2.4 A min / 3.25 A typ current limit); DCR 37 / 44.4 mΩ typ / max
+      (≈ 0.18 W at 2 A worst case). Footprint `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` matches its land
+      pattern.
+- [ ] **PCB:** run "Update PCB from Schematic" so L1/L2 pick up the new value (H6).
 - [ ] **U2, U3 — LM2832ZMY exposed pad:** check the thermal-pad size in TI's current LM2832 DGN
       (HVSSOP-8 PowerPAD) mechanical / land-pattern drawing. The local datasheet only has TI's generic
       package view. The chosen footprint `Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` is

@@ -23,8 +23,8 @@ further files downloaded on 2026-10-18.
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
 
-Note: the schematic value of L1/L2 still reads "1.5µH NR4018"; the part above
-is the automotive LCXN series.
+Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). The LCXN land pattern
+(2 × 1.2 × 3.7 mm pads, 2.8 mm pitch) matches `Inductor_SMD:L_Taiyo-Yuden_NR-40xx`.
 
 ## Missing
 
