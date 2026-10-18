@@ -70,7 +70,13 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       pin 4 → U7 DM (pins 1/6 and 3/4 are bonded inside, DS4260 Fig. 17). Put C69 at U13 pin 5 and
       give U13 pin 2 and C69 their own GND vias into In1.Cu; ST's example shows 10 mm tracks raising
       the clamping voltage from about 31 V to about 319 V.
-- [ ] **Schematic (M6, still open):** ESD protection for the microSD lines at J3.
+- [x] **Datasheet:** ST DocID11068 Rev 7 is `datasheets/USBLC6-4.pdf`, linked from U14.
+- [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
+      CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
+      U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70.
+- [ ] **PCB:** place R50–R54 (1206) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
+      U1's pins reach them through R51–R54 (33 Ω, also source termination for CLK/CMD/CS) and R50
+      (1 kΩ, DET).
 
 ## Follow-ups from earlier fixes (outside the schematic)
 
