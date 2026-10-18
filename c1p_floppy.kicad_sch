@@ -5180,7 +5180,7 @@
 						(type background)
 					)
 				)
-				(pin no_connect line
+				(pin input line
 					(at -11.43 2.54 0)
 					(length 2.54)
 					(name "OE/ST/NC"
@@ -17318,13 +17318,59 @@
 	)
 	(wire
 		(pts
-			(xy 278.13 148.59) (xy 278.13 153.67)
+			(xy 278.13 148.59) (xy 278.13 151.13)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9237dcb8-58f4-42d3-9390-b19cc45b8e0d")
+		(uuid "847d5e5e-62db-4848-be41-c79a972c1f8e")
+	)
+	(wire
+		(pts
+			(xy 278.13 151.13) (xy 278.13 153.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e52b899d-e02f-4cc7-885a-da677cf16b2c")
+	)
+	(wire
+		(pts
+			(xy 266.7 162.56) (xy 264.16 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9dd9da36-71a0-4e98-acd1-cf2fc8854280")
+	)
+	(wire
+		(pts
+			(xy 264.16 162.56) (xy 264.16 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1489bbb5-1c6f-47ba-b643-c8b17c377321")
+	)
+	(wire
+		(pts
+			(xy 264.16 151.13) (xy 278.13 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d9620d1c-7c62-41dc-95df-2eb80cd7ab46")
+	)
+	(junction
+		(at 278.13 151.13)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d068ea1c-5352-4481-8b02-8667fcb7d730")
 	)
 	(wire
 		(pts
@@ -38864,22 +38910,23 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "db28e3f4-6c93-43d3-8ff6-779c003b4fc0")
 		(property "Reference" "U10"
-			(at 297.18 158.7814 0)
+			(at 288.29 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "SiT2001B 12 MHz"
-			(at 297.18 161.3214 0)
+		(property "Value" "SiT2001BI-S1-33N-12.000000"
+			(at 288.29 171.45 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"

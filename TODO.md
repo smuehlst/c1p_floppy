@@ -85,6 +85,12 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **First power-up:** D4 (red) must stay off during configuration and after CDONE; corrupt the
       bitstream once (e.g. flip a byte in the flash image) and check that D4 lights with CDONE low.
 
+## From the L3 fix (U10 oscillator)
+
+- [ ] **BOM / ordering:** order U10 as exactly `SiT2001BI-S1-33N-12.000000` (±20 ppm, 3.3 V). Pin 3
+      is now tied to VCCIO, so an E or S variant would also work, but never a stability code 3
+      (±50 ppm): the FT4232H needs 12 MHz ±30 ppm at OSCI.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
