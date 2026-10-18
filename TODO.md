@@ -9,7 +9,6 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Isat 3.3 A max (≥ LM2832's 2.4 A min / 3.25 A typ current limit); DCR 37 / 44.4 mΩ typ / max
       (≈ 0.18 W at 2 A worst case). Footprint `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` matches its land
       pattern.
-- [ ] **PCB:** run "Update PCB from Schematic" so L1/L2 pick up the new value (H6).
 - [ ] **U2, U3 — LM2832ZMY exposed pad:** check the thermal-pad size in TI's current LM2832 DGN
       (HVSSOP-8 PowerPAD) mechanical / land-pattern drawing. The local datasheet only has TI's generic
       package view. The chosen footprint `Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` is
@@ -31,16 +30,13 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the M3 fix (T_D0/T_D1 off the internal flash pins)
 
-- [ ] **PCB:** run "Update PCB from Schematic"; `/T_D0` moved from U1 pin 8 to pin 87 and `/T_D1`
-      from pin 14 to pin 89 (M3).
 - [ ] **Gateware / Interface Designer:** `T_D0` = GPIOL_73 (pin 87), `T_D1` = GPIOL_72 (pin 89).
       Leave GPIOL_12_CDI2 (pin 8) and GPIOL_13_CDI3 (pin 14) unassigned, with their default weak
       pull-up: they are the internal flash's WP_N and HOLD_N (M3).
 
 ## From the M4 fix (decoupling)
 
-- [ ] **PCB:** run "Update PCB from Schematic" (C51–C68 new, 0603; net `Net-(U7-VREGOUT)` is now
-      `/VCORE`). Place each 100 nF at its pin: C52/C51 at U11 VCCB/VCCA, C54/C56 at U6 VCCB pins 7/18,
+- [ ] **PCB:** place each 100 nF (0603) at its pin: C52/C51 at U11 VCCB/VCCA, C54/C56 at U6 VCCB pins 7/18,
       C53/C55 at U6 VCCA pins 31/42, C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
       C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
       datasheet).
@@ -54,8 +50,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
       (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
       (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
-- [ ] **PCB:** run "Update PCB from Schematic": J3 shell pads (pad 11) are now on GND, R47–R49
-      (10K, 1206) are new: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2. Place them next to J3.
+- [ ] **PCB:** place R47–R49 (10K, 1206) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
 - [x] **Footprint:** `microSD_HC_Hirose_DM3AT-SF-PEJM5` matches the drawing's recommended PCB layout:
       all 14 pads (position and size) and its 5 F.Cu keepouts = the drawing's hatched areas. Only
       difference: the drawing chamfers one corner of the 1.3 × 1.9 mm shell pad (C0.15).
@@ -65,8 +60,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From the M6 fix (USB ESD protection)
 
 - [x] **Datasheet:** ST DS4260 Rev 7 is `datasheets/USBLC6-2.pdf`, linked from U13.
-- [ ] **PCB:** run "Update PCB from Schematic" (U13 USBLC6-2SC6, SOT-23-6; C69 100 nF, 0603). Place
-      U13 right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
+- [ ] **PCB:** place U13 (USBLC6-2SC6, SOT-23-6) right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
       pin 4 → U7 DM (pins 1/6 and 3/4 are bonded inside, DS4260 Fig. 17). Put C69 at U13 pin 5 and
       give U13 pin 2 and C69 their own GND vias into In1.Cu; ST's example shows 10 mm tracks raising
       the clamping voltage from about 31 V to about 319 V.
@@ -80,9 +74,6 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the L1 fix (CDONE LED driver)
 
-- [ ] **PCB:** run "Update PCB from Schematic" so Q4 picks up the new value (BSS138). Same SOT-23
-      footprint and pin roles (1 = gate on CDONE, 2 = source on GND, 3 = drain on D3), so no
-      re-routing.
 - [ ] **First power-up:** check that CDONE rises to VCCIO (not about 2 V) after configuration and
       that D3 lights only then.
 
