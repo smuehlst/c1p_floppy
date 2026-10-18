@@ -37,7 +37,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From the M4 fix (decoupling)
 
 - [ ] **PCB:** place each 100 nF (0603) at its pin: C52/C51 at U11 VCCB/VCCA, C54/C56 at U6 VCCB pins 7/18,
-      C53/C55 at U6 VCCA pins 31/42, C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
+      C53/C55 at U6 VCCA pins 31/42 (for U6/U11 see "PCB layout: J1 fan-out" below), C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
       C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
       datasheet).
 - [ ] **PCB:** place C67 (10 µF, `+5V`) between F1 and D7; C68 (10 µF, `/VCCIO`) next to J3 with C14.
@@ -150,6 +150,35 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       plugged into the 600.
 - [ ] **BOM:** loops in the BOM with field `MPN` (Keystone 5000 red, 5001 black, 5002 white,
       5003 orange, 5004 yellow). The pads are not in the BOM.
+
+## PCB layout: J1 fan-out
+
+The translator channels of U6/U11 and the T_A* pins on U1 bank B are assigned so that
+J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries C1P_X / T_X.
+
+- [ ] **Placement:** J1 at the old J5 position: pin 1 at (34.315, 27.94) in the old board
+      coordinates, pins 1–20 along the left edge.
+- [ ] **Placement:** U11 at about (60.5, 43.5) and U6 at about (60.5, 67.5), rotation 0 (B side,
+      pins 1–24, facing J1; pin 1 at the top). Q1/Q2/Q3 at about x = 54.5, level with J1 pins
+      3/2/1. U1 about 6 mm further right than before (x about 77) to leave room for the fan-in.
+      Q4–Q7 and D3–D6 along the top edge move right accordingly.
+- [ ] **Routing:** every left-row signal of J1 (pins 1–7, 12–20) runs on F.Cu under the socket and
+      crosses the pin 21–40 row in the gap just below its own row position (pin k passes between
+      the pins opposite k and k+1; pin 20 passes below pin 21). One 0.3 mm track per gap.
+      Right-row signals go straight right. No vias.
+- [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
+      not F.Cu.
+- [ ] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
+      place them at the package ends or on B.Cu.
+- [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
+      T_NMI, T_IRQ leave from pins 95–100 there).
+- [ ] **Gateware / Interface Designer (`../soc_c1p`):** the address bus on U1 bank B is now
+      (pin, GPIO = net): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1, 32 GPIOB_TXP04 = T_A15,
+      33 GPIOB_TXN04 = T_A0, 36 GPIOB_TXN07 = T_A14, 38 GPIOB_TXN10 = T_A3,
+      40 GPIOB_RXP00 = T_A13, 41 GPIOB_RXN00 = T_A4, 43 GPIOB_RXN03 = T_A12,
+      44 GPIOB_RXP03 = T_A5, 46 GPIOB_RXP06 = T_A11, 47 GPIOB_RXN06 = T_A6,
+      48 GPIOB_RXN09 = T_A10, 49 GPIOB_RXP09 = T_A7, 51 GPIOB_CLKP0 = T_A9,
+      52 GPIOB_CLKN0 = T_A8. The data, PHI2 and RW pins on U1 are unchanged.
 
 ## Follow-ups from earlier fixes (outside the schematic)
 
