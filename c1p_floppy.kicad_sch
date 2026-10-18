@@ -13718,7 +13718,7 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 372.11) (xy 210.82 372.11)
+			(xy 200.66 372.11) (xy 226.06 372.11)
 		)
 		(stroke
 			(width 0)
@@ -15555,16 +15555,6 @@
 			(type default)
 		)
 		(uuid "58ba2cfe-7e61-4015-9be1-d130ed1572e9")
-	)
-	(wire
-		(pts
-			(xy 226.06 382.27) (xy 226.06 384.81)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "58d36405-3762-450a-a37b-15813747199c")
 	)
 	(wire
 		(pts
@@ -18848,7 +18838,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 363.22) (xy 226.06 367.03)
+			(xy 226.06 363.22) (xy 226.06 372.11)
 		)
 		(stroke
 			(width 0)
@@ -24010,158 +24000,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Efinix:MMUN2211LT1G")
-		(at 220.98 374.65 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "0bde243c-4241-4c06-8e93-8ad487dc7438")
-		(property "Reference" "Q5"
-			(at 217.17 361.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MMUN2211LT1G"
-			(at 217.17 364.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 220.98 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
-			(at 220.98 374.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Pre-Biased Bipolar Transistor (BJT) NPN - Pre-Biased 50 V 100 mA 246 mW Surface Mount SOT-23-3 (TO-236)"
-			(at 222.25 394.97 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MF" "onsemi"
-			(at 219.71 401.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Package" "SOT-23-3 ON Semiconductor"
-			(at 222.25 398.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Price" "None"
-			(at 219.71 406.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "SnapEDA_Link" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=snap"
-			(at 222.25 392.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MP" "MMUN2211LT1G"
-			(at 220.98 403.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Purchase-URL" "https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=7605068&manufacturer=onsemi&part_name=MMUN2211LT1G&search_term=None"
-			(at 220.98 387.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Availability" "In Stock"
-			(at 219.71 408.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Check_prices" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=eda"
-			(at 222.25 389.89 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "9caca8ba-5d30-42c6-9c52-3b041b65cd20")
-		)
-		(pin "1"
-			(uuid "2fd00afb-5991-4ee9-b165-d7daee54bbd4")
-		)
-		(pin "3"
-			(uuid "7e13ee55-9552-4984-b73a-83bf54d6ff16")
-		)
-		(instances
-			(project "c1p_floppy"
-				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
-					(reference "Q5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 434.34 34.29 0)
 		(unit 1)
@@ -26114,7 +25952,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED yellow"
 			(at 302.26 362.2675 90)
 			(effects
 				(font
@@ -26953,7 +26791,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED green"
 			(at 187.96 362.2675 90)
 			(effects
 				(font
@@ -30022,7 +29860,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED red"
 			(at 229.87 362.2675 90)
 			(effects
 				(font
@@ -30677,7 +30515,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED yellow"
 			(at 265.43 362.2675 90)
 			(effects
 				(font
@@ -32863,72 +32701,6 @@
 			(project "c1p_floppy"
 				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
 					(reference "C32")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 226.06 384.81 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "926934b8-e80b-4b70-8443-a784b440ad2e")
-		(property "Reference" "#PWR035"
-			(at 226.06 391.16 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Value" "GND"
-			(at 226.06 389.89 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 226.06 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 226.06 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 226.06 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "83ac9c93-5cca-4c8a-a2ab-8b16507937d7")
-		)
-		(instances
-			(project "c1p_floppy"
-				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
-					(reference "#PWR035")
 					(unit 1)
 				)
 			)

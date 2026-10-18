@@ -77,6 +77,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **First power-up:** check that CDONE rises to VCCIO (not about 2 V) after configuration and
       that D3 lights only then.
 
+## From the L2 fix (NSTATUS error LED)
+
+- [ ] **Gateware / Interface Designer:** leave GPIOL_71_NSTATUS (pin 88) unassigned so its weak
+      pull-up keeps D4 off in user mode. If it is ever used as an output, low lights D4 (sinks
+      ~1.3 mA through R29).
+- [ ] **First power-up:** D4 (red) must stay off during configuration and after CDONE; corrupt the
+      bitstream once (e.g. flip a byte in the flash image) and check that D4 lights with CDONE low.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
