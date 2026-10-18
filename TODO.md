@@ -139,6 +139,18 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       round machined pins or wire for scope and logic analyzer clips; Dupont jumpers' 0.64 mm
       square pins would stretch the contacts.
 
+## Test points (TP1–TP16)
+
+- [ ] **PCB:** place the Keystone loops TP1–TP9 (`TestPoint_Keystone_5000-5004_Miniature`) on top
+      with room around each loop for scope hooks and grabbers. Put one GND loop (TP1) near the
+      converters U2/U3 and the other (TP2) near U1/U10, and the 12 MHz pad TP16 close to TP2.
+- [ ] **PCB:** the loops are THT, so their leads stick out below the board. Trim them flush and
+      keep them clear of the 600's parts (see the J1 clearance check above).
+- [ ] **PCB:** put the SMD pads TP10–TP16 on F.Cu where a probe tip can reach them with the board
+      plugged into the 600.
+- [ ] **BOM:** loops in the BOM with field `MPN` (Keystone 5000 red, 5001 black, 5002 white,
+      5003 orange, 5004 yellow). The pads are not in the BOM.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
