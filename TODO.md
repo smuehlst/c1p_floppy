@@ -37,6 +37,17 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Leave GPIOL_12_CDI2 (pin 8) and GPIOL_13_CDI3 (pin 14) unassigned, with their default weak
       pull-up: they are the internal flash's WP_N and HOLD_N (M3).
 
+## From the M4 fix (decoupling)
+
+- [ ] **PCB:** run "Update PCB from Schematic" (C51–C68 new, 0603; net `Net-(U7-VREGOUT)` is now
+      `/VCORE`). Place each 100 nF at its pin: C52/C51 at U11 VCCB/VCCA, C54/C56 at U6 VCCB pins 7/18,
+      C53/C55 at U6 VCCA pins 31/42, C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
+      C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
+      datasheet).
+- [ ] **PCB:** place C67 (10 µF, `+5V`) between F1 and D7; C68 (10 µF, `/VCCIO`) next to J3 with C14.
+- [ ] **Parts:** pick the 10 µF X5R 10 V 0603 part (C67, C68) and check its DC-bias curve: 0603
+      10 µF parts typically keep only about half their capacitance at 5 V.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
