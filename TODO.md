@@ -29,6 +29,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **PCB:** place C49 at U12 VDD and C50 at U12 CT; keep the CT trace short, away from the
       converter switch nodes (stray capacitance shifts the delay).
 
+## From the M3 fix (T_D0/T_D1 off the internal flash pins)
+
+- [ ] **PCB:** run "Update PCB from Schematic"; `/T_D0` moved from U1 pin 8 to pin 87 and `/T_D1`
+      from pin 14 to pin 89 (M3).
+- [ ] **Gateware / Interface Designer:** `T_D0` = GPIOL_73 (pin 87), `T_D1` = GPIOL_72 (pin 89).
+      Leave GPIOL_12_CDI2 (pin 8) and GPIOL_13_CDI3 (pin 14) unassigned, with their default weak
+      pull-up: they are the internal flash's WP_N and HOLD_N (M3).
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
