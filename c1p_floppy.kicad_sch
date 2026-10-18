@@ -2542,7 +2542,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Datasheet" "${KIPRJMOD}/datasheets/74ALVC164245-Q100.pdf"
 				(at 0 0 0)
 				(effects
 					(font
@@ -4168,7 +4168,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Datasheet" "${KIPRJMOD}/datasheets/93LC56.pdf"
 				(at 0 0 0)
 				(effects
 					(font
@@ -4338,7 +4338,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Datasheet" "${KIPRJMOD}/datasheets/LM2832.pdf"
 				(at 0 0 0)
 				(effects
 					(font
@@ -4578,7 +4578,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" ""
+			(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
 				(at 0 0 0)
 				(effects
 					(font
@@ -5122,7 +5122,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.sitime.com/datasheet/SiT2001"
+			(property "Datasheet" "${KIPRJMOD}/datasheets/SiT2001B.pdf"
 				(at 0 -27.686 0)
 				(effects
 					(font
@@ -5283,7 +5283,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.efinixinc.com/docs/trion20-ds-v5.6.pdf"
+			(property "Datasheet" "${KIPRJMOD}/datasheets/T20_Trion_DS_v6.0.pdf"
 				(at 1.27 1.27 0)
 				(effects
 					(font
@@ -7145,7 +7145,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps3704-q1.pdf"
+			(property "Datasheet" "${KIPRJMOD}/datasheets/TPS3704-Q1.pdf"
 				(at 0 -9.144 0)
 				(effects
 					(font
@@ -21862,7 +21862,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SS14FL.pdf"
 			(at 189.23 44.45 0)
 			(effects
 				(font
@@ -22000,7 +22000,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
 			(at 198.12 378.46 0)
 			(effects
 				(font
@@ -22358,7 +22358,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/105017-0001.pdf"
 			(at 299.72 76.2 0)
 			(effects
 				(font
@@ -22438,7 +22438,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
 			(at 199.39 34.29 0)
 			(effects
 				(font
@@ -22506,7 +22506,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
 			(at 161.29 378.46 0)
 			(effects
 				(font
@@ -23874,7 +23874,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SS24FL.pdf"
 			(at 214.63 196.85 0)
 			(effects
 				(font
@@ -24008,7 +24008,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SS24FL.pdf"
 			(at 214.63 209.55 0)
 			(effects
 				(font
@@ -24350,7 +24350,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74ALVC164245.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/74ALVC164245-Q100.pdf"
 			(at 488.95 55.88 0)
 			(effects
 				(font
@@ -25998,7 +25998,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SS24FL.pdf"
 			(at 76.2 44.45 0)
 			(effects
 				(font
@@ -26418,7 +26418,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
 			(at 86.36 34.29 0)
 			(effects
 				(font
@@ -27637,7 +27637,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
 			(at 392.43 377.19 0)
 			(effects
 				(font
@@ -27925,7 +27925,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/LM2832.pdf"
 			(at 162.56 35.56 0)
 			(effects
 				(font
@@ -28016,7 +28016,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/93LC56.pdf"
 			(at 288.29 121.92 0)
 			(effects
 				(font
@@ -28441,7 +28441,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps3704-q1.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TPS3704-Q1.pdf"
 			(at 175.26 125.73 0)
 			(effects
 				(font
@@ -29769,7 +29769,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
 			(at 214.63 129.54 0)
 			(effects
 				(font
@@ -29975,7 +29975,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ftdichip.com/Support/Documents/DataSheets/ICs/DS_FT4232H.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/FT4232H.pdf"
 			(at 364.49 100.33 0)
 			(effects
 				(font
@@ -30907,7 +30907,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74ALVC164245.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/74ALVC164245-Q100.pdf"
 			(at 511.81 175.26 0)
 			(effects
 				(font
@@ -31377,7 +31377,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
 			(at 270.51 378.46 0)
 			(effects
 				(font
@@ -31973,7 +31973,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
 			(at 561.34 207.01 0)
 			(effects
 				(font
@@ -32117,7 +32117,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/GRM31CR60J476KE19.pdf"
 			(at 95.25 44.45 0)
 			(effects
 				(font
@@ -32251,7 +32251,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
 			(at 233.68 378.46 0)
 			(effects
 				(font
@@ -33149,7 +33149,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.efinixinc.com/docs/trion20-ds-v5.6.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/T20_Trion_DS_v6.0.pdf"
 			(at 97.79 236.22 0)
 			(effects
 				(font
@@ -33720,7 +33720,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.sitime.com/datasheet/SiT2001"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SiT2001B.pdf"
 			(at 278.13 192.786 0)
 			(effects
 				(font
@@ -33871,7 +33871,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -34695,7 +34695,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "${KIPRJMOD}/datasheets/LM2832.pdf"
 			(at 49.53 35.56 0)
 			(effects
 				(font
@@ -34926,7 +34926,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -34999,7 +34999,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tps3808.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TPS3808.pdf"
 			(at 134.62 104.14 0)
 			(effects
 				(font
