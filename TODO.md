@@ -91,6 +91,13 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       is now tied to VCCIO, so an E or S variant would also work, but never a stability code 3
       (±50 ppm): the FT4232H needs 12 MHz ±30 ppm at OSCI.
 
+## From L4 (PLL supply, no schematic change)
+
+- [ ] **PCB:** VCCA_BR/TR/TL (U1 pins 50, 72, 84) stay on `/VCC` without a filter; the T20 DS
+      asks for none (VCCA = VCC window, Table 69; powered with VCC, Fig. 28). Place one of the
+      10 nF caps C25, C27, C28 right at each VCCA pin, each with its own via into the In1.Cu GND
+      plane.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
