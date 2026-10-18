@@ -109,7 +109,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 - [ ] **Gateware (`../soc_c1p`): DD.** Drive `T_DD` (U1 pin 100) as
       `T_DD = T_PHI2 and T_RW and board_selected`, the same equation as the OSI 610 (sheet 5:
-      U8/U7 NAND into a 7417 open collector). `T_DD` high turns Q1 on, so `C1P_DD_N` (J5 pin 3)
+      U8/U7 NAND into a 7417 open collector). `T_DD` high turns Q1 on, so `C1P_DD_N` (J1 pin 3)
       goes low and the 600's 8T28 data buffers turn toward the 6502. The same signal sets
       U11 1DIR high, so U11 drives `T_D*` (A) onto `C1P_D*` (B). Keep `T_DD` low outside
       φ2-high reads from this board's range, otherwise the board fights the 600's data

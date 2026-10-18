@@ -102,7 +102,7 @@ Functional blocks, by designator:
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
   debug path (`T_RV_JTAG_*`). **U8** (93LC56BT) is its configuration EEPROM.
 - **U10** — SiT2001B 12 MHz MEMS oscillator, the FPGA reference clock.
-- **J5, J6** — two 1×20 sockets forming the 40-pin C1P expansion bus.
+- **J1** — DIP-40 socket for the C1P expansion bus; pin numbers are those of J1 on the OSI 600.
 - **J2** micro-USB (also the +5 V source), **J3** microSD with card detect, **J4** 2-pin header.
 - **D3..D6** user/status LEDs.
 
