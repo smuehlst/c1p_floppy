@@ -25,6 +25,8 @@ further files downloaded on 2026-10-18.
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
+| J5, J6 | OSI 600 expansion connector J1 | `OSI_600_schematic.pdf` | Ohio Scientific Superboard II / 600 schematic, scanned; J1 + 6502 bus on sheet 1 (PDF p. 1), parts layout on PDF p. 8 | — |
+| J5, J6 | OSI 610 expander, other end of the J1 cable | `OSI_610_schematic.pdf` | Ohio Scientific Model 610 schematic Rev B (20 Sep 1978), scanned; J1/J2 bus buffers on sheet 1 (PDF p. 2) | — |
 
 Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). The LCXN land pattern
 (2 × 1.2 × 3.7 mm pads, 2.8 mm pitch) matches `Inductor_SMD:L_Taiyo-Yuden_NR-40xx`.

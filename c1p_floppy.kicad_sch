@@ -23531,7 +23531,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/OSI_600_schematic.pdf"
 			(at 568.96 116.84 0)
 			(effects
 				(font
@@ -33854,7 +33854,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/OSI_600_schematic.pdf"
 			(at 568.96 63.5 0)
 			(effects
 				(font
