@@ -98,6 +98,13 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       10 nF caps C25, C27, C28 right at each VCCA pin, each with its own via into the In1.Cu GND
       plane.
 
+## From L5 (SW1 on CRESET_N, no schematic change)
+
+- [ ] **BOM:** U9 must stay an open-drain variant (TPS37042A3**O**F, "O" in the ordering code).
+      SW1 and the FT4232H (BDBUS4 via R42) pull `/RESET` low directly; a push-pull "L"/"H"
+      variant would be shorted to GND by SW1. AN006 Fig. 34 wants triggers on the supervisor's
+      MR pin, which the TPS3704 lacks; tCRESET_N (320 ns, T20 DS) is met by a wide margin anyway.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
