@@ -62,6 +62,16 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **Fab:** Hirose specifies a 0.12 mm stencil for J3; check it against the rest of the board
       when choosing the stencil.
 
+## From the M6 fix (USB ESD protection)
+
+- [x] **Datasheet:** ST DS4260 Rev 7 is `datasheets/USBLC6-2.pdf`, linked from U13.
+- [ ] **PCB:** run "Update PCB from Schematic" (U13 USBLC6-2SC6, SOT-23-6; C69 100 nF, 0603). Place
+      U13 right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
+      pin 4 → U7 DM (pins 1/6 and 3/4 are bonded inside, DS4260 Fig. 17). Put C69 at U13 pin 5 and
+      give U13 pin 2 and C69 their own GND vias into In1.Cu; ST's example shows 10 mm tracks raising
+      the clamping voltage from about 31 V to about 319 V.
+- [ ] **Schematic (M6, still open):** ESD protection for the microSD lines at J3.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
