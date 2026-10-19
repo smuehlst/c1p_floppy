@@ -1,3 +1,7 @@
 /pcb/fp-info-cache
 /pcb/c1p_floppy-backups
 /pcb/Efinix.bak
+/fpga/c1p_floppy/.lock
+/fpga/c1p_floppy/outflow
+/fpga/c1p_floppy/ooc
+/fpga/c1p_floppy/work_*

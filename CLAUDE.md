@@ -13,9 +13,9 @@ Efinity project.
 
 - `pcb/` — the KiCad 9 project (schematic, PCB, project-local symbol and footprint libraries,
   `datasheets/`). Board conventions and the KiCad workflow are in **`pcb/CLAUDE.md`**.
-- `fpga/` — the Efinity design for the T20 (not started yet; it will be built from scratch).
-  It currently holds only the Efinity Programmer board profile `c1p_floppy_ft4232h.json` for
-  the board's FT4232H.
+- `fpga/` — the Efinity design for the T20 (project `fpga/c1p_floppy/`, just started, with a
+  Sapphire RISC-V SoC) and the Efinity Programmer board profile `c1p_floppy_ft4232h.json` for
+  the board's FT4232H. Toolchain and design notes are in **`fpga/CLAUDE.md`**.
 - `TODO.md` — open checks for both sides: PCB placement and routing, gateware / Interface
   Designer pin assignments, BOM, first power-up. Add new open items there.
 - `docs/` — app notes, user guides and WEBENCH designs; **not tracked** (vendor files).
