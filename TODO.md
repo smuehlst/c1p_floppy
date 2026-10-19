@@ -46,7 +46,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the M5 fix (microSD socket and pull-ups)
 
-- [x] **Datasheet:** Hirose drawing EDC-325165-00-00 is `datasheets/DM3AT-SF-PEJM5.pdf`, linked from J3.
+- [x] **Datasheet:** Hirose drawing EDC-325165-00-00 is `pcb/datasheets/DM3AT-SF-PEJM5.pdf`, linked from J3.
 - [ ] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
       (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
       (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
@@ -59,12 +59,12 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the M6 fix (USB ESD protection)
 
-- [x] **Datasheet:** ST DS4260 Rev 7 is `datasheets/USBLC6-2.pdf`, linked from U13.
+- [x] **Datasheet:** ST DS4260 Rev 7 is `pcb/datasheets/USBLC6-2.pdf`, linked from U13.
 - [ ] **PCB:** place U13 (USBLC6-2SC6, SOT-23-6) right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
       pin 4 → U7 DM (pins 1/6 and 3/4 are bonded inside, DS4260 Fig. 17). Put C69 at U13 pin 5 and
       give U13 pin 2 and C69 their own GND vias into In1.Cu; ST's example shows 10 mm tracks raising
       the clamping voltage from about 31 V to about 319 V.
-- [x] **Datasheet:** ST DocID11068 Rev 7 is `datasheets/USBLC6-4.pdf`, linked from U14.
+- [x] **Datasheet:** ST DocID11068 Rev 7 is `pcb/datasheets/USBLC6-4.pdf`, linked from U14.
 - [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
       U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70.
@@ -107,7 +107,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From L6 (J5/J6 pinout verified, no schematic change)
 
-- [ ] **Gateware (`../soc_c1p`): DD.** Drive `T_DD` (U1 pin 100) as
+- [ ] **Gateware (`fpga/`): DD.** Drive `T_DD` (U1 pin 100) as
       `T_DD = T_PHI2 and T_RW and board_selected`, the same equation as the OSI 610 (sheet 5:
       U8/U7 NAND into a 7417 open collector). `T_DD` high turns Q1 on, so `C1P_DD_N` (J1 pin 3)
       goes low and the 600's 8T28 data buffers turn toward the 6502. The same signal sets
@@ -172,7 +172,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       place them at the package ends or on B.Cu.
 - [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
       T_NMI, T_IRQ leave from pins 95–100 there).
-- [ ] **Gateware / Interface Designer (`../soc_c1p`):** the address bus on U1 bank B is now
+- [ ] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1, 32 GPIOB_TXP04 = T_A15,
       33 GPIOB_TXN04 = T_A0, 36 GPIOB_TXN07 = T_A14, 38 GPIOB_TXN10 = T_A3,
       40 GPIOB_RXP00 = T_A13, 41 GPIOB_RXN00 = T_A4, 43 GPIOB_RXN03 = T_A12,
@@ -184,10 +184,10 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
       FT4232H is now held in reset via VBUS when no USB host is connected (H3).
-- [ ] **Efinity board profile:** copy `efinity/c1p_floppy_ft4232h.json` to
+- [ ] **Efinity board profile:** copy `fpga/c1p_floppy_ft4232h.json` to
       `$EFINITY_USER_DIR/pgm/boards/` and select "C1P Floppy Board (FT4232H)" in the Programmer; once
       U8 has a product name, add a matching `"desc"` pattern so it is picked automatically (H5).
-- [ ] **Gateware (`../soc_c1p`):** PLL reference clock = 12 MHz on GPIOR_157_PLLIN (U1 pin 54),
+- [ ] **Gateware (`fpga/`):** PLL reference clock = 12 MHz on GPIOR_157_PLLIN (U1 pin 54),
       e.g. M = 50, N = 1, O = 2, C = 15 for 20 MHz; turn off `is_bypass_lock` so the SoC waits for PLL
       lock (C1). Drive `T_DD`, `T_IRQ`, `T_NMI`, `T_OE_N` actively, never as floating inputs (C3).
 - [ ] **Programming tools on FT4232H channel B:** any non-Efinity tool (e.g. OpenOCD for the FPGA

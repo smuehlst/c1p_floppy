@@ -43,4 +43,4 @@ No part chosen yet:
 - L3, L4 ferrite 600 Ω @ 100 MHz, 1206
 - D3–D6 LEDs, 1206
 
-App notes, user guides and the WEBENCH designs for U2/U3 are in `../docs/`.
+App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).
