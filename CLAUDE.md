@@ -9,9 +9,10 @@ that plugs into the Ohio Scientific Challenger 1P 6502 bus and bridges it to an 
 T20Q100F3I4 FPGA**. There is no software in this directory — the deliverables are the schematic,
 the board, and fabrication outputs.
 
-The FPGA gateware that runs on this board lives in the sibling project `../soc_c1p` (Efinix
-Sapphire RISC-V SoC, VHDL + cocotb). Signal names here must stay consistent with the port names
-and Interface Designer pin assignments over there.
+The sibling project `../soc_c1p` (Efinix Sapphire RISC-V SoC, VHDL + cocotb) is a **test design**
+for the Trion, not the source of truth for this board: don't derive board decisions from its
+pinout or port usage. When a schematic change moves an FPGA pin, record the new assignment in
+`TODO.md` as a gateware / Interface Designer item instead.
 
 ## Repository context
 
@@ -50,7 +51,8 @@ kicad-cli pcb render -o board.png c1p_floppy.kicad_pcb
 ```
 
 `--format json` on `erc`/`drc` gives machine-readable reports, which are far easier to diff or
-filter than the default text report.
+filter than the default text report. `--format kicadxml` on `export netlist` is the easiest way to
+check connectivity per ref/pin. `-o -` does **not** mean stdout: it writes a file named `-`.
 
 Put generated reports and exports in the scratchpad directory, not in the project — nothing
 generated is gitignored except `fp-info-cache`, `Efinix.bak` and `c1p_floppy-backups/`.
@@ -64,14 +66,25 @@ is on. This is the single most important convention here:
 
 - **`C1P_*`** — 5 V signals on the Challenger 1P host bus side (`C1P_A0..A15`, `C1P_D0..D7`,
   `C1P_PHI2`, `C1P_RW`, `C1P_IRQ_N`, `C1P_NMI_N`, `C1P_DD_N`).
-- **`T_*`** — the same signals on the 3.3 V FPGA (Trion) side (`T_A*`, `T_D*`, `T_PHI2`, `T_RW`,
-  plus FPGA-only peripherals: `T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_OE_N`).
-- Bare names — power rails (`+5V`, `VCC`, `VCCIO`, `VPLL`, `VPHY`, `GND`) and FPGA
-  configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`,
-  `TESTN`, `RESET`).
+- **`T_*`** — the same signals on the 3.3 V FPGA (Trion) side (`T_A*`, `T_D*`, `T_PHI2`, `T_RW`),
+  the FPGA's bus controls (`T_DD`, `T_OE_N`, `T_IRQ`, `T_NMI`) and FPGA-only peripherals
+  (`T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_CLK12M`).
+- Bare names — power (`VIN_C1P`, `VIN_BENCH`, `VIN`, `+5V`, `VCC`, `VCCIO`, `VCCIO_EN`, `VBUS`,
+  `VCORE`, `VPLL`, `VPHY`, `GND`), FPGA configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `SS_N`,
+  `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
+  `RXD`, `TXD`). `VIN_C1P` is the C1P's 5 V on J1 pin 11 but has no `C1P_` prefix on purpose: it
+  belongs to the `Power` class.
 
-The translators between the two domains are **U4** (74LVCH8T245, 8-bit), **U5** (74LVCH2T45,
-2-bit) and **U6** (74ALVC164245, 16-bit).
+The translators between the two domains are two **74ALVC164245** (16-bit, B side = 5 V
+`C1P_*`, A side = 3.3 V `T_*`). Each channel `nBk ↔ nAk` carries `C1P_X` / `T_X` with the
+same X. The channel order follows the J1 pin order and the planned placement (see `TODO.md`,
+"PCB layout: J1 fan-out"), so don't re-sort it:
+
+- **U6** — address bus, both halves `DIR = OE = GND` (C1P → FPGA only).
+- **U11** — half 1 data (`DIR = T_DD`, `OE = T_OE_N`), half 2 `PHI2`/`RW` inputs
+  (`DIR = OE = GND`); 2B2–2B7 are unused inputs tied to GND.
+- **Q1/Q2/Q3** (BSS138) — open-drain drivers from `T_DD`/`T_NMI`/`T_IRQ` onto `C1P_DD_N`/
+  `C1P_NMI_N`/`C1P_IRQ_N`.
 
 ### Net naming drives the design rules
 
@@ -82,10 +95,14 @@ track width:
 |---|---|---|
 | `/C1P_*` | `C1P` | 0.30 mm |
 | `/T_*` | `Default` | 0.20 mm |
-| `GND`, `+5V`, `/VCC`, `/VCCIO` | `Power` | 1.00 mm |
+| `GND`, `+5V`, `/VIN*`, `/VCC`, `/VCCIO` | `Power` | 1.00 mm |
+
+Nets without a matching pattern fall into `Default` (0.20 mm), including the unnamed converter
+switch nodes and the USB data pair.
 
 Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`),
-1.6 mm stackup, 71.1 × 71.1 mm outline, 0.127 mm minimum track/clearance, 1.0 mm copper-to-edge.
+1.6 mm stackup, 0.127 mm minimum track/clearance, 1.0 mm copper-to-edge. The previous layout
+used a 71.1 × 71.1 mm outline.
 
 ### Schematic structure
 
@@ -95,24 +112,38 @@ than global labels (`single_global_label` ERC check is deliberately set to `igno
 
 Functional blocks, by designator:
 
-- **U1** — T20Q100F3I4 FPGA (LQFP-100). Multiple `VCCIO` bank rails (1A/1B/1C, 1D/1E, 3A, 3B/3C,
-  3D/3E, 4A, 4B) plus `VCCA_*` PLL supplies.
-- **U2, U3** — LM2832Z buck converters generating the FPGA core and I/O rails from +5 V.
-- **U9** — TPS37042A voltage supervisor / reset generator; **SW1** is the manual reset (`CRST`).
+- **U1** — T20Q100F3I4 FPGA (LQFP-100). All I/O banks on `VCCIO` (3.3 V); `VCCA_*` PLL supplies
+  stay on `VCC` without a filter.
+- **Power path** — `VIN_C1P` (J1 pin 11) → **F1** (750 mA) → `+5V` (also the translators' VCCB)
+  → **D7** → `VIN`; bench supply **J4** `VIN_BENCH` → **D8** → `VIN` (diode-OR). USB `VBUS` does
+  **not** power the board: it only senses (R44/R45 → `FT_RESET_N`) so the FT4232H stays in reset
+  without a host.
+- **U2, U3** — LM2832Z buck converters from `VIN`: U2 → `VCC` (1.2 V core), U3 → `VCCIO` (3.3 V).
+  **U12** (TPS3808) holds U3's enable (`VCCIO_EN`) until `VCC` is up, so VCC comes before VCCIO.
+- **U9** — TPS37042A open-drain supervisor on `VCC`/`VCCIO`, drives `RESET` (CRESET_N) together
+  with **SW1** (`CRST`) and the FT4232H (BDBUS4). It must stay an open-drain variant.
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
-  debug path (`T_RV_JTAG_*`). **U8** (93LC56BT) is its configuration EEPROM.
-- **U10** — SiT2001B 12 MHz MEMS oscillator, the FPGA reference clock.
+  debug path (`T_RV_JTAG_*`); both JTAG links are intentional. **U8** (93LC56BT) is its
+  configuration EEPROM. **U13** (USBLC6-2) is the ESD protection on J2's data lines.
+- **U10** — SiT2001B 12 MHz MEMS oscillator (`T_CLK12M`), the FPGA PLL reference and the
+  FT4232H clock.
+- **U6, U11, Q1–Q3** — bus translators and open-drain drivers (see above).
 - **J1** — C1P expansion bus: Mill-Max 126-43-640-41-001000 pluggable wrapost DIP-40 socket. Its
   pins plug into J1 on the OSI 600 from below, its receptacles on top are probe points; pin
   numbers are those of the 600's J1.
-- **J2** micro-USB (also the +5 V source), **J3** microSD with card detect, **J4** 2-pin header.
-- **D3..D6** user/status LEDs.
+- **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
+  USBLC6-4), **J4** 2-pin bench supply header.
+- **D3** CDONE (green), **D4** NSTATUS error (red), **D5/D6** user LEDs; **SW2** user button.
+- **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
+  Keystone loops, TP10–TP16 SMD pads.
 
 ### Symbol and footprint libraries
 
 - `Efinix.kicad_sym` is a **project-local** symbol library (`${KIPRJMOD}`) holding the parts KiCad
-  does not ship: `T20Q100F3I4`, `LM2832Z`, `74ALVC164245`, `74LVCH8T245`, `74LVCH2T45`,
-  `93LC56BT`, `TPS37042A3OFDDFRQ1`, `SiT2001B`, `MMUN2211LT1G`. New non-stock parts belong here.
+  does not ship: `T20Q100F3I4`, `LM2832Z`, `74ALVC164245`, `93LC56BT`, `TPS37042A3OFDDFRQ1`,
+  `SiT2001B`, `MMUN2211LT1G` (plus the no longer used `74LVCH8T245`, `74LVCH2T45`). New non-stock
+  parts belong here. The schematic embeds a copy of each symbol; when you edit the library, keep
+  the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
 - `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
   `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, 1.1 mm
   holes). All other footprints come from stock KiCad libraries. The `footprints` entry in
@@ -121,23 +152,36 @@ Functional blocks, by designator:
 
 ## Current state of the design
 
-As of the last commit (`e802d76 All symbols placed`) the board is **placed but not routed**:
-DRC reports ~330 unconnected items. Treat unconnected-item counts as expected, not as regressions.
-
-Two known open issues, both real:
-
-- ERC: `pin_to_pin` error — U9 pins 7 (`RESET2`) and 8 (`RESET1`) are both output type and tied
-  together.
-- DRC: 16 `copper_edge_clearance` errors (pads of C5, R34, Q4 and J3 closer than 1.0 mm to
-  `Edge.Cuts`).
+- **Schematic:** reviewed and complete. Every symbol has a footprint. Since `fa47335` the ERC
+  baseline is 12 accepted entries, so judge an edit by "no new entries", not by zero:
+  - error `pin_to_pin` U9 pins 7/8 (`RESET2`/`RESET1`): open-drain outputs typed as outputs in the
+    symbol, tied together on purpose;
+  - 6 warnings `pin_to_pin` U11 2B2–2B7 (unused inputs tied to GND vs J2's GND power-output pin);
+  - 5 warnings `lib_symbol_mismatch` (J2, Q1–Q4).
+- **PCB:** cleared in `23d2f18` and to be laid out **from scratch**: `c1p_floppy.kicad_pcb`
+  has no outline and no footprints yet. The previous placement (outline, the old J5 position
+  that `TODO.md` coordinates refer to) is in `git show 58604ea:efinix/c1p_floppy/c1p_floppy.kicad_pcb`.
+- **`TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin
+  assignments, BOM and first power-up checks), grouped by the review finding they came from.
+  Add new open items there. `datasheets/` holds the part datasheets the symbols link to (sources in
+  `datasheets/README.md`); `efinity/` holds the Efinity Programmer board profile for the FT4232H.
 
 ## Working with the files
 
-- `.kicad_sch` / `.kicad_pcb` / `.kicad_pro` are s-expression and JSON text files. Scripted edits
-  are possible but KiCad rewrites formatting wholesale on save, so prefer making structural
-  changes in the GUI and use the CLI for checking and exporting.
+- `.kicad_sch` / `.kicad_pcb` / `.kicad_pro` are s-expression and JSON text files. Schematic fixes
+  are normally scripted edits of `.kicad_sch`, run on a scratchpad copy first. Prove them with a
+  before/after netlist diff plus an ERC diff, and render the changed area with
+  `kicad-cli sch export pdf`. Keep the file's existing line endings (currently LF).
+- Scripted wiring pitfalls: a wire end, or a label, lying on another wire's segment connects to that
+  wire; a pin lying mid-wire does **not** connect (split the wire there). Check the target spot
+  for crossing wires before placing a stub or label.
+- For ERC on a scratchpad copy, also copy `.kicad_pro`, `sym-lib-table`, `fp-lib-table` and
+  `Efinix.kicad_sym`, and symlink `c1p_floppy.pretty`, or ERC reports a footprint_link_issues entry for J1.
 - A `~c1p_floppy.kicad_sch.lck` lock file means Eeschema currently has the schematic open. Do not
   write to the project files while KiCad is running — your changes will be overwritten on save.
+  For `.kicad_pro`, KiCad must be closed **entirely** (`pgrep kicad`): the project manager
+  rewrites it from memory. Checking out an older commit while KiCad is open makes it write the
+  old `.kicad_pro` back later, so a `.kicad_pro` change nobody made is that, not a pending edit.
 - `t20_pinout-c1p_floppy.ods` is a working copy of the Efinix T20 pinout table with a bank-colour
   legend. It covers the **FBGA169** package, while this board uses the **Q100** package, so it is
   a bank-planning reference, not an authoritative pin map for this design.
