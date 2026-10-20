@@ -5,6 +5,8 @@
 /fpga/outflow
 /fpga/ooc
 /fpga/work_*
+# Interface Designer GUI preferences (pin assignment options), written when the GUI opens
+/fpga/package_settings.xml
 # Regenerable Sapphire IP Manager output (example design, testbench, SpinalHDL sources, BSP);
 # the build only needs settings.json, sapphire.v and the files next to it.
 /fpga/ip/sapphire/*_devkit
