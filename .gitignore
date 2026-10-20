@@ -13,3 +13,5 @@
 /fpga/ip/sapphire/Testbench
 /fpga/ip/sapphire/source
 /fpga/embedded_sw
+# Firmware build output (make / RISC-V IDE)
+/fpga/firmware/*/build
