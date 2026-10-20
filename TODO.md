@@ -152,6 +152,31 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **BOM:** loops in the BOM with field `MPN` (Keystone 5000 red, 5001 black, 5002 white,
       5003 orange, 5004 yellow). The pads are not in the BOM.
 
+## Before PCB layout (2026-10-21)
+
+Decisions that set the outline, the placement sides or footprints; settle them before placing parts.
+
+- [ ] **Mechanics: connector access.** Decide which board edges J2 (USB) and J3 (microSD) face so
+      both can be reached with the board plugged into the 600, ideally with the C1P case closed.
+      This sets the outline more than anything else.
+- [ ] **Mechanics: support.** The board hangs on the 40 J1 pins only; plugging USB and microSD
+      cards rocks it. Add a mounting hole with a standoff to a 600 mounting hole, or a spacer
+      resting on the 600 (measure the 600's hole positions).
+- [ ] **Mechanics: 600 obstacles.** Together with the J1 clearance check (see "J1" above), draw
+      the 600's tall parts under the board outline (6502, 8T28s, 74125s, 7475s) on a user layer at
+      their measured positions, so bottom-side parts and THT leads stay clear of them.
+- [ ] **Fab and assembly:** choose the fab and the assembly method (hand assembly suggests the
+      1206 passives), then enter its 4-layer rules in Board Setup before placing anything: via
+      size small enough for the LQFP-100 (0.5 mm pitch) fan-out, annular ring, stackup.
+- [ ] **Footprints:** check the footprints not yet verified against their data sheets (verified
+      so far: L1/L2, J3, J1); open part choices that set a footprint are the LM2832 exposed pad
+      (H4) and the 10 µF 0603 part (M4).
+- [ ] **Spare FPGA pins:** U1 pins 37 (GPIOB_TXP10), 55 (GPIOR_155), 56 (GPIOR_154),
+      77 (GPIOR_79_EXTFB1_CDI30) and 78 (GPIOR_78_EXTFB0_CDI31) are unconnected. Decide whether to
+      bring them out to SMD test pads or a small header for logic-analyzer debugging (schematic
+      change). Pin 37 counts toward the 16 bank-B outputs. Pin 27 (REF_RES) stays floating while
+      no LVDS is used.
+
 ## PCB layout: J1 fan-out
 
 The translator channels of U6/U11 and the T_A* pins on U1 bank B are assigned so that
@@ -187,7 +212,8 @@ The compiled design (`fpga/`) checks the current U1 pinout. Swapping U1 pins to 
 fine within these rules:
 
 - [ ] **Fixed pins:** `T_CLK12M` stays on pin 54 (GPIOR_157_PLLIN, PLL_BR0 reference); the
-      configuration pins stay where they are; pins 8, 14 and 88 stay unassigned.
+      configuration pins stay where they are; pins 8, 14 and 88 stay unassigned; pins 18, 19,
+      22 and 26 stay without copper (internal flash, see "Internal SPI flash" below).
 - [ ] **PHI2 on a clock pin:** `T_PHI2` stays on a `CLK` pin (now pin 7, GPIOL_24_CLK0), so the
       gateware can use PHI2 as a global clock later. Other CLK pins: 5, 51, 52, 65, 66.
 - [ ] **Bank B outputs:** at most 16 outputs/bidirectional pins on the GPIOB (LVDS as GPIO) pins
@@ -224,3 +250,26 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
+
+## Internal SPI flash in user mode (scratchpad test, 2026-10-21)
+
+The T20 data sheet allows the internal flash in user mode only without LVDS TX, and the bank-B
+address bus sits partly on GPIOB_TX* pins (29, 30, 32, 33, 36, 38; SW2 on 35). Tested on a copy
+of `fpga/`: SPI flash block on `SPI_FLASH0` (x1) in the Interface Designer, Sapphire SPI0 wired
+to it in `top.vhd` so CCK toggles in user mode.
+
+- [x] **Interface Designer / compile:** the design check passes, the compile passes with timing
+      met (worst slack about +1.5 ns), `fpga/tools/pincheck.py` reports 0 mismatches. The
+      Interface Designer rule `spi_flash_rule_cck_pin` (T20Q100F3) only rejects the flash block
+      next to a real LVDS TX block; bank-B pins used as GPIO don't count. The current pinout
+      needs no change for user-mode flash access.
+- [ ] **Gateware:** never instantiate an LVDS TX block while the internal flash is used in user
+      mode.
+- [ ] **Gateware / firmware:** decide the boot path (bootloader from flash or RAM init in the
+      bitstream) and the SPI assignment; the flash and the microSD each need their own SPI
+      master (e.g. SPI0 = flash, SPI1 = microSD). The generated `embedded_sw/` examples are not
+      the project's software.
+- [ ] **PCB:** pins 18 (GPIOL_09_CDI1), 19 (GPIOL_08_CDI0), 22 (GPIOL_05_CSO) and 26
+      (GPIOL_01_CCK) connect to the internal flash: no traces, pads or test points on them.
+- [ ] **PCB:** the total load on each SPI pin of a Q100F3 must stay below 25 pF (T20 DS). Keep the
+      `SS_N` trace from U1 pin 24 to pin 6 (SPI_CS_N) and the stubs to R41, R43 and TP13 short.
