@@ -181,6 +181,21 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       48 GPIOB_RXN09 = T_A10, 49 GPIOB_RXP09 = T_A7, 51 GPIOB_CLKP0 = T_A9,
       52 GPIOB_CLKN0 = T_A8. The data, PHI2 and RW pins on U1 are unchanged.
 
+## PCB layout: FPGA pin swaps
+
+The compiled design (`fpga/`) checks the current U1 pinout. Swapping U1 pins to ease routing is
+fine within these rules:
+
+- [ ] **Fixed pins:** `T_CLK12M` stays on pin 54 (GPIOR_157_PLLIN, PLL_BR0 reference); the
+      configuration pins stay where they are; pins 8, 14 and 88 stay unassigned.
+- [ ] **PHI2 on a clock pin:** `T_PHI2` stays on a `CLK` pin (now pin 7, GPIOL_24_CLK0), so the
+      gateware can use PHI2 as a global clock later. Other CLK pins: 5, 51, 52, 65, 66.
+- [ ] **Bank B outputs:** at most 16 outputs/bidirectional pins on the GPIOB (LVDS as GPIO) pins
+      (T20 data sheet, switching noise); the address bus there is input only.
+- [ ] **After every swap:** update the schematic, export a netlist, move the pin in the Interface
+      Designer, compile (`efx_run --prj c1p_floppy.xml -f compile`) and run
+      `fpga/tools/pincheck.py`; it must report 0 mismatches.
+
 ## Follow-ups from earlier fixes (outside the schematic)
 
 - [ ] **FT4232H EEPROM (U8):** configure for self-powered operation (e.g. with FT_PROG); the
