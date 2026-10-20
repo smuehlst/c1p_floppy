@@ -199,10 +199,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 `top.vhd`, `c1p_bus_monitor.vhd`, `c1p_floppy.peri.xml` and `c1p_floppy.sdc` compile to a
 bitstream; the compiled pinout matches the schematic netlist for all 42 assigned pins.
 
-- [ ] **Sapphire memory map:** the IP has `DDR = 1` (external AXI memory, which the T20 does not
-      have; `top.vhd` ties the `io_ddrA_*` port off, so any access to the DDR range hangs the CPU)
-      and only 4 KB on-chip RAM (`OCRSize`). Decide in the IP Manager where firmware runs (larger
-      on-chip RAM, no DDR) before writing firmware.
+- [x] **Sapphire memory map:** external memory interface off (`DDR = 0`), 48 KB on-chip RAM;
+      firmware runs from on-chip RAM (boot case B). The SoC now uses 112 of 204 RAM blocks,
+      leaving 92 blocks (~46 KB) for the C1P RAM extension and other gateware.
 - [ ] **RISC-V debug:** the Sapphire uses its soft TAP (`SOFT_TAP = 1`) on `T_RV_JTAG_*` =
       FT4232H channel A (ADBUS0–3). Write the OpenOCD config (`ftdi` channel 0, RISC-V target)
       once there is firmware to debug. TCK (pin 79) is not a GCLK pin; Efinity routes it as a

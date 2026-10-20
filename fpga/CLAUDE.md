@@ -14,7 +14,7 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 
 - `c1p_floppy.xml` — the project file.
 - `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance, safe idle
-  values on the C1P bus outputs, UART/SPI/GPIO/JTAG wiring, DDR/AXI ports tied off.
+  values on the C1P bus outputs, UART/SPI/GPIO/JTAG wiring.
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
 - `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups. It was
   generated once with the Interface Designer Python API; edit it in the GUI from now on.
@@ -60,17 +60,21 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
 
 - `sapphire.v` is the SoC instance source added to the project; `sapphire_tmpl.vhd` is the
   component/instantiation template to copy into the VHDL top level.
-- `T120F324_devkit/` and `Testbench/` are Efinix's generated example design and testbench for a
-  **different device** (T120 dev kit, with DDR reset sequencer). Use them as reference only; their
+- `*_devkit/` (T120F324, Ti180J484, Tz170J484) and `Testbench/` are Efinix's generated example
+  designs and testbench for **other devices**. Use them as reference only; their
   pins, clocks and constraints do not apply to this board.
 - Only `settings.json`, `sapphire.v`, `sapphire_define.vh`, the templates, the RAM init `.bin`
-  files and `ipm/` are committed. `T120F324_devkit/`, `Testbench/`, `source/` and
+  files and `ipm/` are committed. `*_devkit/`, `Testbench/`, `source/` and
   `../embedded_sw/` are git-ignored; the IP Manager recreates them when it regenerates the IP.
-- Current configuration: 1 core at 20 MHz, 1 KB I/D caches, UART0, SPI0,
-  GPIO0 (4 bits), user timer 0, APB slave 0, AXI master, debug enabled with `SOFT_TAP = 1`:
+- Current configuration: 1 core at 20 MHz, 1 KB I/D caches, 48 KB on-chip RAM at
+  `0xF9000000`, no external memory interface (`DDR = 0`; the board has no DRAM), UART0, SPI0,
+  GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
   the soft TAP sits on `T_RV_JTAG_*` = FT4232H channel A, independent of the configuration
-  JTAG on channel B. `DDR = 1` is still set although the T20 has no external memory (see
-  `../TODO.md`). Peripheral clock 50 MHz.
+  JTAG on channel B. Peripheral clock 50 MHz. Firmware boots by Sapphire boot case B: the
+  bootloader copies the application from SPI flash `0x380000` into the on-chip RAM.
+- RAM block budget (T20: 204 blocks of 512 bytes in byte-wide modes, ~102 KB): the SoC uses
+  112 (96 for the on-chip RAM, 16 for CPU register file, caches and UART/SPI FIFOs). 92 blocks
+  (~46 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
 - `embedded_sw/sapphire/` is the matching generated BSP (`bsp/efinix/`), drivers and
   example software (`software/standalone/`, `software/freeRTOS/`) and the bootloader binary.
 

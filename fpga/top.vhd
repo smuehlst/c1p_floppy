@@ -55,45 +55,16 @@ end entity c1p_floppy;
 
 architecture top of c1p_floppy is
 
-    -- From ip/sapphire/sapphire_tmpl.vhd (SOFT_TAP = 1)
+    -- From ip/sapphire/sapphire_tmpl.vhd (SOFT_TAP = 1, no external memory)
     component sapphire is
     port (
         io_systemClk : in std_logic;
         io_peripheralClk : in std_logic;
         io_peripheralReset : out std_logic;
-        io_ddrA_w_payload_strb : out std_logic_vector(15 downto 0);
-        io_ddrA_w_payload_data : out std_logic_vector(127 downto 0);
         io_jtag_tms : in std_logic;
         io_jtag_tdi : in std_logic;
         io_jtag_tdo : out std_logic;
         io_jtag_tck : in std_logic;
-        io_ddrA_w_payload_id : out std_logic_vector(7 downto 0);
-        io_ddrA_r_payload_last : in std_logic;
-        io_ddrA_r_payload_resp : in std_logic_vector(1 downto 0);
-        io_ddrA_r_payload_id : in std_logic_vector(7 downto 0);
-        io_ddrA_r_payload_data : in std_logic_vector(127 downto 0);
-        io_ddrA_r_ready : out std_logic;
-        io_ddrA_r_valid : in std_logic;
-        io_ddrA_b_payload_resp : in std_logic_vector(1 downto 0);
-        io_ddrA_b_payload_id : in std_logic_vector(7 downto 0);
-        io_ddrA_b_ready : out std_logic;
-        io_ddrA_b_valid : in std_logic;
-        io_ddrA_w_payload_last : out std_logic;
-        io_ddrA_w_ready : in std_logic;
-        io_ddrA_w_valid : out std_logic;
-        io_ddrA_arw_payload_write : out std_logic;
-        io_ddrA_arw_payload_prot : out std_logic_vector(2 downto 0);
-        io_ddrA_arw_payload_qos : out std_logic_vector(3 downto 0);
-        io_ddrA_arw_payload_cache : out std_logic_vector(3 downto 0);
-        io_ddrA_arw_payload_lock : out std_logic;
-        io_ddrA_arw_payload_burst : out std_logic_vector(1 downto 0);
-        io_ddrA_arw_payload_size : out std_logic_vector(2 downto 0);
-        io_ddrA_arw_payload_len : out std_logic_vector(7 downto 0);
-        io_ddrA_arw_payload_region : out std_logic_vector(3 downto 0);
-        io_ddrA_arw_payload_id : out std_logic_vector(7 downto 0);
-        io_ddrA_arw_payload_addr : out std_logic_vector(31 downto 0);
-        io_ddrA_arw_ready : in std_logic;
-        io_ddrA_arw_valid : out std_logic;
         system_spi_0_io_data_0_read : in std_logic;
         system_spi_0_io_data_0_write : out std_logic;
         system_spi_0_io_data_0_writeEnable : out std_logic;
@@ -116,53 +87,10 @@ architecture top of c1p_floppy is
         io_apbSlave_0_PWDATA : out std_logic_vector(31 downto 0);
         io_apbSlave_0_PWRITE : out std_logic;
         io_asyncReset : in std_logic;
-        io_memoryClk : in std_logic;
         io_systemReset : out std_logic;
         system_uart_0_io_txd : out std_logic;
-        io_memoryReset : out std_logic;
         system_uart_0_io_rxd : in std_logic;
         system_gpio_0_io_writeEnable : out std_logic_vector(3 downto 0);
-        io_ddrMasters_0_reset : out std_logic;
-        io_ddrMasters_0_clk : in std_logic;
-        io_ddrMasters_0_r_payload_last : out std_logic;
-        io_ddrMasters_0_r_payload_resp : out std_logic_vector(1 downto 0);
-        io_ddrMasters_0_r_payload_id : out std_logic_vector(3 downto 0);
-        io_ddrMasters_0_r_payload_data : out std_logic_vector(31 downto 0);
-        io_ddrMasters_0_r_ready : in std_logic;
-        io_ddrMasters_0_r_valid : out std_logic;
-        io_ddrMasters_0_ar_payload_prot : in std_logic_vector(2 downto 0);
-        io_ddrMasters_0_ar_payload_qos : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_ar_payload_cache : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_ar_payload_lock : in std_logic;
-        io_ddrMasters_0_ar_payload_burst : in std_logic_vector(1 downto 0);
-        io_ddrMasters_0_ar_payload_size : in std_logic_vector(2 downto 0);
-        io_ddrMasters_0_ar_payload_len : in std_logic_vector(7 downto 0);
-        io_ddrMasters_0_ar_payload_region : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_ar_payload_id : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_ar_payload_addr : in std_logic_vector(31 downto 0);
-        io_ddrMasters_0_ar_ready : out std_logic;
-        io_ddrMasters_0_ar_valid : in std_logic;
-        io_ddrMasters_0_b_payload_resp : out std_logic_vector(1 downto 0);
-        io_ddrMasters_0_b_payload_id : out std_logic_vector(3 downto 0);
-        io_ddrMasters_0_b_ready : in std_logic;
-        io_ddrMasters_0_b_valid : out std_logic;
-        io_ddrMasters_0_w_payload_last : in std_logic;
-        io_ddrMasters_0_w_payload_strb : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_w_payload_data : in std_logic_vector(31 downto 0);
-        io_ddrMasters_0_w_ready : out std_logic;
-        io_ddrMasters_0_w_valid : in std_logic;
-        io_ddrMasters_0_aw_payload_prot : in std_logic_vector(2 downto 0);
-        io_ddrMasters_0_aw_payload_qos : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_aw_payload_cache : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_aw_payload_lock : in std_logic;
-        io_ddrMasters_0_aw_payload_burst : in std_logic_vector(1 downto 0);
-        io_ddrMasters_0_aw_payload_size : in std_logic_vector(2 downto 0);
-        io_ddrMasters_0_aw_payload_len : in std_logic_vector(7 downto 0);
-        io_ddrMasters_0_aw_payload_region : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_aw_payload_id : in std_logic_vector(3 downto 0);
-        io_ddrMasters_0_aw_payload_addr : in std_logic_vector(31 downto 0);
-        io_ddrMasters_0_aw_ready : out std_logic;
-        io_ddrMasters_0_aw_valid : in std_logic;
         system_gpio_0_io_write : out std_logic_vector(3 downto 0);
         system_gpio_0_io_read : in std_logic_vector(3 downto 0);
         system_spi_0_io_ss : out std_logic_vector(0 to 0)
@@ -250,82 +178,7 @@ begin
         io_apbSlave_0_PWDATA => apb_pwdata,
         io_apbSlave_0_PRDATA => apb_prdata,
         io_apbSlave_0_PREADY => apb_pready,
-        io_apbSlave_0_PSLVERROR => apb_pslverr,
-
-        -- External memory (DDR) and AXI ports: the T20 has neither, so tie them off.
-        io_memoryClk => sys_clk,
-        io_memoryReset => open,
-        io_ddrA_arw_valid => open,
-        io_ddrA_arw_ready => '0',
-        io_ddrA_arw_payload_addr => open,
-        io_ddrA_arw_payload_id => open,
-        io_ddrA_arw_payload_region => open,
-        io_ddrA_arw_payload_len => open,
-        io_ddrA_arw_payload_size => open,
-        io_ddrA_arw_payload_burst => open,
-        io_ddrA_arw_payload_lock => open,
-        io_ddrA_arw_payload_cache => open,
-        io_ddrA_arw_payload_qos => open,
-        io_ddrA_arw_payload_prot => open,
-        io_ddrA_arw_payload_write => open,
-        io_ddrA_w_valid => open,
-        io_ddrA_w_ready => '0',
-        io_ddrA_w_payload_data => open,
-        io_ddrA_w_payload_strb => open,
-        io_ddrA_w_payload_last => open,
-        io_ddrA_w_payload_id => open,
-        io_ddrA_b_valid => '0',
-        io_ddrA_b_ready => open,
-        io_ddrA_b_payload_id => (others => '0'),
-        io_ddrA_b_payload_resp => (others => '0'),
-        io_ddrA_r_valid => '0',
-        io_ddrA_r_ready => open,
-        io_ddrA_r_payload_data => (others => '0'),
-        io_ddrA_r_payload_id => (others => '0'),
-        io_ddrA_r_payload_resp => (others => '0'),
-        io_ddrA_r_payload_last => '0',
-
-        io_ddrMasters_0_clk => sys_clk,
-        io_ddrMasters_0_reset => open,
-        io_ddrMasters_0_aw_valid => '0',
-        io_ddrMasters_0_aw_ready => open,
-        io_ddrMasters_0_aw_payload_addr => (others => '0'),
-        io_ddrMasters_0_aw_payload_id => (others => '0'),
-        io_ddrMasters_0_aw_payload_region => (others => '0'),
-        io_ddrMasters_0_aw_payload_len => (others => '0'),
-        io_ddrMasters_0_aw_payload_size => (others => '0'),
-        io_ddrMasters_0_aw_payload_burst => (others => '0'),
-        io_ddrMasters_0_aw_payload_lock => '0',
-        io_ddrMasters_0_aw_payload_cache => (others => '0'),
-        io_ddrMasters_0_aw_payload_qos => (others => '0'),
-        io_ddrMasters_0_aw_payload_prot => (others => '0'),
-        io_ddrMasters_0_w_valid => '0',
-        io_ddrMasters_0_w_ready => open,
-        io_ddrMasters_0_w_payload_data => (others => '0'),
-        io_ddrMasters_0_w_payload_strb => (others => '0'),
-        io_ddrMasters_0_w_payload_last => '0',
-        io_ddrMasters_0_b_valid => open,
-        io_ddrMasters_0_b_ready => '0',
-        io_ddrMasters_0_b_payload_id => open,
-        io_ddrMasters_0_b_payload_resp => open,
-        io_ddrMasters_0_ar_valid => '0',
-        io_ddrMasters_0_ar_ready => open,
-        io_ddrMasters_0_ar_payload_addr => (others => '0'),
-        io_ddrMasters_0_ar_payload_id => (others => '0'),
-        io_ddrMasters_0_ar_payload_region => (others => '0'),
-        io_ddrMasters_0_ar_payload_len => (others => '0'),
-        io_ddrMasters_0_ar_payload_size => (others => '0'),
-        io_ddrMasters_0_ar_payload_burst => (others => '0'),
-        io_ddrMasters_0_ar_payload_lock => '0',
-        io_ddrMasters_0_ar_payload_cache => (others => '0'),
-        io_ddrMasters_0_ar_payload_qos => (others => '0'),
-        io_ddrMasters_0_ar_payload_prot => (others => '0'),
-        io_ddrMasters_0_r_valid => open,
-        io_ddrMasters_0_r_ready => '0',
-        io_ddrMasters_0_r_payload_data => open,
-        io_ddrMasters_0_r_payload_id => open,
-        io_ddrMasters_0_r_payload_resp => open,
-        io_ddrMasters_0_r_payload_last => open
+        io_apbSlave_0_PSLVERROR => apb_pslverr
     );
 
     u_bus_monitor : entity work.c1p_bus_monitor
