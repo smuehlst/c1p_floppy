@@ -93,6 +93,24 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
 - After rebuilding the bootloader, regenerate the Sapphire in the IP Manager (it reads the
   `.hex` again), then compile or use the BRAM Initial Content Updater (see "Custom RAM
   contents" below). The IDE build and the command-line build give the same `bootloader.bin`.
+- Debugging: `firmware/c1p_floppy/c1p_floppy_softTap.launch` (GDB Hardware Debugging with
+  "GNU MCU OpenOCD", created by the IDE with the project). It starts the IDE's OpenOCD
+  (`${eclipse_home}/../openocd/bin/openocd`) with `-c 'set bsp_loc {…/embedded_sw/sapphire}'`
+  and two configs from `embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/`:
+  `external.cfg` (the FTDI adapter) and `debug_softTap.cfg` (800 kHz TCK, TAP `fpga_spinal`,
+  irlen 5, `riscv` target with work area at `0xF9000000`, then `init` and `halt`). GDB connects
+  on port 3333 with `set arch riscv:rv32`, resets with `init`, loads `build/c1p_floppy.elf` into
+  the on-chip RAM ("debug in RAM"), resets with `halt` and continues; semihosting is on. Register
+  and peripheral views use `sapphire_soc_32bit-reg.xml` and `sapphire_soc_xsvd.json` from the same
+  folder. The soft TAP is part of the gateware, so the FPGA must be configured first.
+- The generated `external.cfg` does **not** match this board: it targets an FT232H
+  (`ftdi vid_pid 0x0403 0x6014`, no `ftdi channel`, `ftdi device_desc "sapphireBoard_rev0"` from
+  the IP setting `DEVKIT_CUSTOM`). The soft TAP sits on the FT4232H (`0x0403 0x6011`), channel A
+  = `ftdi channel 0` (ADBUS0–3 = `T_RV_JTAG_TCK/TDI/TDO/TMS`; ADBUS4–7 are unconnected, so
+  `ftdi layout_init 0x0008 0x000b` fits); the device description depends on what U8 holds. A
+  board adapter config belongs in `firmware/` (regenerating the IP rewrites `external.cfg`),
+  and the launch's OpenOCD options must point at it (`../TODO.md`, "RISC-V debug"). Channel B
+  stays with the Efinity Programmer, so both can be connected at the same time.
 - Keep project software (applications, a custom bootloader) out of `embedded_sw/`: it is
   git-ignored, and regenerating the IP rewrites its files, including
   `software/standalone/bootloader/src/bootloaderConfig.h`.

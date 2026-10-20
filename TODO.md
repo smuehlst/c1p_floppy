@@ -244,9 +244,12 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
       firmware runs from on-chip RAM (boot case B). The SoC now uses 114 of 204 RAM blocks
       (with SPI1), leaving 90 blocks (~45 KB) for the C1P RAM extension and other gateware.
 - [ ] **RISC-V debug:** the Sapphire uses its soft TAP (`SOFT_TAP = 1`) on `T_RV_JTAG_*` =
-      FT4232H channel A (ADBUS0–3). Write the OpenOCD config (`ftdi` channel 0, RISC-V target)
-      once there is firmware to debug. TCK (pin 79) is not a GCLK pin; Efinity routes it as a
-      fabric clock, timing is met at the 10 MHz constraint.
+      FT4232H channel A (ADBUS0–3). The IDE's launch `c1p_floppy_softTap.launch` uses the
+      generated `external.cfg`, which targets an FT232H (`0x0403 0x6014`, no channel): add a
+      board adapter config in `fpga/firmware/` (`ftdi vid_pid 0x0403 0x6011`, `ftdi channel 0`,
+      `ftdi layout_init 0x0008 0x000b`, device description per U8) and point the launch's
+      OpenOCD options at it instead of `external.cfg`. TCK (pin 79) is not a GCLK pin; Efinity
+      routes it as a fabric clock, timing is met at the 10 MHz constraint.
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
