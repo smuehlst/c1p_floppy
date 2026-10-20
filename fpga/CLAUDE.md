@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # fpga/ — Efinity design for the T20
 
-Gateware for U1 (Trion T20Q100F3, timing model I4) on the c1p_floppy board. Repository-wide
+Gateware for U1 (Trion T20Q100F3, timing model C4) on the c1p_floppy board. Repository-wide
 context (layout, git, `TODO.md`) is in `../CLAUDE.md`; the board, its net naming (`C1P_*` /
 `T_*`) and the translators the FPGA drives are described in `../pcb/CLAUDE.md`.
 

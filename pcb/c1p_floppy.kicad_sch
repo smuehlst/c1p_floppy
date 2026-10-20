@@ -5723,7 +5723,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Efinix:T20Q100F3I4"
+		(symbol "Efinix:T20Q100F3C4"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -5735,7 +5735,7 @@
 					)
 				)
 			)
-			(property "Value" "T20Q100F3I4"
+			(property "Value" "T20Q100F3C4"
 				(at 33.02 3.81 0)
 				(effects
 					(font
@@ -5770,7 +5770,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "T20Q100F3I4_1_1"
+			(symbol "T20Q100F3C4_1_1"
 				(rectangle
 					(start -46.99 83.82)
 					(end 52.07 -81.28)
@@ -38615,7 +38615,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Efinix:T20Q100F3I4")
+		(lib_id "Efinix:T20Q100F3C4")
 		(at 97.79 228.6 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -38633,7 +38633,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "T20Q100F3I4"
+		(property "Value" "T20Q100F3C4"
 			(at 97.79 228.6 0)
 			(effects
 				(font

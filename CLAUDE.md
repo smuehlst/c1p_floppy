@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this project is
 
 `c1p_floppy` is an expansion board that plugs into the Ohio Scientific Challenger 1P (OSI 600)
-6502 bus and bridges it to an **Efinix Trion T20Q100F3I4 FPGA**, plus the FPGA design that runs
+6502 bus and bridges it to an **Efinix Trion T20Q100F3C4 FPGA**, plus the FPGA design that runs
 on it. The deliverables are the schematic, the board and its fabrication outputs, and the
 Efinity project.
 

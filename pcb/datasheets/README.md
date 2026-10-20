@@ -6,7 +6,7 @@ further files downloaded on 2026-10-18.
 
 | Refs | Part | File | Document | Original file name |
 |---|---|---|---|---|
-| U1 | T20Q100F3I4 | `T20_Trion_DS_v6.0.pdf` | Efinix Trion T20 Data Sheet v6.0 | `trion20-ds-v6.0.pdf` |
+| U1 | T20Q100F3C4 | `T20_Trion_DS_v6.0.pdf` | Efinix Trion T20 Data Sheet v6.0 | `trion20-ds-v6.0.pdf` |
 | U2, U3 | LM2832Z | `LM2832.pdf` | TI LM2832 (SNVS455A) | `Spannungsregler/lm2832.pdf` |
 | U6, U11 | 74ALVC164245 | `74ALVC164245-Q100.pdf` | Nexperia 74ALVC164245-Q100 Rev. 5 | `74ALVC164245_Q100.pdf` |
 | U7 | FT4232H | `FT4232H.pdf` | FTDI DS_FT4232H | `DS_FT4232H.pdf` |

@@ -88,7 +88,7 @@ than global labels (`single_global_label` ERC check is deliberately set to `igno
 
 Functional blocks, by designator:
 
-- **U1** — T20Q100F3I4 FPGA (LQFP-100). All I/O banks on `VCCIO` (3.3 V); `VCCA_*` PLL supplies
+- **U1** — T20Q100F3C4 FPGA (LQFP-100). All I/O banks on `VCCIO` (3.3 V); `VCCA_*` PLL supplies
   stay on `VCC` without a filter.
 - **Power path** — `VIN_C1P` (J1 pin 11) → **F1** (750 mA) → `+5V` (also the translators' VCCB)
   → **D7** → `VIN`; bench supply **J4** `VIN_BENCH` → **D8** → `VIN` (diode-OR). USB `VBUS` does
@@ -116,7 +116,7 @@ Functional blocks, by designator:
 ### Symbol and footprint libraries
 
 - `Efinix.kicad_sym` is a **project-local** symbol library (`${KIPRJMOD}`) holding the parts KiCad
-  does not ship: `T20Q100F3I4`, `LM2832Z`, `74ALVC164245`, `93LC56BT`, `TPS37042A3OFDDFRQ1`,
+  does not ship: `T20Q100F3C4`, `LM2832Z`, `74ALVC164245`, `93LC56BT`, `TPS37042A3OFDDFRQ1`,
   `SiT2001B`, `MMUN2211LT1G` (plus the no longer used `74LVCH8T245`, `74LVCH2T45`). New non-stock
   parts belong here. The schematic embeds a copy of each symbol; when you edit the library, keep
   the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
