@@ -30,7 +30,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the M3 fix (T_D0/T_D1 off the internal flash pins)
 
-- [ ] **Gateware / Interface Designer:** `T_D0` = GPIOL_73 (pin 87), `T_D1` = GPIOL_72 (pin 89).
+- [x] **Gateware / Interface Designer:** `T_D0` = GPIOL_73 (pin 87), `T_D1` = GPIOL_72 (pin 89).
       Leave GPIOL_12_CDI2 (pin 8) and GPIOL_13_CDI3 (pin 14) unassigned, with their default weak
       pull-up: they are the internal flash's WP_N and HOLD_N (M3).
 
@@ -47,7 +47,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From the M5 fix (microSD socket and pull-ups)
 
 - [x] **Datasheet:** Hirose drawing EDC-325165-00-00 is `pcb/datasheets/DM3AT-SF-PEJM5.pdf`, linked from J3.
-- [ ] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
+- [x] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
       (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
       (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
 - [ ] **PCB:** place R47–R49 (10K, 1206) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
@@ -79,7 +79,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the L2 fix (NSTATUS error LED)
 
-- [ ] **Gateware / Interface Designer:** leave GPIOL_71_NSTATUS (pin 88) unassigned so its weak
+- [x] **Gateware / Interface Designer:** leave GPIOL_71_NSTATUS (pin 88) unassigned so its weak
       pull-up keeps D4 off in user mode. If it is ever used as an output, low lights D4 (sinks
       ~1.3 mA through R29).
 - [ ] **First power-up:** D4 (red) must stay off during configuration and after CDONE; corrupt the
@@ -115,6 +115,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       φ2-high reads from this board's range, otherwise the board fights the 600's data
       buffers. Build it combinationally or from a clock fast enough that DD and the data are
       valid well before φ2 falls (6502 data setup ≈ 100 ns at 1 MHz, φ2-high ≈ 500 ns).
+      Until the address decode exists, `top.vhd` ties `T_DD` to `'0'`.
 
 ## J1 (Mill-Max 126-43-640-41-001000, plugs into the 600's J1)
 
@@ -172,7 +173,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       place them at the package ends or on B.Cu.
 - [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
       T_NMI, T_IRQ leave from pins 95–100 there).
-- [ ] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
+- [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1, 32 GPIOB_TXP04 = T_A15,
       33 GPIOB_TXN04 = T_A0, 36 GPIOB_TXN07 = T_A14, 38 GPIOB_TXN10 = T_A3,
       40 GPIOB_RXP00 = T_A13, 41 GPIOB_RXN00 = T_A4, 43 GPIOB_RXN03 = T_A12,
@@ -187,8 +188,25 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 - [ ] **Efinity board profile:** copy `fpga/c1p_floppy_ft4232h.json` to
       `$EFINITY_USER_DIR/pgm/boards/` and select "C1P Floppy Board (FT4232H)" in the Programmer; once
       U8 has a product name, add a matching `"desc"` pattern so it is picked automatically (H5).
-- [ ] **Gateware (`fpga/`):** PLL reference clock = 12 MHz on GPIOR_157_PLLIN (U1 pin 54),
+- [x] **Gateware (`fpga/`):** PLL reference clock = 12 MHz on GPIOR_157_PLLIN (U1 pin 54),
       e.g. M = 50, N = 1, O = 2, C = 15 for 20 MHz; turn off `is_bypass_lock` so the SoC waits for PLL
       lock (C1). Drive `T_DD`, `T_IRQ`, `T_NMI`, `T_OE_N` actively, never as floating inputs (C3).
 - [ ] **Programming tools on FT4232H channel B:** any non-Efinity tool (e.g. OpenOCD for the FPGA
       JTAG) must leave BDBUS4/BDBUS5 (CRESET_N, SS_N) as inputs (H5).
+
+## Gateware: first compileable design (fpga/, 2026-10-20)
+
+`top.vhd`, `c1p_bus_monitor.vhd`, `c1p_floppy.peri.xml` and `c1p_floppy.sdc` compile to a
+bitstream; the compiled pinout matches the schematic netlist for all 42 assigned pins.
+
+- [ ] **Sapphire memory map:** the IP has `DDR = 1` (external AXI memory, which the T20 does not
+      have; `top.vhd` ties the `io_ddrA_*` port off, so any access to the DDR range hangs the CPU)
+      and only 4 KB on-chip RAM (`OCRSize`). Decide in the IP Manager where firmware runs (larger
+      on-chip RAM, no DDR) before writing firmware.
+- [ ] **RISC-V debug:** the Sapphire uses its soft TAP (`SOFT_TAP = 1`) on `T_RV_JTAG_*` =
+      FT4232H channel A (ADBUS0–3). Write the OpenOCD config (`ftdi` channel 0, RISC-V target)
+      once there is firmware to debug. TCK (pin 79) is not a GCLK pin; Efinity routes it as a
+      fabric clock, timing is met at the 10 MHz constraint.
+- [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
+      (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
+      PHI2 and RW.

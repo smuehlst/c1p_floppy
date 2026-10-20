@@ -1,0 +1,86 @@
+--------------------------------------------------------------------------------
+-- c1p_bus_monitor: read-only APB3 view of the C1P bus (J1) for bring-up.
+--
+-- The 6502 bus is asynchronous to clk, so every input goes through a two-flop
+-- synchronizer plus a third stage. On the synchronized falling edge of PHI2
+-- (stage 2 low, stage 3 high) the stage-3 values are latched: they were sampled
+-- while PHI2 was still high, i.e. inside the 6502's data-valid window.
+--
+-- Register map (byte offsets in the APB slave window, word access):
+--   0x000 LIVE   [15:0] A, [23:16] D, [24] PHI2, [25] RW   synchronized pins now
+--   0x004 LAST   same layout, latched at the last PHI2 falling edge
+--   0x008 COUNT  number of PHI2 falling edges (wraps)
+-- Writes are ignored.
+--------------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity c1p_bus_monitor is
+    port (
+        clk         : in  std_logic;
+        reset       : in  std_logic;
+
+        -- C1P bus, FPGA side of U6/U11
+        t_a         : in  std_logic_vector(15 downto 0);
+        t_d         : in  std_logic_vector(7 downto 0);
+        t_phi2      : in  std_logic;
+        t_rw        : in  std_logic;
+
+        -- APB3 slave
+        apb_paddr   : in  std_logic_vector(11 downto 0);
+        apb_psel    : in  std_logic;
+        apb_penable : in  std_logic;
+        apb_pwrite  : in  std_logic;
+        apb_pwdata  : in  std_logic_vector(31 downto 0);
+        apb_prdata  : out std_logic_vector(31 downto 0);
+        apb_pready  : out std_logic;
+        apb_pslverr : out std_logic
+    );
+end entity c1p_bus_monitor;
+
+architecture rtl of c1p_bus_monitor is
+    -- PHI2 & RW & D & A, the LIVE/LAST register layout
+    subtype bus_word_t is std_logic_vector(25 downto 0);
+
+    signal bus_s1   : bus_word_t := (others => '0');
+    signal bus_s2   : bus_word_t := (others => '0');
+    signal bus_s3   : bus_word_t := (others => '0');
+    signal bus_last : bus_word_t := (others => '0');
+    signal count    : unsigned(31 downto 0) := (others => '0');
+
+    attribute async_reg : boolean;
+    attribute async_reg of bus_s1 : signal is true;
+    attribute async_reg of bus_s2 : signal is true;
+begin
+    sample : process (clk)
+    begin
+        if rising_edge(clk) then
+            bus_s1 <= t_phi2 & t_rw & t_d & t_a;
+            bus_s2 <= bus_s1;
+            bus_s3 <= bus_s2;
+        end if;
+    end process sample;
+
+    capture : process (clk)
+    begin
+        if rising_edge(clk) then
+            if reset = '1' then
+                bus_last <= (others => '0');
+                count    <= (others => '0');
+            elsif bus_s2(25) = '0' and bus_s3(25) = '1' then
+                bus_last <= bus_s3;
+                count    <= count + 1;
+            end if;
+        end if;
+    end process capture;
+
+    with apb_paddr(3 downto 2) select apb_prdata <=
+        "000000" & bus_s2               when "00",
+        "000000" & bus_last             when "01",
+        std_logic_vector(count)         when "10",
+        (others => '0')                 when others;
+
+    apb_pready  <= '1';
+    apb_pslverr <= '0';
+end architecture rtl;

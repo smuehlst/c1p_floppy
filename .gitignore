@@ -1,7 +1,13 @@
 /pcb/fp-info-cache
 /pcb/c1p_floppy-backups
 /pcb/Efinix.bak
-/fpga/c1p_floppy/.lock
-/fpga/c1p_floppy/outflow
-/fpga/c1p_floppy/ooc
-/fpga/c1p_floppy/work_*
+/fpga/.lock
+/fpga/outflow
+/fpga/ooc
+/fpga/work_*
+# Regenerable Sapphire IP Manager output (example design, testbench, SpinalHDL sources, BSP);
+# the build only needs settings.json, sapphire.v and the files next to it.
+/fpga/ip/sapphire/T120F324_devkit
+/fpga/ip/sapphire/Testbench
+/fpga/ip/sapphire/source
+/fpga/embedded_sw

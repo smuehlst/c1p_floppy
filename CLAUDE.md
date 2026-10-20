@@ -9,11 +9,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 on it. The deliverables are the schematic, the board and its fabrication outputs, and the
 Efinity project.
 
+The goal is to implement a working floppy disk emulator and RAM extension
+for the Ohio Scientific Challenger 1P computer.
+
 ## Repository layout
 
 - `pcb/` — the KiCad 9 project (schematic, PCB, project-local symbol and footprint libraries,
   `datasheets/`). Board conventions and the KiCad workflow are in **`pcb/CLAUDE.md`**.
-- `fpga/` — the Efinity design for the T20 (project `fpga/c1p_floppy/`, just started, with a
+- `fpga/` — the Efinity design for the T20 (just started with a
   Sapphire RISC-V SoC) and the Efinity Programmer board profile `c1p_floppy_ft4232h.json` for
   the board's FT4232H. Toolchain and design notes are in **`fpga/CLAUDE.md`**.
 - `TODO.md` — open checks for both sides: PCB placement and routing, gateware / Interface
