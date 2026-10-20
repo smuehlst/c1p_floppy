@@ -81,6 +81,18 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
   debug build (-O0, the `soc.mk` default) and the guide's `BENCH=yes` (-O3) both overflow the
   1 KB `ram` region. Build with `make` as above; `build/bootloader.hex` is the file for the IP
   Manager's Custom On-Chip RAM Application.
+- Both projects are Eclipse projects of the same kind and are imported into the workspace with
+  File → Import → Existing Projects into Workspace, "Copy projects into workspace" off; then
+  Build Project. Their `.cproject` uses "No ToolChain" with CDT's Gnu Make Builder (runs the
+  project's `makefile`; `PATH` to the toolchain and `BSP` come from the workspace environment)
+  and lists the BSP/driver include paths for the indexer. The bootloader's `.project` and
+  `.cproject` are copies of the application's with only the project name changed — a new
+  firmware project can be set up the same way. Don't use "Makefile Project with Existing
+  Code" with the "RISC-V Cross GCC" toolchain: it leaves the build command empty and the build
+  fails with `Program "" not found in PATH`.
+- After rebuilding the bootloader, regenerate the Sapphire in the IP Manager (it reads the
+  `.hex` again), then compile or use the BRAM Initial Content Updater (see "Custom RAM
+  contents" below). The IDE build and the command-line build give the same `bootloader.bin`.
 - Keep project software (applications, a custom bootloader) out of `embedded_sw/`: it is
   git-ignored, and regenerating the IP rewrites its files, including
   `software/standalone/bootloader/src/bootloaderConfig.h`.
