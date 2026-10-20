@@ -25,6 +25,8 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   `c1p_floppy.peri.xml`; a record only, re-running it overwrites the GUI edits.
 - `tools/pincheck.py` — compares `outflow/c1p_floppy.pinout.csv` with a schematic netlist
   export; run it after any pinout change (usage in the file header).
+- `firmware/c1p_floppy/` — the Sapphire application (minimal so far), an Efinity RISC-V IDE
+  project (see "Firmware" below). `build/` is ignored by git.
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
   (JTAG on BDBUS0–3, CRESET_N = BDBUS4, SS = BDBUS5). It is used from
   `$EFINITY_USER_DIR/pgm/boards/`, not from here (see `../TODO.md`).
@@ -48,7 +50,30 @@ The compile passes with timing met; all remaining synthesis warnings come from `
 Efinity GUI keeps `.lock` while it has the project open; like with KiCad, don't edit
 `c1p_floppy.xml`, `c1p_floppy.peri.xml` or the IP settings while the GUI is running — it writes its in-memory state back.
 
-No RISC-V GCC toolchain is installed yet, so the Sapphire firmware cannot be built on this machine.
+## Firmware (`firmware/`)
+
+The Efinity RISC-V IDE 2026.1 is installed in `~/local/efinity/efinity-riscv-ide-2026.1`; the user
+starts it from Efinity. It brings its own GCC 13.4 (`toolchain/bin`, prefix `riscv-none-elf-`)
+and OpenOCD. Its Eclipse workspace is `embedded_sw/sapphire/` (`.metadata` there), which also
+sets the workspace variable `BSP=efinix/EfxSapphireSoc`.
+
+- `firmware/c1p_floppy/` is registered in that workspace by its absolute path. It was created
+  inside `embedded_sw/` and moved here; after a move, delete it from the workspace (keeping the
+  contents) and re-import it without copying. `.project`, `.cproject` and
+  `c1p_floppy_softTap.launch` hold absolute `/home/stm/...` paths to the BSP, drivers and
+  OpenOCD configs.
+- Its `makefile` takes the BSP, drivers and `start.S` from the generated tree
+  (`STANDALONE = ../../embedded_sw/sapphire/software/standalone`) and defaults
+  `BSP ?= efinix/EfxSapphireSoc`, so it also builds from the command line:
+
+```bash
+cd firmware/c1p_floppy
+PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
+```
+
+- Keep project software (applications, a custom bootloader) out of `embedded_sw/`: it is
+  git-ignored, and regenerating the IP rewrites its files, including
+  `software/standalone/bootloader/src/bootloaderConfig.h`.
 
 ## Project settings worth knowing
 
@@ -75,13 +100,22 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   `0xF9000000`, no external memory interface (`DDR = 0`; the board has no DRAM), UART0, SPI0,
   GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
   the soft TAP sits on `T_RV_JTAG_*` = FT4232H channel A, independent of the configuration
-  JTAG on channel B. Peripheral clock 50 MHz. Firmware boots by Sapphire boot case B: the
-  bootloader copies the application from SPI flash `0x380000` into the on-chip RAM.
+  JTAG on channel B. Peripheral clock 50 MHz.
+- Boot: the RAM init `.bin` files hold Efinix's prebuilt bootloader (top 1 KB of the RAM,
+  `0xF900BC00`). Disassembled, it reads 0xBC00 bytes from flash address `0x380000` through SPI0
+  into `0xF9000000` and jumps there. On this board that does not work as generated: SPI0 is
+  wired to the microSD, and `0x380000` is beyond the 2 MB internal flash (the compressed
+  bitstream takes ~663 KB from `0x0`). Until a boot path is chosen (`../TODO.md`), load the
+  application with the debugger. A custom bootloader or an application in the RAM init goes in
+  through `embedded_sw/sapphire/tool/binGen.py`; regenerating the IP overwrites those `.bin`
+  files with the default bootloader again.
 - RAM block budget (T20: 204 blocks of 512 bytes in byte-wide modes, ~102 KB): the SoC uses
   112 (96 for the on-chip RAM, 16 for CPU register file, caches and UART/SPI FIFOs). 92 blocks
   (~46 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
 - `embedded_sw/sapphire/` is the matching generated BSP (`bsp/efinix/`), drivers and
   example software (`software/standalone/`, `software/freeRTOS/`) and the bootloader binary.
+  The examples, including the bootloader's configuration, are Efinix defaults, not the
+  project's software (that is in `firmware/`).
 
 ## Pinout and gateware requirements
 
