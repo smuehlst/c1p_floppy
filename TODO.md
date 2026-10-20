@@ -265,10 +265,15 @@ to it in `top.vhd` so CCK toggles in user mode.
       needs no change for user-mode flash access.
 - [ ] **Gateware:** never instantiate an LVDS TX block while the internal flash is used in user
       mode.
-- [ ] **Gateware / firmware:** decide the boot path (bootloader from flash or RAM init in the
-      bitstream) and the SPI assignment; the flash and the microSD each need their own SPI
-      master (e.g. SPI0 = flash, SPI1 = microSD). The generated `embedded_sw/` examples are not
-      the project's software.
+- [ ] **Boot path (bootloader from flash):** `fpga/firmware/bootloader` is set up for SPI0 on the
+      internal flash and the application at flash `0x180000` (built and checked by disassembly,
+      2026-10-21). Remaining steps:
+  - [ ] IP Manager: enable SPI1 for the microSD; Interface Designer: add the SPI flash block
+        (`SPI_FLASH0`, x1); `top.vhd`: SPI0 → flash ports, SPI1 → `t_sd_*`.
+  - [ ] IP Manager, Cache/Memory tab: Custom On-Chip RAM Application →
+        `firmware/bootloader/build/bootloader.hex`; regenerate, compile, run `tools/pincheck.py`.
+  - [ ] Efinity Programmer: write the application `.bin` to flash `0x180000` next to the
+        bitstream; check that it starts after power-up without the debugger.
 - [ ] **PCB:** pins 18 (GPIOL_09_CDI1), 19 (GPIOL_08_CDI0), 22 (GPIOL_05_CSO) and 26
       (GPIOL_01_CCK) connect to the internal flash: no traces, pads or test points on them.
 - [ ] **PCB:** the total load on each SPI pin of a Q100F3 must stay below 25 pF (T20 DS). Keep the

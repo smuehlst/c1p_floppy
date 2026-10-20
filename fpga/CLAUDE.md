@@ -27,6 +27,7 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   export; run it after any pinout change (usage in the file header).
 - `firmware/c1p_floppy/` — the Sapphire application (minimal so far), an Efinity RISC-V IDE
   project (see "Firmware" below). `build/` is ignored by git.
+- `firmware/bootloader/` — the project's SPI flash bootloader (makefile project, see "Firmware").
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
   (JTAG on BDBUS0–3, CRESET_N = BDBUS4, SS = BDBUS5). It is used from
   `$EFINITY_USER_DIR/pgm/boards/`, not from here (see `../TODO.md`).
@@ -71,6 +72,14 @@ cd firmware/c1p_floppy
 PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
 ```
 
+- `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
+  own `src/bootloaderConfig.h`: SPI0 (planned on the internal flash), application at flash
+  `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated
+  `bsp/.../linker/bootloader.ld` (`start` 512 B at `0xF9000000`, `ram` 1 KB at `0xF900BC00`,
+  which the IP Manager sizes for the 48 KB RAM). Its makefile sets `DEBUG ?= no` (-Os): the
+  debug build (-O0, the `soc.mk` default) and the guide's `BENCH=yes` (-O3) both overflow the
+  1 KB `ram` region. Build with `make` as above; `build/bootloader.hex` is the file for the IP
+  Manager's Custom On-Chip RAM Application.
 - Keep project software (applications, a custom bootloader) out of `embedded_sw/`: it is
   git-ignored, and regenerating the IP rewrites its files, including
   `software/standalone/bootloader/src/bootloaderConfig.h`.
@@ -105,10 +114,15 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   `0xF900BC00`). Disassembled, it reads 0xBC00 bytes from flash address `0x380000` through SPI0
   into `0xF9000000` and jumps there. On this board that does not work as generated: SPI0 is
   wired to the microSD, and `0x380000` is beyond the 2 MB internal flash (the compressed
-  bitstream takes ~663 KB from `0x0`). Until a boot path is chosen (`../TODO.md`), load the
-  application with the debugger. A custom bootloader or an application in the RAM init goes in
-  through `embedded_sw/sapphire/tool/binGen.py`; regenerating the IP overwrites those `.bin`
-  files with the default bootloader again.
+  bitstream takes ~663 KB from `0x0`). Until the boot path is in place (`../TODO.md`), load the
+  application with the debugger.
+- Custom RAM contents (Sapphire UG, "Modify the Bootloader", `../docs/riscv-sapphire-ug-v8.2.pdf`
+  pp. 25–31): in the IP Manager's Cache/Memory tab, turn on **Custom On-Chip RAM Application**
+  and select a `.hex` (`settings.json`: `HexFile_PathEnable`, `HexFile_Path`, stored relative).
+  Every regeneration then builds the RAM init `.bin` files from that `.hex`; only while the
+  option is off does it write the default bootloader. The **BRAM Initial Content Updater** in
+  Efinity loads new `.bin` files into the bitstream without synthesis or place & route.
+  `embedded_sw/sapphire/tool/binGen.py` is the manual alternative to the IP Manager step.
 - RAM block budget (T20: 204 blocks of 512 bytes in byte-wide modes, ~102 KB): the SoC uses
   112 (96 for the on-chip RAM, 16 for CPU register file, caches and UART/SPI FIFOs). 92 blocks
   (~46 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
