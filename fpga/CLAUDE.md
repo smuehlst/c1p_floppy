@@ -18,7 +18,7 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
 - `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups. It was
   generated once with the Interface Designer Python API; edit it in the GUI from now on.
-- `c1p_floppy.sdc` — clocks `sys_clk` (20 MHz), `peri_clk` (50 MHz), `t_rv_jtag_tck` (10 MHz),
+- `c1p_floppy.sdc` — clocks `sys_clk` (75 MHz), `peri_clk` (50 MHz), `t_rv_jtag_tck` (10 MHz),
   asynchronous to each other.
 - `outflow/`, `work_*/` — flow outputs (ignored by git).
 - `tools/gen_peri.py` — the one-shot Interface Designer API script that created
@@ -70,7 +70,8 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
 - Only `settings.json`, `sapphire.v`, `sapphire_define.vh`, the templates, the RAM init `.bin`
   files and `ipm/` are committed. `*_devkit/`, `Testbench/`, `source/` and
   `../embedded_sw/` are git-ignored; the IP Manager recreates them when it regenerates the IP.
-- Current configuration: 1 core at 20 MHz, 1 KB I/D caches, 48 KB on-chip RAM at
+- Current configuration: 1 core at 75 MHz with the M, A and C extensions (`soc.mk`: `RV_M`,
+  `RV_A`, `RV_C`; Efinix's makefile adds `a` to `-march` whenever `RV_C` is set), 1 KB I/D caches, 48 KB on-chip RAM at
   `0xF9000000`, no external memory interface (`DDR = 0`; the board has no DRAM), UART0, SPI0,
   GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
   the soft TAP sits on `T_RV_JTAG_*` = FT4232H channel A, independent of the configuration
@@ -105,8 +106,11 @@ that can damage or lock up the host if missed:
 Core names are lower case in both `top.vhd` and `c1p_floppy.peri.xml`; the pin map follows the
 schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`).
 
-- Clocks: `t_clk12m` (pin 54) → PLL_BR0 (M 50, N 1, O 2; bypass lock off) → `sys_clk` 20 MHz
-  (C 15), `peri_clk` 50 MHz (C 6). Sapphire reset = `not pll_locked`.
+- Clocks: `t_clk12m` (pin 54) → PLL_BR0 (M 50, N 1, O 2; bypass lock off) → `sys_clk` 75 MHz
+  (C 4), `peri_clk` 50 MHz (C 6). The SoC alone reaches ~100 MHz on the T20 (scratchpad compile
+  with a 10 ns constraint), so 75 MHz leaves ~25 % headroom for added gateware. A new system
+  clock has to change in three places together: the IP Manager's Frequency (BSP clock
+  constants), the PLL CLKOUT0 divider and the `sys_clk` period in `c1p_floppy.sdc`. Sapphire reset = `not pll_locked`.
 - C1P bus: `t_a`, `t_d_in`, `t_phi2`, `t_rw` in; `t_dd`, `t_irq`, `t_nmi`, `t_d_oe` are `'0'` and
   `t_oe_n` is `'0'` (U11 passes C1P data into the FPGA; DD low keeps it C1P → FPGA).
 - UART0 on FT4232H channel C (`RXD` pin 74, `TXD` pin 73); SPI0 on the microSD in SPI mode

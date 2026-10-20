@@ -2,7 +2,7 @@
 -- c1p_floppy: top level for the T20Q100F3 on the c1p_floppy board.
 --
 -- Minimal design: the Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M ->
--- 20 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
+-- 75 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
 -- c1p_bus_monitor on APB slave 0. The board never drives the C1P bus yet.
 --
 -- Port names match the Interface Designer file c1p_floppy.peri.xml; the pin

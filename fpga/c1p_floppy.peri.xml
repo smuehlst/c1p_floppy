@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<efxpt:design_db name="c1p_floppy" device_def="T20Q100F3" version="2026.1.132.5.14" db_version="20261999" last_change_date="Tue Oct 20 20:05:31 2026" xmlns:efxpt="http://www.efinixinc.com/peri_design_db" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.efinixinc.com/peri_design_db peri_design_db.xsd ">
+<efxpt:design_db name="c1p_floppy" device_def="T20Q100F3" version="2026.1.132.5.14" db_version="20261999" last_change_date="Tue Oct 20 22:49:12 2026" xmlns:efxpt="http://www.efinixinc.com/peri_design_db" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.efinixinc.com/peri_design_db peri_design_db.xsd ">
     <efxpt:device_info>
         <efxpt:iobank_info>
             <efxpt:iobank name="1A_1B_1C" iostd="3.3 V LVTTL / LVCMOS"/>
@@ -175,7 +175,7 @@
     </efxpt:gpio_info>
     <efxpt:pll_info>
         <efxpt:pll name="pll_sys" pll_def="PLL_BR0" ref_clock_name="" ref_clock_freq="12.0000" multiplier="50" pre_divider="1" post_divider="2" reset_name="pll_rstn" locked_name="pll_locked" is_ipfrz="false" is_bypass_lock="false">
-            <efxpt:output_clock name="sys_clk" number="0" out_divider="15" adv_out_phase_shift="0" conn_type="gclk"/>
+            <efxpt:output_clock name="sys_clk" number="0" out_divider="4" adv_out_phase_shift="0" conn_type="gclk"/>
             <efxpt:output_clock name="peri_clk" number="1" out_divider="6" adv_out_phase_shift="0" conn_type="gclk"/>
             <efxpt:adv_prop ref_clock_mode="external" ref_clock1_name="" ext_ref_clock_id="3" clksel_name="" feedback_clock_name="" feedback_mode="internal"/>
         </efxpt:pll>
