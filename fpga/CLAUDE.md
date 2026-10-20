@@ -21,6 +21,10 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 - `c1p_floppy.sdc` — clocks `sys_clk` (20 MHz), `peri_clk` (50 MHz), `t_rv_jtag_tck` (10 MHz),
   asynchronous to each other.
 - `outflow/`, `work_*/` — flow outputs (ignored by git).
+- `tools/gen_peri.py` — the one-shot Interface Designer API script that created
+  `c1p_floppy.peri.xml`; a record only, re-running it overwrites the GUI edits.
+- `tools/pincheck.py` — compares `outflow/c1p_floppy.pinout.csv` with a schematic netlist
+  export; run it after any pinout change (usage in the file header).
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
   (JTAG on BDBUS0–3, CRESET_N = BDBUS4, SS = BDBUS5). It is used from
   `$EFINITY_USER_DIR/pgm/boards/`, not from here (see `../TODO.md`).
