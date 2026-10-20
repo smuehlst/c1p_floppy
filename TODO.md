@@ -241,8 +241,8 @@ fine within these rules:
 bitstream; the compiled pinout matches the schematic netlist for all 42 assigned pins.
 
 - [x] **Sapphire memory map:** external memory interface off (`DDR = 0`), 48 KB on-chip RAM;
-      firmware runs from on-chip RAM (boot case B). The SoC now uses 112 of 204 RAM blocks,
-      leaving 92 blocks (~46 KB) for the C1P RAM extension and other gateware.
+      firmware runs from on-chip RAM (boot case B). The SoC now uses 114 of 204 RAM blocks
+      (with SPI1), leaving 90 blocks (~45 KB) for the C1P RAM extension and other gateware.
 - [ ] **RISC-V debug:** the Sapphire uses its soft TAP (`SOFT_TAP = 1`) on `T_RV_JTAG_*` =
       FT4232H channel A (ADBUS0–3). Write the OpenOCD config (`ftdi` channel 0, RISC-V target)
       once there is firmware to debug. TCK (pin 79) is not a GCLK pin; Efinity routes it as a
@@ -268,10 +268,12 @@ to it in `top.vhd` so CCK toggles in user mode.
 - [ ] **Boot path (bootloader from flash):** `fpga/firmware/bootloader` is set up for SPI0 on the
       internal flash and the application at flash `0x180000` (built and checked by disassembly,
       2026-10-21). Remaining steps:
-  - [ ] IP Manager: enable SPI1 for the microSD; Interface Designer: add the SPI flash block
-        (`SPI_FLASH0`, x1); `top.vhd`: SPI0 → flash ports, SPI1 → `t_sd_*`.
-  - [ ] IP Manager, Cache/Memory tab: Custom On-Chip RAM Application →
-        `firmware/bootloader/build/bootloader.hex`; regenerate, compile, run `tools/pincheck.py`.
+  - [x] IP Manager: enable SPI1 for the microSD; Interface Designer: add the SPI flash block
+        (`SPI_FLASH0`, x1); `top.vhd`: SPI0 → flash ports, SPI1 → `t_sd_*` (2026-10-21:
+        compile passes, timing met, `pincheck.py` 0 mismatches).
+  - [x] IP Manager, Cache/Memory tab: Custom On-Chip RAM Application →
+        `firmware/bootloader/build/bootloader.hex`; regenerate, compile, run `tools/pincheck.py`
+        (2026-10-21: the RAM init matches `bootloader.bin`; compile passes, 0 mismatches).
   - [ ] Efinity Programmer: write the application `.bin` to flash `0x180000` next to the
         bitstream; check that it starts after power-up without the debugger.
 - [ ] **PCB:** pins 18 (GPIOL_09_CDI1), 19 (GPIOL_08_CDI0), 22 (GPIOL_05_CSO) and 26

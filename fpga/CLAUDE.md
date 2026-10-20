@@ -16,8 +16,9 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 - `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance, safe idle
   values on the C1P bus outputs, UART/SPI/GPIO/JTAG wiring.
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
-- `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups. It was
-  generated once with the Interface Designer Python API; edit it in the GUI from now on.
+- `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups, the
+  internal SPI flash block. It was generated once with the Interface Designer Python API; edit
+  it in the GUI from now on (or load, change and save it through the API with the GUI closed).
 - `c1p_floppy.sdc` — clocks `sys_clk` (75 MHz), `peri_clk` (50 MHz), `t_rv_jtag_tck` (10 MHz),
   asynchronous to each other.
 - `outflow/`, `work_*/` — flow outputs (ignored by git).
@@ -73,7 +74,7 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
 ```
 
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
-  own `src/bootloaderConfig.h`: SPI0 (planned on the internal flash), application at flash
+  own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated
   `bsp/.../linker/bootloader.ld` (`start` 512 B at `0xF9000000`, `ram` 1 KB at `0xF900BC00`,
   which the IP Manager sizes for the 48 KB RAM). Its makefile sets `DEBUG ?= no` (-Os): the
@@ -106,16 +107,16 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   `../embedded_sw/` are git-ignored; the IP Manager recreates them when it regenerates the IP.
 - Current configuration: 1 core at 75 MHz with the M, A and C extensions (`soc.mk`: `RV_M`,
   `RV_A`, `RV_C`; Efinix's makefile adds `a` to `-march` whenever `RV_C` is set), 1 KB I/D caches, 48 KB on-chip RAM at
-  `0xF9000000`, no external memory interface (`DDR = 0`; the board has no DRAM), UART0, SPI0,
-  GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
+  `0xF9000000`, no external memory interface (`DDR = 0`; the board has no DRAM), UART0, SPI0
+  (`0xF8014000`, internal flash), SPI1 (`0xF8015000`, microSD; 8-bit words), GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
   the soft TAP sits on `T_RV_JTAG_*` = FT4232H channel A, independent of the configuration
   JTAG on channel B. Peripheral clock 50 MHz.
 - Boot: the RAM init `.bin` files hold Efinix's prebuilt bootloader (top 1 KB of the RAM,
   `0xF900BC00`). Disassembled, it reads 0xBC00 bytes from flash address `0x380000` through SPI0
-  into `0xF9000000` and jumps there. On this board that does not work as generated: SPI0 is
-  wired to the microSD, and `0x380000` is beyond the 2 MB internal flash (the compressed
-  bitstream takes ~663 KB from `0x0`). Until the boot path is in place (`../TODO.md`), load the
-  application with the debugger.
+  into `0xF9000000` and jumps there. SPI0 now reaches the internal flash, but `0x380000` is
+  beyond its 2 MB (the compressed bitstream takes ~663 KB from `0x0`), so the default
+  bootloader still finds no application; `firmware/bootloader` reads from `0x180000`. Until it
+  is in the RAM init (`../TODO.md`), load the application with the debugger.
 - Custom RAM contents (Sapphire UG, "Modify the Bootloader", `../docs/riscv-sapphire-ug-v8.2.pdf`
   pp. 25–31): in the IP Manager's Cache/Memory tab, turn on **Custom On-Chip RAM Application**
   and select a `.hex` (`settings.json`: `HexFile_PathEnable`, `HexFile_Path`, stored relative).
@@ -124,8 +125,8 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   Efinity loads new `.bin` files into the bitstream without synthesis or place & route.
   `embedded_sw/sapphire/tool/binGen.py` is the manual alternative to the IP Manager step.
 - RAM block budget (T20: 204 blocks of 512 bytes in byte-wide modes, ~102 KB): the SoC uses
-  112 (96 for the on-chip RAM, 16 for CPU register file, caches and UART/SPI FIFOs). 92 blocks
-  (~46 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
+  114 (96 for the on-chip RAM, 18 for CPU register file, caches and UART/SPI FIFOs). 90 blocks
+  (~45 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
 - `embedded_sw/sapphire/` is the matching generated BSP (`bsp/efinix/`), drivers and
   example software (`software/standalone/`, `software/freeRTOS/`) and the bootloader binary.
   The examples, including the bootloader's configuration, are Efinix defaults, not the
@@ -156,13 +157,18 @@ schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`
 
 - Clocks: `t_clk12m` (pin 54) → PLL_BR0 (M 50, N 1, O 2; bypass lock off) → `sys_clk` 75 MHz
   (C 4), `peri_clk` 50 MHz (C 6). The SoC alone reaches ~100 MHz on the T20 (scratchpad compile
-  with a 10 ns constraint), so 75 MHz leaves ~25 % headroom for added gateware. A new system
+  with a 10 ns constraint); with the 75 MHz constraint place & route stops at an fmax of
+  ~82 MHz (setup slack ~1.1 ns, 2026-10-21 with SPI1). A new system
   clock has to change in three places together: the IP Manager's Frequency (BSP clock
   constants), the PLL CLKOUT0 divider and the `sys_clk` period in `c1p_floppy.sdc`. Sapphire reset = `not pll_locked`.
 - C1P bus: `t_a`, `t_d_in`, `t_phi2`, `t_rw` in; `t_dd`, `t_irq`, `t_nmi`, `t_d_oe` are `'0'` and
   `t_oe_n` is `'0'` (U11 passes C1P data into the FPGA; DD low keeps it C1P → FPGA).
-- UART0 on FT4232H channel C (`RXD` pin 74, `TXD` pin 73); SPI0 on the microSD in SPI mode
+- UART0 on FT4232H channel C (`RXD` pin 74, `TXD` pin 73); SPI1 on the microSD in SPI mode
   (SCLK 67, CMD/MOSI 68, DAT0/MISO 66, DAT3/CS 71).
+- SPI0 on the internal flash through the Interface Designer block `spi_flash` (`SPI_FLASH0`,
+  x1): ports `spi_flash_sclk`, `_cs_n`, `_mosi`, `_miso`; `_wp_n` and `_hold_n` driven `'1'`.
+  The block uses pins 8, 14, 18, 19, 22, 26 inside the package; none of them is a GPIO in the
+  design. No LVDS TX block may be added while it is used (T20Q100F3 rule).
 - GPIO0: bit 0/1 = user LEDs D5/D6 (high = on), bit 2 = SW2 (low = pressed), bit 3 = card
   detect (low = card present).
 - Weak pull-ups on the UART RX and the soft-TAP inputs, which float while the FT4232H is idle.

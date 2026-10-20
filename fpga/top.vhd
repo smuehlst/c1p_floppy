@@ -4,6 +4,7 @@
 -- Minimal design: the Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M ->
 -- 75 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
 -- c1p_bus_monitor on APB slave 0. The board never drives the C1P bus yet.
+-- SPI0 reaches the internal flash, SPI1 the microSD card.
 --
 -- Port names match the Interface Designer file c1p_floppy.peri.xml; the pin
 -- assignment there follows the schematic (pcb/c1p_floppy.kicad_sch).
@@ -46,6 +47,14 @@ entity c1p_floppy is
         t_sd_d0              : in  std_logic;
         t_sd_det_n           : in  std_logic;
 
+        -- internal SPI flash (SPI_FLASH0, x1), shared with the configuration
+        spi_flash_sclk       : out std_logic;
+        spi_flash_cs_n       : out std_logic;
+        spi_flash_mosi       : out std_logic;
+        spi_flash_miso       : in  std_logic;
+        spi_flash_wp_n       : out std_logic;
+        spi_flash_hold_n     : out std_logic;
+
         -- user LEDs D5/D6 (high = on) and button SW2 (low = pressed)
         t_user_led_1         : out std_logic;
         t_user_led_2         : out std_logic;
@@ -78,6 +87,20 @@ architecture top of c1p_floppy is
         system_spi_0_io_data_3_write : out std_logic;
         system_spi_0_io_data_3_writeEnable : out std_logic;
         system_spi_0_io_sclk_write : out std_logic;
+        system_spi_1_io_data_0_read : in std_logic;
+        system_spi_1_io_data_0_write : out std_logic;
+        system_spi_1_io_data_0_writeEnable : out std_logic;
+        system_spi_1_io_data_1_read : in std_logic;
+        system_spi_1_io_data_1_write : out std_logic;
+        system_spi_1_io_data_1_writeEnable : out std_logic;
+        system_spi_1_io_data_2_read : in std_logic;
+        system_spi_1_io_data_2_write : out std_logic;
+        system_spi_1_io_data_2_writeEnable : out std_logic;
+        system_spi_1_io_data_3_read : in std_logic;
+        system_spi_1_io_data_3_write : out std_logic;
+        system_spi_1_io_data_3_writeEnable : out std_logic;
+        system_spi_1_io_sclk_write : out std_logic;
+        system_spi_1_io_ss : out std_logic_vector(0 to 0);
         io_apbSlave_0_PADDR : out std_logic_vector(11 downto 0);
         io_apbSlave_0_PENABLE : out std_logic;
         io_apbSlave_0_PRDATA : in std_logic_vector(31 downto 0);
@@ -111,7 +134,8 @@ architecture top of c1p_floppy is
 
     signal gpio_write      : std_logic_vector(3 downto 0);
     signal gpio_read       : std_logic_vector(3 downto 0);
-    signal spi_ss          : std_logic_vector(0 to 0);
+    signal spi0_ss         : std_logic_vector(0 to 0);
+    signal spi1_ss         : std_logic_vector(0 to 0);
 
 begin
 
@@ -128,8 +152,15 @@ begin
     t_d_out <= (others => '0');
     t_d_oe  <= (others => '0');
 
-    -- SPI0 on the microSD card in SPI mode: CMD = MOSI, DAT0 = MISO, DAT3 = CS.
-    t_sd_cs <= spi_ss(0);
+    -- SPI0 on the internal flash, single data line: the bootloader
+    -- (fpga/firmware/bootloader) loads the application from it. WP_N and
+    -- HOLD_N stay inactive.
+    spi_flash_cs_n   <= spi0_ss(0);
+    spi_flash_wp_n   <= '1';
+    spi_flash_hold_n <= '1';
+
+    -- SPI1 on the microSD card in SPI mode: CMD = MOSI, DAT0 = MISO, DAT3 = CS.
+    t_sd_cs <= spi1_ss(0);
 
     -- GPIO0: [0] LED1, [1] LED2 (outputs); [2] button, [3] card detect (inputs).
     t_user_led_1 <= gpio_write(0);
@@ -152,20 +183,35 @@ begin
         system_uart_0_io_txd => system_uart_0_io_txd,
         system_uart_0_io_rxd => system_uart_0_io_rxd,
 
-        system_spi_0_io_sclk_write => t_sd_sclk,
-        system_spi_0_io_ss => spi_ss,
-        system_spi_0_io_data_0_write => t_sd_di,
+        system_spi_0_io_sclk_write => spi_flash_sclk,
+        system_spi_0_io_ss => spi0_ss,
+        system_spi_0_io_data_0_write => spi_flash_mosi,
         system_spi_0_io_data_0_writeEnable => open,
         system_spi_0_io_data_0_read => '0',
         system_spi_0_io_data_1_write => open,
         system_spi_0_io_data_1_writeEnable => open,
-        system_spi_0_io_data_1_read => t_sd_d0,
+        system_spi_0_io_data_1_read => spi_flash_miso,
         system_spi_0_io_data_2_write => open,
         system_spi_0_io_data_2_writeEnable => open,
         system_spi_0_io_data_2_read => '0',
         system_spi_0_io_data_3_write => open,
         system_spi_0_io_data_3_writeEnable => open,
         system_spi_0_io_data_3_read => '0',
+
+        system_spi_1_io_sclk_write => t_sd_sclk,
+        system_spi_1_io_ss => spi1_ss,
+        system_spi_1_io_data_0_write => t_sd_di,
+        system_spi_1_io_data_0_writeEnable => open,
+        system_spi_1_io_data_0_read => '0',
+        system_spi_1_io_data_1_write => open,
+        system_spi_1_io_data_1_writeEnable => open,
+        system_spi_1_io_data_1_read => t_sd_d0,
+        system_spi_1_io_data_2_write => open,
+        system_spi_1_io_data_2_writeEnable => open,
+        system_spi_1_io_data_2_read => '0',
+        system_spi_1_io_data_3_write => open,
+        system_spi_1_io_data_3_writeEnable => open,
+        system_spi_1_io_data_3_read => '0',
 
         system_gpio_0_io_write => gpio_write,
         system_gpio_0_io_writeEnable => open,
