@@ -21,7 +21,7 @@ for the Ohio Scientific Challenger 1P computer.
   the board's FT4232H. Toolchain and design notes are in **`fpga/CLAUDE.md`**.
 - `TODO.md` — open checks for both sides: PCB placement and routing, gateware / Interface
   Designer pin assignments, BOM, first power-up. Add new open items there.
-- `docs/` — app notes, user guides and WEBENCH designs; **not tracked** (vendor files).
+- `docs/` — app notes, user guides.
 
 ## Board ↔ FPGA
 
