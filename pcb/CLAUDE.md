@@ -77,8 +77,14 @@ Nets without a matching pattern fall into `Default` (0.20 mm), including the unn
 switch nodes and the USB data pair.
 
 Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`),
-1.6 mm stackup, 0.127 mm minimum track/clearance, 1.0 mm copper-to-edge. The previous layout
-used a 71.1 × 71.1 mm outline.
+made and SMD-assembled by **JLCPCB**. Stackup JLC04161H-7628 (1.6 mm; 1 oz outer, 0.5 oz inner,
+0.21 mm 7628 prepreg to the planes), HASL lead-free, solder mask expansion 0. The Board Setup
+constraints are JLCPCB's 4-layer limits at standard price: 0.09 mm track, 0.1 mm clearance,
+vias ≥ 0.45 / 0.2 mm (presets 0.45/0.2, 0.6/0.3, 0.8/0.4), 0.1 mm mask bridge; the copper-to-edge
+clearance stays at the stricter 1.0 mm. Rules the global constraints cannot express (via to track
+0.2 mm, PTH pad to track 0.28 mm, SMD pad to pad 0.15 mm, PTH annular ring 0.15 mm, pad
+hole-to-hole 0.45 mm, PTH hole to copper 0.3 mm, NPTH ≥ 0.5 mm) are custom rules in
+`c1p_floppy.kicad_dru`. The previous layout used a 71.1 × 71.1 mm outline.
 
 ### Schematic structure
 

@@ -167,8 +167,14 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       their measured positions, so bottom-side parts and THT leads stay clear of them.
 - [x] **Fab and assembly:** JLCPCB, PCB and SMD assembly (2026-10-21). JLCPCB assembles at
       least 2 boards; THT parts (J1, J4, TP1–TP9) can be hand-soldered afterwards.
-- [ ] **Board Setup:** enter JLCPCB's 4-layer rules before placing anything: via size small
-      enough for the LQFP-100 (0.5 mm pitch) fan-out, annular ring, stackup.
+- [x] **Board Setup:** JLCPCB's 4-layer rules entered (2026-10-21): constraints, via presets
+      (0.45/0.2 mm for the LQFP fan-out), stackup JLC04161H-7628, custom rules in
+      `pcb/c1p_floppy.kicad_dru` (see `pcb/CLAUDE.md`). Re-check the values against
+      jlcpcb.com/capabilities before ordering.
+- [ ] **USB impedance:** the FT4232H is USB 2.0 Hi-Speed, so J2 → U13 → U7 DP/DM wants 90 Ω
+      differential. Add a net class for the pair (`Net-(J2-D+)`/`Net-(J2-D-)`, ideally named nets)
+      with width and gap from JLCPCB's impedance calculator for JLC04161H-7628, outer layer over
+      the In1.Cu GND plane.
 - [ ] **Footprints:** check the footprints not yet verified against their data sheets (verified
       so far: L1/L2, J3, J1); open part choices that set a footprint are the LM2832 exposed pad
       (H4) and the 10 µF 0805 part (M4).
