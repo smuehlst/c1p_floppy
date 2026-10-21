@@ -193,8 +193,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **BOM ratings and part numbers:** add voltage rating and dielectric to the capacitors
       (e.g. the 10 µF C11/C15/C16, the 22 µF C4/C5), and `Manufacturer`/`MPN` to the parts that
       have none yet.
-- [ ] **Title block:** the schematic has none; fill in title, revision and date so the PDF and
-      the fab drawings are labelled.
+- [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
+      description (2026-10-21). Give the PCB the same title block once it is laid out.
 
 ## PCB layout: J1 fan-out
 

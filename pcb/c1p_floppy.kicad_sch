@@ -4,6 +4,13 @@
 	(generator_version "9.0")
 	(uuid "8705d667-ba14-4cda-b869-479c63c278fe")
 	(paper "A2")
+	(title_block
+		(title "C1P Floppy Disk Emulator and RAM Extension")
+		(date "2026-10-21")
+		(rev "1.0")
+		(company "Stephan Mühlstrasser")
+		(comment 1 "Ohio Scientific Challenger 1P (OSI 600) expansion board, Efinix Trion T20Q100F3C4")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x02_Pin"
 			(pin_names
