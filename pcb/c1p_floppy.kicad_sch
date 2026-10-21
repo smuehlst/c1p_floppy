@@ -5066,7 +5066,7 @@
 					(hide yes)
 				)
 			)
-			(property "MF" "onsemi"
+			(property "Manufacturer" "onsemi"
 				(at -1.27 -26.67 0)
 				(effects
 					(font
@@ -5076,68 +5076,8 @@
 					(hide yes)
 				)
 			)
-			(property "Package" "SOT-23-3 ON Semiconductor"
-				(at 1.27 -24.13 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Price" "None"
-				(at -1.27 -31.75 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "SnapEDA_Link" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=snap"
-				(at 1.27 -17.78 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "MP" "MMUN2211LT1G"
+			(property "MPN" "MMUN2211LT1G"
 				(at 0 -29.21 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Purchase-URL" "https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=7605068&manufacturer=onsemi&part_name=MMUN2211LT1G&search_term=None"
-				(at 0 -12.7 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Availability" "In Stock"
-				(at -1.27 -34.29 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Check_prices" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=eda"
-				(at 1.27 -15.24 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -24199,7 +24139,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.01µF"
+		(property "Value" "10nF"
 			(at 86.36 99.06 0)
 			(effects
 				(font
@@ -24479,7 +24419,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 91.44 81.28 0)
 			(effects
 				(font
@@ -25315,7 +25255,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 227.33 81.28 0)
 			(effects
 				(font
@@ -25726,7 +25666,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22µF 10V X5R"
+		(property "Value" "22µF X5R 10V"
 			(at 31.75 22.86 0)
 			(effects
 				(font
@@ -26004,7 +25944,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 168.91 81.28 0)
 			(effects
 				(font
@@ -27045,7 +26985,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 203.2 81.28 0)
 			(effects
 				(font
@@ -29016,7 +28956,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 240.03 81.28 0)
 			(effects
 				(font
@@ -29567,7 +29507,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 252.73 81.28 0)
 			(effects
 				(font
@@ -31616,7 +31556,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.01µF"
+		(property "Value" "10nF"
 			(at 72.39 99.06 0)
 			(effects
 				(font
@@ -32362,7 +32302,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 33.02 99.06 0)
 			(effects
 				(font
@@ -33186,7 +33126,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 180.34 81.28 0)
 			(effects
 				(font
@@ -33711,7 +33651,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7uF"
+		(property "Value" "4.7µF"
 			(at 294.64 50.8 0)
 			(effects
 				(font
@@ -34054,7 +33994,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 44.45 99.06 0)
 			(effects
 				(font
@@ -35521,7 +35461,7 @@
 				(hide yes)
 			)
 		)
-		(property "MF" "onsemi"
+		(property "Manufacturer" "onsemi"
 			(at 292.1 401.32 0)
 			(effects
 				(font
@@ -35531,68 +35471,8 @@
 				(hide yes)
 			)
 		)
-		(property "Package" "SOT-23-3 ON Semiconductor"
-			(at 294.64 398.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Price" "None"
-			(at 292.1 406.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "SnapEDA_Link" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=snap"
-			(at 294.64 392.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MP" "MMUN2211LT1G"
+		(property "MPN" "MMUN2211LT1G"
 			(at 293.37 403.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Purchase-URL" "https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=7605068&manufacturer=onsemi&part_name=MMUN2211LT1G&search_term=None"
-			(at 293.37 387.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Availability" "In Stock"
-			(at 292.1 408.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Check_prices" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=eda"
-			(at 294.64 389.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -36088,7 +35968,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 198.12 105.4099 0)
 			(effects
 				(font
@@ -36751,7 +36631,7 @@
 				(hide yes)
 			)
 		)
-		(property "MF" "onsemi"
+		(property "Manufacturer" "onsemi"
 			(at 255.27 401.32 0)
 			(effects
 				(font
@@ -36761,68 +36641,8 @@
 				(hide yes)
 			)
 		)
-		(property "Package" "SOT-23-3 ON Semiconductor"
-			(at 257.81 398.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Price" "None"
-			(at 255.27 406.4 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "SnapEDA_Link" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=snap"
-			(at 257.81 392.43 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MP" "MMUN2211LT1G"
+		(property "MPN" "MMUN2211LT1G"
 			(at 256.54 403.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Purchase-URL" "https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=7605068&manufacturer=onsemi&part_name=MMUN2211LT1G&search_term=None"
-			(at 256.54 387.35 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Availability" "In Stock"
-			(at 255.27 408.94 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Check_prices" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=eda"
-			(at 257.81 389.89 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -37005,7 +36825,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 105.41 81.28 0)
 			(effects
 				(font
@@ -37487,7 +37307,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 191.77 81.28 0)
 			(effects
 				(font
@@ -39135,7 +38955,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7uF"
+		(property "Value" "4.7µF"
 			(at 294.64 29.21 0)
 			(effects
 				(font
@@ -39632,7 +39452,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3,3µF"
+		(property "Value" "3.3µF"
 			(at 331.47 62.23 0)
 			(effects
 				(font
@@ -39835,7 +39655,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1µF"
+		(property "Value" "100nF"
 			(at 214.63 81.28 0)
 			(effects
 				(font
@@ -40653,7 +40473,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22µF 10V X5R"
+		(property "Value" "22µF X5R 10V"
 			(at 144.78 22.86 0)
 			(effects
 				(font
@@ -40723,7 +40543,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.01µF"
+		(property "Value" "10nF"
 			(at 57.15 99.06 0)
 			(effects
 				(font

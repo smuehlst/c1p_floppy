@@ -2086,7 +2086,7 @@
 				(hide yes)
 			)
 		)
-		(property "MF" "onsemi"
+		(property "Manufacturer" "onsemi"
 			(at -1.27 -26.67 0)
 			(effects
 				(font
@@ -2096,68 +2096,8 @@
 				(hide yes)
 			)
 		)
-		(property "Package" "SOT-23-3 ON Semiconductor"
-			(at 1.27 -24.13 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Price" "None"
-			(at -1.27 -31.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "SnapEDA_Link" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=snap"
-			(at 1.27 -17.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MP" "MMUN2211LT1G"
+		(property "MPN" "MMUN2211LT1G"
 			(at 0 -29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Purchase-URL" "https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=7605068&manufacturer=onsemi&part_name=MMUN2211LT1G&search_term=None"
-			(at 0 -12.7 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Availability" "In Stock"
-			(at -1.27 -34.29 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Check_prices" "https://www.snapeda.com/parts/MMUN2211LT1G/Onsemi/view-part/?ref=eda"
-			(at 1.27 -15.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)

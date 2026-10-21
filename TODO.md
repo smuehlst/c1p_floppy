@@ -184,12 +184,15 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **C42 (SW2 debounce):** 10 µF with R35 (10K) gives a 100 ms rise time into U1 pin 35,
       which `c1p_floppy.peri.xml` configures without Schmitt trigger. Check whether 10 µF is
       intended; otherwise use 100 nF, or turn on the Schmitt trigger for `btn_usr1_n`.
-- [ ] **BOM values and fields:** unify the value spelling (`0.1µF` vs `100nF` for the same 1206
-      part splits it into two BOM lines; `4.7uF`, `3,3µF`, `0.01µF`), add voltage rating and
-      dielectric to the capacitors (e.g. the 10 µF C11/C15/C16/C67/C68, the 22 µF C4/C5), remove
-      the SnapEDA fields from Q6/Q7 (`Price`, `Availability`, purchase URLs) and use one pair of
-      field names for manufacturer and part number (now `MF`/`MP` on Q6/Q7, `Manufacturer`/`MPN`
-      on the test points, none elsewhere).
+- [x] **BOM value spelling:** `0.1µF` → `100nF`, `0.01µF` → `10nF`, `4.7uF` → `4.7µF`,
+      `3,3µF` → `3.3µF`, `22µF 10V X5R` → `22µF X5R 10V` (2026-10-21).
+- [x] **Q6/Q7 fields:** SnapEDA fields removed (`Package`, `Price`, `Availability`,
+      `SnapEDA_Link`, `Purchase-URL`, `Check_prices`), `MF`/`MP` renamed to `Manufacturer`/`MPN`
+      like the test points; same change in the `MMUN2211LT1G` symbol of `Efinix.kicad_sym`
+      (2026-10-21).
+- [ ] **BOM ratings and part numbers:** add voltage rating and dielectric to the capacitors
+      (e.g. the 10 µF C11/C15/C16, the 22 µF C4/C5), and `Manufacturer`/`MPN` to the parts that
+      have none yet.
 - [ ] **Title block:** the schematic has none; fill in title, revision and date so the PDF and
       the fab drawings are labelled.
 
