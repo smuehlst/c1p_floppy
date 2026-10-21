@@ -171,10 +171,13 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       (0.45/0.2 mm for the LQFP fan-out), stackup JLC04161H-7628, custom rules in
       `pcb/c1p_floppy.kicad_dru` (see `pcb/CLAUDE.md`). Re-check the values against
       jlcpcb.com/capabilities before ordering.
-- [ ] **USB impedance:** the FT4232H is USB 2.0 Hi-Speed, so J2 → U13 → U7 DP/DM wants 90 Ω
-      differential. Add a net class for the pair (`Net-(J2-D+)`/`Net-(J2-D-)`, ideally named nets)
-      with width and gap from JLCPCB's impedance calculator for JLC04161H-7628, outer layer over
-      the In1.Cu GND plane.
+- [x] **USB impedance:** nets named `/USB_D+`/`/USB_D-`, net class `USB` (0.22 mm, gap
+      0.127 mm, 89.7 Ω differential on F.Cu/B.Cu over In1.Cu with JLC04161H-7628), other nets
+      0.3 mm away via `pcb/c1p_floppy.kicad_dru` (2026-10-21).
+- [ ] **PCB:** route the USB pair with KiCad's differential-pair router on F.Cu over an unbroken
+      In1.Cu GND plane, without vias, from J2 through U13 (pins 1→6 and 3→4, see M6) to U7
+      DP/DM; keep it short and length-matched. Optionally confirm 0.22/0.127 mm in JLCPCB's
+      impedance calculator before ordering.
 - [ ] **Footprints:** check the footprints not yet verified against their data sheets (verified
       so far: L1/L2, J3, J1); open part choices that set a footprint are the LM2832 exposed pad
       (H4) and the 10 µF 0805 part (M4).

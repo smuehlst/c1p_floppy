@@ -21113,6 +21113,26 @@
 		)
 		(uuid "ff9fbd9e-0738-455f-af04-ad85681cbf47")
 	)
+	(label "USB_D+"
+		(at 322.58 74.93 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "bc7f719a-0d9a-498c-b416-ec19d807f2d5")
+	)
+	(label "USB_D-"
+		(at 322.58 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "130ba5ad-5274-4c9c-b599-cf391b7c6f67")
+	)
 	(label "VIN"
 		(at 416.56 289.56 0)
 		(effects

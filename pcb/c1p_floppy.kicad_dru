@@ -29,3 +29,9 @@
 (rule "JLCPCB NPTH hole size"
 	(constraint hole_size (min 0.5mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+
+# USB 2.0 Hi-Speed pair (net class USB, 90 ohm differential): keep other nets 0.3 mm away.
+# The net class clearance (0.127 mm) is the pair's own gap.
+(rule "USB pair to other nets"
+	(constraint clearance (min 0.3mm))
+	(condition "A.NetClass == 'USB' && B.NetClass != 'USB'"))

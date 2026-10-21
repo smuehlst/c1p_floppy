@@ -48,7 +48,7 @@ is on. This is the single most important convention here:
 - Bare names — power (`VIN_C1P`, `VIN_BENCH`, `VIN`, `+5V`, `VCC`, `VCCIO`, `VCCIO_EN`, `VBUS`,
   `VCORE`, `VPLL`, `VPHY`, `GND`), FPGA configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `SS_N`,
   `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
-  `RXD`, `TXD`). `VIN_C1P` is the C1P's 5 V on J1 pin 11 but has no `C1P_` prefix on purpose: it
+  `RXD`, `TXD`, `USB_D+`/`USB_D-`). `VIN_C1P` is the C1P's 5 V on J1 pin 11 but has no `C1P_` prefix on purpose: it
   belongs to the `Power` class.
 
 The translators between the two domains are two **74ALVC164245** (16-bit, B side = 5 V
@@ -72,9 +72,16 @@ track width:
 | `/C1P_*` | `C1P` | 0.30 mm |
 | `/T_*` | `Default` | 0.20 mm |
 | `GND`, `+5V`, `/VIN*`, `/VCC`, `/VCCIO` | `Power` | 1.00 mm |
+| `/USB_D*` | `USB` | 0.22 mm, diff pair gap 0.127 mm |
 
 Nets without a matching pattern fall into `Default` (0.20 mm), including the unnamed converter
-switch nodes and the USB data pair.
+switch nodes.
+
+`USB` is the FT4232H's Hi-Speed pair `/USB_D+`/`/USB_D-` (J2 → U13 → U7), 90 Ω differential on
+F.Cu/B.Cu over the In1.Cu GND plane with the JLC04161H-7628 stackup (field solver: 89.7 Ω; it
+reproduces JLCPCB's calculator at a published data point). Its clearance (0.127 mm) is the pair's
+own gap; `c1p_floppy.kicad_dru` keeps other nets 0.3 mm away. The `+`/`-` suffixes make KiCad
+treat the two nets as a differential pair.
 
 Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`),
 made and SMD-assembled by **JLCPCB**. Stackup JLC04161H-7628 (1.6 mm; 1 oz outer, 0.5 oz inner,
