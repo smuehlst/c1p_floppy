@@ -38823,7 +38823,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF"
+		(property "Value" "100nF"
 			(at 381 378.4599 0)
 			(effects
 				(font

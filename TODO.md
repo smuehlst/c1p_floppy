@@ -181,9 +181,9 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       has more ESL. Settle one size with the assembly method above; it changes 60+ footprints.
 - [ ] **F1:** the value is only `750mA` on a generic 1206 fuse footprint. Choose the part
       (resettable PTC or one-time fuse, series) and check its footprint.
-- [ ] **C42 (SW2 debounce):** 10 µF with R35 (10K) gives a 100 ms rise time into U1 pin 35,
-      which `c1p_floppy.peri.xml` configures without Schmitt trigger. Check whether 10 µF is
-      intended; otherwise use 100 nF, or turn on the Schmitt trigger for `btn_usr1_n`.
+- [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
+      time into U1 pin 35 is now about 1 ms instead of 100 ms. `btn_usr1_n` goes straight to
+      the Sapphire GPIO (`top.vhd`), so the firmware (or added gateware) must debounce it.
 - [x] **BOM value spelling:** `0.1µF` → `100nF`, `0.01µF` → `10nF`, `4.7uF` → `4.7µF`,
       `3,3µF` → `3.3µF`, `22µF 10V X5R` → `22µF X5R 10V` (2026-10-21).
 - [x] **Q6/Q7 fields:** SnapEDA fields removed (`Package`, `Price`, `Availability`,
