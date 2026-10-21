@@ -16,12 +16,10 @@ further files downloaded on 2026-10-18.
 | U12 | TPS3808G09DBVR | `TPS3808.pdf` | TI TPS3808 (SBVS050N, rev. August 2026) | `tps3808.pdf` |
 | U13 | USBLC6-2SC6 | `USBLC6-2.pdf` | ST USBLC6-2 (DS4260 Rev 7, December 2021) | `usblc6-2.pdf` |
 | U14 | USBLC6-4SC6 | `USBLC6-4.pdf` | ST USBLC6-4 (DocID11068 Rev 7, November 2015) | `USBLC6-4.pdf` |
-| Q1–Q3 | BSS138 | `BSS138.pdf` | onsemi BSS138/D | `BSS138-D.PDF` |
-| Q4–Q7 | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (MUN2211 series) | `DTC114E-D.PDF` |
-| D1, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
-| D2 | SS14FL | `SS14FL.pdf` | onsemi SS13FL, SS14FL Rev. 2 (June 2018) | `SS14FL-D.PDF` |
+| Q1–Q4 | BSS138 | `BSS138.pdf` | onsemi BSS138/D | `BSS138-D.PDF` |
+| Q6, Q7 | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (MUN2211 series) | `DTC114E-D.PDF` |
+| D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
 | L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
-| C2 | Murata GRM31CR60J476KE19 | `GRM31CR60J476KE19.pdf` | Murata reference sheet | `GRM31CR60J476KE19-01A-EN.pdf` |
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
@@ -35,15 +33,16 @@ Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). The LCXN land pattern
 
 ## Missing
 
-Every part with a part number in the schematic now has its datasheet here.
+The ICs, connectors, switches, transistors, diodes and L1/L2 have their datasheets here. The
+generic JLCPCB parts chosen on 2026-10-21 (resistors, capacitors, LEDs, ferrites; see the
+`Manufacturer`/`MPN`/`LCSC` fields) do not; their JLCPCB/LCSC download links are signed and
+expire. Look them up by LCSC number. Parts whose Datasheet field links the JLCPCB part page:
 
-No part chosen yet:
+- F1 Jinrui JK-nSMD075/6V (LCSC C2830242)
+- C2 Yageo CC1206MKX5R6BB476 (LCSC C513711, replaces the Murata GRM31CR60J476KE19, which has no
+  JLCPCB stock)
 
-- L3, L4 ferrite 600 Ω @ 100 MHz, 0603
-- D3–D6 LEDs, 0603
-
-Chosen, datasheet not stored here (the JLCPCB/LCSC download links are signed and expire):
-
-- F1 Jinrui JK-nSMD075/6V (LCSC C2830242): the Datasheet field links the JLCPCB part page
+No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
+`GRM31CR60J476KE19.pdf` (old C2).
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).

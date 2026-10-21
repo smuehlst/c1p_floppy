@@ -122,7 +122,7 @@ Functional blocks, by designator:
   numbers are those of the 600's J1.
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header.
-- **D3** CDONE (green), **D4** NSTATUS error (red), **D5/D6** user LEDs; **SW2** user button.
+- **D3** CDONE (yellow-green), **D4** NSTATUS error (red), **D5/D6** user LEDs; **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
   Keystone loops, TP10–TP16 SMD pads.
 

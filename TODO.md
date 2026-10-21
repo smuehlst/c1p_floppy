@@ -87,9 +87,10 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the L3 fix (U10 oscillator)
 
-- [ ] **BOM / ordering:** order U10 as exactly `SiT2001BI-S1-33N-12.000000` (±20 ppm, 3.3 V). Pin 3
-      is now tied to VCCIO, so an E or S variant would also work, but never a stability code 3
-      (±50 ppm): the FT4232H needs 12 MHz ±30 ppm at OSCI.
+- [ ] **BOM / ordering:** U10 is now `SiT2001BI-S1-33E-12.000000` (LCSC C789221, ±20 ppm, 3.3 V):
+      the S1-33N variant is not in JLCPCB's library, and with pin 3 tied to VCCIO the E (output
+      enable) variant behaves the same. Never a stability code 3 (±50 ppm): the FT4232H needs
+      12 MHz ±30 ppm at OSCI.
 
 ## From L4 (PLL supply, no schematic change)
 
@@ -208,9 +209,19 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       `SnapEDA_Link`, `Purchase-URL`, `Check_prices`), `MF`/`MP` renamed to `Manufacturer`/`MPN`
       like the test points; same change in the `MMUN2211LT1G` symbol of `Efinix.kicad_sym`
       (2026-10-21).
-- [ ] **BOM ratings and part numbers:** add voltage rating and dielectric to the capacitors
-      (e.g. the 10 µF C11/C15/C16, the 22 µF C4/C5), and `Manufacturer`/`MPN` to the parts that
-      have none yet.
+- [x] **BOM part numbers** (2026-10-21): every part JLCPCB places has `Manufacturer`, `MPN` and
+      `LCSC` (JLCPCB Basic parts for the 1 % resistors and common capacitors); the MPN fixes
+      voltage rating and dielectric. Values updated to the chosen parts: C2 `47µF X5R 10V`
+      (Yageo, the Murata part has no JLCPCB stock), C4/C5/C45/C46 `22µF X5R 25V`, C67/C68
+      `10µF X5R 25V`, D2 SS14FL → SS24FL (same part as D1/D7/D8; onsemi SS14FL has no stock),
+      D3 `LED yellow-green` (KT-0603YG, Vf ~2.1 V; a true green LED stays almost dark at 3.3 V
+      through 1K). J1, J4 and TP1–TP9 are hand-soldered and carry no LCSC number.
+- [ ] **Ordering: JLCPCB stock** (checked 2026-10-21; order these through JLCPCB's parts sourcing
+      or consign them): U1 T20Q100F3C4 (C27162138, 0), U6/U11 Nexperia 74ALVC164245DGG (C5531, 0;
+      keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245), U10
+      (C789221, 0), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0), U2/U3 LM2832ZMY (C2071347, 5 for 2),
+      U9 TPS37042A3OFDDFRQ1 (C5218888, 2 for 1). Recheck every LCSC number's stock before
+      ordering.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
       description (2026-10-21). Give the PCB the same title block once it is laid out.
 
