@@ -176,6 +176,22 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       bring them out to SMD test pads or a small header for logic-analyzer debugging (schematic
       change). Pin 37 counts toward the 16 bank-B outputs. Pin 27 (REF_RES) stays floating while
       no LVDS is used.
+- [ ] **Passive size:** all passives are 1206 except C51–C70 (0603), including U1's decoupling
+      (C17–C37, C44, C47) around the 0.5 mm LQFP-100, where 1206 is hard to place at the pins and
+      has more ESL. Settle one size with the assembly method above; it changes 60+ footprints.
+- [ ] **F1:** the value is only `750mA` on a generic 1206 fuse footprint. Choose the part
+      (resettable PTC or one-time fuse, series) and check its footprint.
+- [ ] **C42 (SW2 debounce):** 10 µF with R35 (10K) gives a 100 ms rise time into U1 pin 35,
+      which `c1p_floppy.peri.xml` configures without Schmitt trigger. Check whether 10 µF is
+      intended; otherwise use 100 nF, or turn on the Schmitt trigger for `btn_usr1_n`.
+- [ ] **BOM values and fields:** unify the value spelling (`0.1µF` vs `100nF` for the same 1206
+      part splits it into two BOM lines; `4.7uF`, `3,3µF`, `0.01µF`), add voltage rating and
+      dielectric to the capacitors (e.g. the 10 µF C11/C15/C16/C67/C68, the 22 µF C4/C5), remove
+      the SnapEDA fields from Q6/Q7 (`Price`, `Availability`, purchase URLs) and use one pair of
+      field names for manufacturer and part number (now `MF`/`MP` on Q6/Q7, `Manufacturer`/`MPN`
+      on the test points, none elsewhere).
+- [ ] **Title block:** the schematic has none; fill in title, revision and date so the PDF and
+      the fab drawings are labelled.
 
 ## PCB layout: J1 fan-out
 
