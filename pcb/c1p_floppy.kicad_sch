@@ -24097,7 +24097,7 @@
 				)
 			)
 		)
-		(property "Value" "750mA"
+		(property "Value" "750mA PTC"
 			(at 196.85 193.04 90)
 			(effects
 				(font
@@ -24114,7 +24114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/2981871-JK_nSMD0756V/C2830242"
 			(at 196.85 196.85 0)
 			(effects
 				(font
@@ -24124,6 +24124,33 @@
 			)
 		)
 		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
+			(at 196.85 196.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Jinrui"
+			(at 196.85 196.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "JK-nSMD075/6V"
+			(at 196.85 196.85 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2830242"
 			(at 196.85 196.85 0)
 			(effects
 				(font

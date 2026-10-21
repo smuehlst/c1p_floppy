@@ -39,8 +39,11 @@ Every part with a part number in the schematic now has its datasheet here.
 
 No part chosen yet:
 
-- F1 polyfuse 750 mA, 1206
-- L3, L4 ferrite 600 Ω @ 100 MHz, 1206
-- D3–D6 LEDs, 1206
+- L3, L4 ferrite 600 Ω @ 100 MHz, 0603
+- D3–D6 LEDs, 0603
+
+Chosen, datasheet not stored here (the JLCPCB/LCSC download links are signed and expire):
+
+- F1 Jinrui JK-nSMD075/6V (LCSC C2830242): the Datasheet field links the JLCPCB part page
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).

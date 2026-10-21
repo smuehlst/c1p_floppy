@@ -191,8 +191,14 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       (DC-bias derating); the 22/47 µF converter capacitors C2, C4, C5, C45, C46 stay 1206.
       F1 is set by its part choice. Check the DC-bias derating of the 3.3/4.7 µF 0603 parts
       C6, C7, C9 when choosing them.
-- [ ] **F1:** the value is only `750mA` on a generic 1206 fuse footprint. Choose the part
-      (resettable PTC or one-time fuse, series) and check its footprint.
+- [x] **F1:** Jinrui JK-nSMD075/6V, resettable PTC, 1206, 0.75 A hold / 1.5 A trip, 6 V,
+      R1max 0.5 Ω (JLCPCB/LCSC C2830242, Extended part; equivalent: Bourns MF-NSMF075-2)
+      (2026-10-21). Fields `Manufacturer`, `MPN`, `LCSC` set.
+- [ ] **F1 footprint / stock:** compare `Fuse_1206_3216Metric` with the land pattern in the
+      Jinrui datasheet (download from the JLCPCB part page linked in the Datasheet field), and
+      check JLCPCB stock when ordering.
+- [ ] **Bring-up:** measure the board's current from the C1P's 5 V (estimate 0.3–0.45 A). F1
+      holds about 0.6 A at 50 °C; after a trip its resistance (≤ 0.5 Ω) costs ~0.2 V before D7.
 - [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
       time into U1 pin 35 is now about 1 ms instead of 100 ms. `btn_usr1_n` goes straight to
       the Sapphire GPIO (`top.vhd`), so the firmware (or added gateware) must debounce it.
