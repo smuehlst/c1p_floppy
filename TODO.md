@@ -41,8 +41,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
       datasheet).
 - [ ] **PCB:** place C67 (10 µF, `+5V`) between F1 and D7; C68 (10 µF, `/VCCIO`) next to J3 with C14.
-- [ ] **Parts:** pick the 10 µF X5R 10 V 0603 part (C67, C68) and check its DC-bias curve: 0603
-      10 µF parts typically keep only about half their capacitance at 5 V.
+- [ ] **Parts:** pick the 10 µF X5R 0805 part (C67, C68; also C11, C15, C16) and check its DC-bias
+      curve, especially C67 at 5 V. They moved from 0603 to 0805 for that reason (2026-10-21).
 
 ## From the M5 fix (microSD socket and pull-ups)
 
@@ -50,7 +50,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [x] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
       (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
       (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
-- [ ] **PCB:** place R47–R49 (10K, 1206) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
+- [ ] **PCB:** place R47–R49 (10K, 0603) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
 - [x] **Footprint:** `microSD_HC_Hirose_DM3AT-SF-PEJM5` matches the drawing's recommended PCB layout:
       all 14 pads (position and size) and its 5 F.Cu keepouts = the drawing's hatched areas. Only
       difference: the drawing chamfers one corner of the 1.3 × 1.9 mm shell pad (C0.15).
@@ -68,7 +68,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
       U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70.
-- [ ] **PCB:** place R50–R54 (1206) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
+- [ ] **PCB:** place R50–R54 (0603) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
       U1's pins reach them through R51–R54 (33 Ω, also source termination for CLK/CMD/CS) and R50
       (1 kΩ, DET).
 
@@ -165,20 +165,23 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Mechanics: 600 obstacles.** Together with the J1 clearance check (see "J1" above), draw
       the 600's tall parts under the board outline (6502, 8T28s, 74125s, 7475s) on a user layer at
       their measured positions, so bottom-side parts and THT leads stay clear of them.
-- [ ] **Fab and assembly:** choose the fab and the assembly method (hand assembly suggests the
-      1206 passives), then enter its 4-layer rules in Board Setup before placing anything: via
-      size small enough for the LQFP-100 (0.5 mm pitch) fan-out, annular ring, stackup.
+- [x] **Fab and assembly:** JLCPCB, PCB and SMD assembly (2026-10-21). JLCPCB assembles at
+      least 2 boards; THT parts (J1, J4, TP1–TP9) can be hand-soldered afterwards.
+- [ ] **Board Setup:** enter JLCPCB's 4-layer rules before placing anything: via size small
+      enough for the LQFP-100 (0.5 mm pitch) fan-out, annular ring, stackup.
 - [ ] **Footprints:** check the footprints not yet verified against their data sheets (verified
       so far: L1/L2, J3, J1); open part choices that set a footprint are the LM2832 exposed pad
-      (H4) and the 10 µF 0603 part (M4).
+      (H4) and the 10 µF 0805 part (M4).
 - [ ] **Spare FPGA pins:** U1 pins 37 (GPIOB_TXP10), 55 (GPIOR_155), 56 (GPIOR_154),
       77 (GPIOR_79_EXTFB1_CDI30) and 78 (GPIOR_78_EXTFB0_CDI31) are unconnected. Decide whether to
       bring them out to SMD test pads or a small header for logic-analyzer debugging (schematic
       change). Pin 37 counts toward the 16 bank-B outputs. Pin 27 (REF_RES) stays floating while
       no LVDS is used.
-- [ ] **Passive size:** all passives are 1206 except C51–C70 (0603), including U1's decoupling
-      (C17–C37, C44, C47) around the 0.5 mm LQFP-100, where 1206 is hard to place at the pins and
-      has more ESL. Settle one size with the assembly method above; it changes 60+ footprints.
+- [x] **Passive size** (2026-10-21, for machine assembly): resistors, capacitors up to 4.7 µF,
+      LEDs D3–D6 and ferrites L3/L4 in 0603; the 10 µF C11, C15, C16, C67, C68 in 0805
+      (DC-bias derating); the 22/47 µF converter capacitors C2, C4, C5, C45, C46 stay 1206.
+      F1 is set by its part choice. Check the DC-bias derating of the 3.3/4.7 µF 0603 parts
+      C6, C7, C9 when choosing them.
 - [ ] **F1:** the value is only `750mA` on a generic 1206 fuse footprint. Choose the part
       (resettable PTC or one-time fuse, series) and check its footprint.
 - [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
