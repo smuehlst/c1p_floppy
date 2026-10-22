@@ -24299,7 +24299,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123F"
+		(property "Footprint" "c1p_floppy:D_SOD-123FL_onsemi"
 			(at 189.23 48.26 0)
 			(effects
 				(font
@@ -28091,7 +28091,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123F"
+		(property "Footprint" "c1p_floppy:D_SOD-123FL_onsemi"
 			(at 76.2 46.99 0)
 			(effects
 				(font
@@ -40913,7 +40913,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123F"
+		(property "Footprint" "c1p_floppy:D_SOD-123FL_onsemi"
 			(at 214.63 196.85 0)
 			(effects
 				(font
@@ -44172,7 +44172,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123F"
+		(property "Footprint" "c1p_floppy:D_SOD-123FL_onsemi"
 			(at 214.63 209.55 0)
 			(effects
 				(font

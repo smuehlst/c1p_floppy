@@ -210,10 +210,12 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       span, a 1.55 mm gap: compatible), TP1–TP9 (Keystone 5000-5004 hole 1.02 mm, footprint drills
       1.0 mm), earlier L1/L2, J3, J1. Generic EIA 0603/0805/1206 passives, LEDs and ferrites use
       KiCad's IPC footprints.
-- [ ] **D1/D2/D7/D8 SOD-123FL land:** KiCad's `D_SOD-123F` has 1.1 × 1.1 mm pads at 2.8 mm;
-      onsemi (case 425AD) recommends 1.34 × 1.80 mm at 2.86 mm. The KiCad pads cover the lead
-      length but are narrower than the lead (b up to 1.15 mm). Decide whether to add a project
-      footprint with onsemi's land (better joint and heat path for the converter catch diodes D1/D2).
+- [x] **D1/D2/D7/D8 SOD-123FL land** (2026-10-22): new project footprint
+      `c1p_floppy:D_SOD-123FL_onsemi` with onsemi's land pattern recommendation (case 425AD,
+      98AON13725G in `SS24FL.pdf` p. 4): 1.34 × 1.80 mm pads, 2.86 mm center to center (KiCad's
+      `D_SOD-123F`: 1.1 × 1.1 mm at 2.8 mm, narrower than the lead's b ≤ 1.15 mm). Body, cathode
+      mark (pad 1) and 3D model from `D_SOD-123F`; silkscreen moved out to keep 0.15 mm from the
+      pads; DRC clean under the JLCPCB rules.
 - [x] **J2 footprint** (2026-10-22): `USB_Micro-B_Molex-105017-0001` matches Molex SD-105017-001
       sheet 1 (`pcb/datasheets/1050170001_sd.pdf`, now J2's Datasheet field): 5 × 0.40 × 1.35 mm
       signal pads at 0.65 mm, Ø0.85/1.45 mm holes 5.00 mm apart, second row 2.70 mm lower with

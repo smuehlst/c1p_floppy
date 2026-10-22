@@ -135,7 +135,8 @@ Functional blocks, by designator:
   the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
 - `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
   `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, 1.1 mm
-  holes). All other footprints come from stock KiCad libraries. The `footprints` entry in
+  holes) and `D_SOD-123FL_onsemi` (D1/D2/D7/D8, onsemi's recommended 1.34 × 1.80 mm land at
+  2.86 mm instead of KiCad's 1.1 × 1.1 mm `D_SOD-123F` pads). All other footprints come from stock KiCad libraries. The `footprints` entry in
   `fp-lib-table` points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused
   dead configuration, not a missing dependency. Don't try to "fix" it by inventing a path.
 
