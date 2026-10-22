@@ -298,6 +298,17 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       (JLCPCB minimum) clear of pads, bodies and other texts: 81 on the silkscreen, 94 hidden
       where nothing fits (88 R/C plus TP6, TP8, D2, D7, D8, L3; they stay on F.Fab). DRC: no errors,
       2 silkscreen warnings (J2's outline crosses the board edge by design).
+- [x] **Placement, escape lanes at U1/U7** (step 0 before routing, 2026-10-22): every
+      decoupling cap of U1/U7 radial and centred on its power pin, with its inner pad 1.0 mm
+      (0.75 mm where tight) beyond the pad tips; all other parts, including U10, moved out of the
+      3 mm straight escape lane of every connected signal pin. Result: no U1/U7 signal pin is
+      blocked by a part; 35 (U1) / 14 (U7) pins are neighbours of a radial cap and bend around it
+      in the gap. Routed tracks unchanged; DRC no errors.
+- [ ] **Placement, by hand:** three caps found no radial spot and sit far from their pin: C31
+      (U1 pin 11, VCCIO, now about 21 mm away near the LEDs; between U11 and U1 there's only 3.75 mm)
+      and the VPLL caps C9/C10 (U7 pin 9, 7.5 / 12.6 mm). Put C9/C10 between L4 and pin 9 if you
+      can make room; C31 can stay a bulk cap or move closer. The pull-ups R34 (RESET) and R18/R19
+      (TCK/TDI) moved 12–22 mm away, which is harmless for pull-ups.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
       (U8, R8–R11, about 10–13 mm from U7's EE pins), R55–R57 (10–13 mm from U1's pins 37/55/56),
       and a few FT4232H caps (C58, C62, C10 at 5 mm). All parts stay on F.Cu: one-sided
