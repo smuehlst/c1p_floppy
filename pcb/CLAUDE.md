@@ -123,7 +123,8 @@ Functional blocks, by designator:
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×6 FPGA debug header (`T_DBG0`–`T_DBG4`
   from the spare U1 pins 37, 55, 56, 77, 78 through 33 Ω R55–R59, pin 6 GND).
-- **D3** CDONE (yellow-green), **D4** NSTATUS error (red), **D5/D6** user LEDs; **SW2** user button.
+- **D3** CDONE (yellow, driven by Q4), **D4** NSTATUS error (red), **D5/D6** user LEDs (yellow,
+  driven by Q6/Q7: BSS138 with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
   Keystone loops, TP10–TP16 SMD pads.
 
@@ -131,7 +132,7 @@ Functional blocks, by designator:
 
 - `Efinix.kicad_sym` is a **project-local** symbol library (`${KIPRJMOD}`) holding the parts KiCad
   does not ship: `T20Q100F3C4`, `LM2832Z`, `74ALVC164245`, `93LC56BT`, `TPS37042A3OFDDFRQ1`,
-  `SiT2001B`, `MMUN2211LT1G` (plus the no longer used `74LVCH8T245`, `74LVCH2T45`). New non-stock
+  `SiT2001B` (plus the no longer used `MMUN2211LT1G`, `74LVCH8T245`, `74LVCH2T45`). New non-stock
   parts belong here. The schematic embeds a copy of each symbol; when you edit the library, keep
   the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
 - `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
@@ -143,12 +144,15 @@ Functional blocks, by designator:
 
 ## Current state of the design
 
-- **Schematic:** reviewed and complete. Every symbol has a footprint. Since `3f7e4e9` the ERC
-  baseline is 12 accepted entries, so judge an edit by "no new entries", not by zero:
+- **Schematic:** reviewed and complete. Every symbol has a footprint. The ERC baseline is 14
+  accepted entries (12 since `3f7e4e9`, plus Q6/Q7 since they became BSS138s), so judge an edit
+  by "no new entries", not by zero:
   - error `pin_to_pin` U9 pins 7/8 (`RESET2`/`RESET1`): open-drain outputs typed as outputs in the
     symbol, tied together on purpose;
   - 6 warnings `pin_to_pin` U11 2B2–2B7 (unused inputs tied to GND vs J2's GND power-output pin);
-  - 5 warnings `lib_symbol_mismatch` (J2, Q1–Q4).
+  - 7 warnings `lib_symbol_mismatch` (J2, Q1–Q4, Q6, Q7). For the six BSS138s the embedded
+    symbol is an older flattened copy of KiCad's BSS138 (now `extends "Q_NMOS_GSD"`); Eeschema's
+    "Update Symbols from Library" would clear them.
 - **PCB:** cleared in `e909e1c` and to be laid out **from scratch**: `c1p_floppy.kicad_pcb`
   has no outline and no footprints yet. The previous placement (outline, the old J5 position
   that `TODO.md` coordinates refer to) is in `git show 8d72e21:c1p_floppy.kicad_pcb` (before the

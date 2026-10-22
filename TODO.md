@@ -22,8 +22,9 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the M2 fix (VCC before VCCIO)
 
-- [ ] **First power-up:** scope VCC and VCCIO together. VCCIO should start 1.2–2.9 ms after VCC
-      passes ~0.87 V (U12 release + C50 270 pF delay) and be stable well within the T20's 10 ms
+- [ ] **First power-up:** scope VCC and VCCIO together. VCCIO should start about 1.4–3.4 ms
+      (nominal 2.4 ms = 330 pF / 175 nF·s + 0.5 ms) after VCC
+      passes ~0.87 V (U12 release + C50 330 pF delay) and be stable well within the T20's 10 ms
       maximum after VCC (T20 DS Fig. 28). Repeat with the slow C1P 5 V supply, not only the bench
       header.
 - [ ] **PCB:** place C49 at U12 VDD and C50 at U12 CT; keep the CT trace short, away from the
@@ -260,6 +261,15 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       `10µF X5R 25V`, D2 SS14FL → SS24FL (same part as D1/D7/D8; onsemi SS14FL has no stock),
       D3 `LED yellow-green` (KT-0603YG, Vf ~2.1 V; a true green LED stays almost dark at 3.3 V
       through 1K). J1, J4 and TP1–TP9 are hand-soldered and carry no LCSC number.
+- [x] **Fewer Extended part types** (2026-10-22): 25 → 18 Extended types (saves 7 × $3 feeder
+      fees in Economic assembly). C2 → Samsung CL31A476MPHNNNE (C96123, Basic); C6 3.3 µF →
+      4.7 µF CL10A475KO8NNNC (C19666, Basic, FT4232H wants ≥ 3.3 µF on VREGOUT); C50 270 pF →
+      330 pF C0G CL10C331JB8NNNC (C1664, Basic); Q1–Q4 → hongjiacheng BSS138 (C7420339,
+      Preferred); D3/D5/D6 → NationStar NCD0603Y2 yellow (C89811, Preferred; CDONE is now yellow
+      too); Q6/Q7 MMUN2211 → the same BSS138 with 4.7K gate pull-downs R60/R61 (LEDs stay
+      active high). Preferred parts are fee-free only in Economic assembly. The remaining 18
+      Extended types (ICs, connectors, switches, L1/L2, F1, SS24FL, 0.1 % resistors) have no
+      Basic/Preferred alternative or were kept on purpose (SS24FL: SOD-123FL footprint).
 - [ ] **Ordering: JLCPCB stock** (checked 2026-10-21; order these through JLCPCB's parts sourcing
       or consign them): U1 T20Q100F3C4 (C27162138, 0), U6/U11 Nexperia 74ALVC164245DGG (C5531, 0;
       keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245), U10

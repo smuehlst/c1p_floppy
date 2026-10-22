@@ -16,8 +16,9 @@ further files downloaded on 2026-10-18.
 | U12 | TPS3808G09DBVR | `TPS3808.pdf` | TI TPS3808 (SBVS050N, rev. August 2026) | `tps3808.pdf` |
 | U13 | USBLC6-2SC6 | `USBLC6-2.pdf` | ST USBLC6-2 (DS4260 Rev 7, December 2021) | `usblc6-2.pdf` |
 | U14 | USBLC6-4SC6 | `USBLC6-4.pdf` | ST USBLC6-4 (DocID11068 Rev 7, November 2015) | `USBLC6-4.pdf` |
-| Q1–Q4 | BSS138 | `BSS138.pdf` | onsemi BSS138/D | `BSS138-D.PDF` |
-| Q6, Q7 | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (MUN2211 series) | `DTC114E-D.PDF` |
+| Q1–Q4, Q6, Q7 | hongjiacheng BSS138 | `BSS138_hongjiacheng.pdf` | Zhuhai Hongjiacheng BSS138 Rev 2.1 (pinout 1 G, 2 S, 3 D; Vth 0.8–1.6 V), JLCPCB part C7420339, downloaded 2026-10-22 | `C7420339.pdf` |
+| — | onsemi BSS138 | `BSS138.pdf` | onsemi BSS138/D (former Q1–Q4 part, kept for reference) | `BSS138-D.PDF` |
+| — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
 | L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
 | J2 | Molex 105017-0001 | `1050170001_sd.pdf` | Molex sales drawing SD-105017-001 (sheet 1: 105017-0001 with recommended PCB pattern; sheet 2: flangeless 105017-1001), downloaded 2026-10-22 | `1050170001_sd.pdf` |

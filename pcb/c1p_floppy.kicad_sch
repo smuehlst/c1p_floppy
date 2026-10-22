@@ -5346,496 +5346,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Efinix:MMUN2211LT1G"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "Q"
-				(at 7.62 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Value" "MMUN2211LT1G"
-				(at 7.62 2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left bottom)
-				)
-			)
-			(property "Footprint" "MMUN2211LT1G:SOT23-3"
-				(at 0 -10.16 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Pre-Biased Bipolar Transistor (BJT) NPN - Pre-Biased 50 V 100 mA 246 mW Surface Mount SOT-23-3 (TO-236)"
-				(at 1.27 -20.32 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "Manufacturer" "onsemi"
-				(at -1.27 -26.67 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(property "MPN" "MMUN2211LT1G"
-				(at 0 -29.21 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify bottom)
-					(hide yes)
-				)
-			)
-			(symbol "MMUN2211LT1G_0_0"
-				(polyline
-					(pts
-						(xy -4.826 1.524) (xy -5.08 2.54)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -4.191 3.556) (xy -4.826 1.524)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.556 1.524) (xy -4.191 3.556)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.921 3.556) (xy -3.556 1.524)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.54 2.54) (xy -2.921 3.556)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.54 2.54) (xy 0 2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 -0.381) (xy 1.016 -1.016)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 -1.651) (xy 1.016 -2.286)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 2.54 2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy -1.016 -0.381)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 2.54)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 0 0)
-					(radius 7.1842)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -2.54) (xy 0 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -5.08) (xy 5.08 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -1.016) (xy -1.016 -1.651)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 -2.286) (xy 0 -2.54)
-					)
-					(stroke
-						(width 0.2032)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 2.286 0)
-					(end 3.048 5.08)
-					(stroke
-						(width 0.1)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.81 0) (xy 4.318 1.016)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.064 0.254) (xy 4.445 0.254)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.064 0.127) (xy 4.826 0.127)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.08 0.5) (xy 2.848 1.116)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.318 1.016) (xy 5.08 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.318 0.762) (xy 4.064 0.254)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.445 0.254) (xy 4.318 0.508)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 4.826 0.127) (xy 4.318 0.762)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 5.08) (xy 3.048 4.064)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 5.08) (xy 5.08 7.62)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 0) (xy 3.81 0)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 0) (xy 5.08 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 -5.08) (xy 5.08 -7.62)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -10.16 2.54 0)
-					(length 5.08)
-					(name "~"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 7.62 180)
-					(length 0)
-					(name "~"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -7.62 180)
-					(length 0)
-					(name "~"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Efinix:SiT2001B"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -17970,6 +17480,18 @@
 		(color 0 0 0 0)
 		(uuid "d068ea1c-5352-4481-8b02-8667fcb7d730")
 	)
+	(junction
+		(at 250.19 372.11)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "40cd6f9d-14a3-423c-aea7-f4c6309e0c93")
+	)
+	(junction
+		(at 287.02 372.11)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9b930c20-1812-458d-bbb8-0aafa00822a7")
+	)
 	(wire
 		(pts
 			(xy 537.21 53.34) (xy 563.88 53.34)
@@ -21639,6 +21161,86 @@
 			(type default)
 		)
 		(uuid "d75ed71e-d648-4ff9-bef9-36823899d322")
+	)
+	(wire
+		(pts
+			(xy 246.38 372.11) (xy 250.19 372.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b7d3cf9-e1a3-4d60-ac7e-46911bfb3afc")
+	)
+	(wire
+		(pts
+			(xy 250.19 372.11) (xy 254 372.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e742e89c-0b83-455d-93ba-c747d21d11e2")
+	)
+	(wire
+		(pts
+			(xy 250.19 372.11) (xy 250.19 375.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4aa4606d-d98c-4e41-b8ea-ad26644fca58")
+	)
+	(wire
+		(pts
+			(xy 261.62 377.19) (xy 261.62 382.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c4debd2a-0df8-4f22-bd0d-93aed3558cec")
+	)
+	(wire
+		(pts
+			(xy 283.21 372.11) (xy 287.02 372.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9d26cd58-f3c8-4b75-9f00-c016bfa20118")
+	)
+	(wire
+		(pts
+			(xy 287.02 372.11) (xy 290.83 372.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e2f9be09-39bf-4292-a0bb-9f7b27e84176")
+	)
+	(wire
+		(pts
+			(xy 287.02 372.11) (xy 287.02 375.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8842269-793f-4dbb-9435-43358f17a0c6")
+	)
+	(wire
+		(pts
+			(xy 298.45 377.19) (xy 298.45 382.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "44a8edd4-4f97-45fc-ad86-212c4679ad9e")
 	)
 	(label "USB_D+"
 		(at 322.58 74.93 0)
@@ -26082,7 +25684,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -26101,7 +25703,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "hongjiacheng"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -26119,7 +25721,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C52895"
+		(property "LCSC" "C7420339"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -27000,7 +26602,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "270pF C0G"
+		(property "Value" "330pF C0G"
 			(at 118.11 111.7599 0)
 			(effects
 				(font
@@ -27036,7 +26638,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Yageo"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 114.3 110.49 0)
 			(effects
 				(font
@@ -27045,7 +26647,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CC0603JRNPO9BN271"
+		(property "MPN" "CL10C331JB8NNNC"
 			(at 114.3 110.49 0)
 			(effects
 				(font
@@ -27054,7 +26656,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C107046"
+		(property "LCSC" "C1664"
 			(at 114.3 110.49 0)
 			(effects
 				(font
@@ -27824,7 +27426,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Hubei KENTO"
+		(property "Manufacturer" "Foshan NationStar"
 			(at 298.45 359.41 0)
 			(effects
 				(font
@@ -27833,7 +27435,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "KT-0603Y"
+		(property "MPN" "NCD0603Y2"
 			(at 298.45 359.41 0)
 			(effects
 				(font
@@ -27842,7 +27444,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C2287"
+		(property "LCSC" "C89811"
 			(at 298.45 359.41 0)
 			(effects
 				(font
@@ -28807,7 +28409,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED yellow-green"
+		(property "Value" "LED yellow"
 			(at 187.96 362.2675 90)
 			(effects
 				(font
@@ -28852,7 +28454,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Hubei KENTO"
+		(property "Manufacturer" "Foshan NationStar"
 			(at 184.15 359.41 0)
 			(effects
 				(font
@@ -28861,7 +28463,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "KT-0603YG"
+		(property "MPN" "NCD0603Y2"
 			(at 184.15 359.41 0)
 			(effects
 				(font
@@ -28870,7 +28472,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C2289"
+		(property "LCSC" "C89811"
 			(at 184.15 359.41 0)
 			(effects
 				(font
@@ -33440,7 +33042,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Hubei KENTO"
+		(property "Manufacturer" "Foshan NationStar"
 			(at 261.62 359.41 0)
 			(effects
 				(font
@@ -33449,7 +33051,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "KT-0603Y"
+		(property "MPN" "NCD0603Y2"
 			(at 261.62 359.41 0)
 			(effects
 				(font
@@ -33458,7 +33060,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C2287"
+		(property "LCSC" "C89811"
 			(at 261.62 359.41 0)
 			(effects
 				(font
@@ -38735,107 +38337,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Efinix:MMUN2211LT1G")
-		(at 293.37 374.65 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "ae23669b-9850-4614-b7c5-d468a9124818")
-		(property "Reference" "Q7"
-			(at 289.56 361.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MMUN2211LT1G"
-			(at 289.56 364.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 293.37 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
-			(at 293.37 374.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "\nPre-Biased Bipolar Transistor (BJT) NPN - Pre-Biased 50 V 100 mA 246 mW Surface Mount SOT-23-3 (TO-236)\n"
-			(at 294.64 394.97 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "onsemi"
-			(at 292.1 401.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MPN" "MMUN2211LT1G"
-			(at 293.37 403.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C55059"
-			(at 293.37 374.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "04f2894b-0ff1-4712-ba91-6976f1ba0cd7")
-		)
-		(pin "1"
-			(uuid "eecaf9fd-0aae-4883-8d1e-346585fd34b6")
-		)
-		(pin "3"
-			(uuid "6760e755-1184-4fc3-ad3c-2ad99b4a3001")
-		)
-		(instances
-			(project "c1p_floppy"
-				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
-					(reference "Q7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:R")
 		(at 63.5 29.21 0)
 		(unit 1)
@@ -39653,7 +39154,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
 			(at 561.34 207.01 0)
 			(effects
 				(font
@@ -39672,7 +39173,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "hongjiacheng"
 			(at 561.34 207.01 0)
 			(effects
 				(font
@@ -39690,7 +39191,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C52895"
+		(property "LCSC" "C7420339"
 			(at 561.34 207.01 0)
 			(effects
 				(font
@@ -40111,7 +39612,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/YAGEO-CC1206MKX5R6BB476/C513711"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/97327-CL31A476MPHNNNE/C96123"
 			(at 95.25 46.99 0)
 			(effects
 				(font
@@ -40129,7 +39630,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Yageo"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 95.25 46.99 0)
 			(effects
 				(font
@@ -40138,7 +39639,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "CC1206MKX5R6BB476"
+		(property "MPN" "CL31A476MPHNNNE"
 			(at 95.25 46.99 0)
 			(effects
 				(font
@@ -40147,7 +39648,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C513711"
+		(property "LCSC" "C96123"
 			(at 95.25 46.99 0)
 			(effects
 				(font
@@ -40232,107 +39733,6 @@
 			(project "c1p_floppy"
 				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
 					(reference "#FLG03")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Efinix:MMUN2211LT1G")
-		(at 256.54 374.65 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "bd0e5232-9497-4e2c-a9fe-16cf7d5d3c8c")
-		(property "Reference" "Q6"
-			(at 252.73 361.95 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MMUN2211LT1G"
-			(at 252.73 364.49 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 256.54 384.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/MMUN2211.pdf"
-			(at 256.54 374.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "\nPre-Biased Bipolar Transistor (BJT) NPN - Pre-Biased 50 V 100 mA 246 mW Surface Mount SOT-23-3 (TO-236)\n"
-			(at 257.81 394.97 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "onsemi"
-			(at 255.27 401.32 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "MPN" "MMUN2211LT1G"
-			(at 256.54 403.86 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify bottom)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C55059"
-			(at 256.54 374.65 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "2"
-			(uuid "d97351bb-61d6-4f45-938c-ff47ac38b352")
-		)
-		(pin "1"
-			(uuid "43ed8954-98ee-4c05-a208-079a1c762658")
-		)
-		(pin "3"
-			(uuid "d4207fa1-f8c5-40d0-bee1-9fb3bfbfc8f7")
-		)
-		(instances
-			(project "c1p_floppy"
-				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
-					(reference "Q6")
 					(unit 1)
 				)
 			)
@@ -43511,7 +42911,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43530,7 +42930,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "hongjiacheng"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43548,7 +42948,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C52895"
+		(property "LCSC" "C7420339"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43688,7 +43088,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "3.3µF"
+		(property "Value" "4.7µF"
 			(at 331.47 62.23 0)
 			(effects
 				(font
@@ -43724,7 +43124,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "TDK"
+		(property "Manufacturer" "Samsung Electro-Mechanics"
 			(at 327.66 60.96 0)
 			(effects
 				(font
@@ -43733,7 +43133,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "C1608X5R1E335KT000E"
+		(property "MPN" "CL10A475KO8NNNC"
 			(at 327.66 60.96 0)
 			(effects
 				(font
@@ -43742,7 +43142,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C342962"
+		(property "LCSC" "C19666"
 			(at 327.66 60.96 0)
 			(effects
 				(font
@@ -45605,7 +45005,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45624,7 +45024,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "onsemi"
+		(property "Manufacturer" "hongjiacheng"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45642,7 +45042,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C52895"
+		(property "LCSC" "C7420339"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -47733,6 +47133,526 @@
 			(project "c1p_floppy"
 				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
 					(reference "#PWR097")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:BSS138")
+		(at 259.08 372.11 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1aad47b6-36ec-4ec2-8464-780caed183e9")
+		(property "Reference" "Q6"
+			(at 265.43 370.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BSS138"
+			(at 265.43 373.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "hongjiacheng"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BSS138"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C7420339"
+			(at 259.08 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a18f7b53-aa3b-4208-8944-3a5434ff7e83")
+		)
+		(pin "2"
+			(uuid "c8bd906d-1f7b-4aab-8ee2-6c8de26d59e3")
+		)
+		(pin "3"
+			(uuid "db71b67f-c559-40c2-85ac-6136d420dfef")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "Q6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 250.19 379.73 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0fff0588-f690-4939-8a18-618c41931876")
+		(property "Reference" "R60"
+			(at 247.65 378.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "4.7K"
+			(at 247.65 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF4701T5E"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C23162"
+			(at 250.19 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "47294626-bf5d-4689-b3a7-f40c7b656c16")
+		)
+		(pin "2"
+			(uuid "2d87c984-00cc-42e8-94d7-afb4128ddf3e")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 250.19 383.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dd84dc88-ed4e-4d2c-897c-d74bf800d801")
+		(property "Reference" "#PWR098"
+			(at 250.19 389.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 250.19 388.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 250.19 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 250.19 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 250.19 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4cc00317-bdc2-4941-880e-188dc07b8cae")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "#PWR098")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Transistor_FET:BSS138")
+		(at 295.91 372.11 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d4561c70-d12c-4976-ab0e-d8769a6ed35a")
+		(property "Reference" "Q7"
+			(at 302.26 370.84 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "BSS138"
+			(at 302.26 373.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "hongjiacheng"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BSS138"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C7420339"
+			(at 295.91 372.11 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d3b2434e-7326-41cf-b142-2aee82f6366b")
+		)
+		(pin "2"
+			(uuid "0c691918-31e8-4a90-a70d-d59f3683bf55")
+		)
+		(pin "3"
+			(uuid "20377a33-8247-4028-98f0-6963450d40bd")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "Q7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 287.02 379.73 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ae166eb1-870f-43ca-94d2-855511a690db")
+		(property "Reference" "R61"
+			(at 284.48 378.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "4.7K"
+			(at 284.48 381 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0603WAF4701T5E"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C23162"
+			(at 287.02 379.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "63e2574f-681c-44ee-8eee-0638b4f4c9e3")
+		)
+		(pin "2"
+			(uuid "bdecce21-e31e-4995-8e24-f73841905dc7")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "R61")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 287.02 383.54 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3d512d51-70f2-440c-8a4b-e02a05928bd3")
+		(property "Reference" "#PWR099"
+			(at 287.02 389.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 287.02 388.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 287.02 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 287.02 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 287.02 383.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "4f1e48ea-66a7-4f62-bd88-a3b56d4a5d64")
+		)
+		(instances
+			(project "c1p_floppy"
+				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
+					(reference "#PWR099")
 					(unit 1)
 				)
 			)
