@@ -120,18 +120,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## J1 (Mill-Max 126-43-640-41-001000, plugs into the 600's J1)
 
-- [ ] **Before producing the board: measure the clearance on the 600.** With the board plugged
-      in, its underside is about 4.3 mm above the top of the 600's J1 socket (see Mechanics).
-      On the 600 itself, measure how far the tallest part under this board's outline rises above
-      the top of J1's socket (6502 in its socket, 7475s, 74125s, 8T28s), and add the height of
-      this board's bottom-side parts. If that exceeds about 4 mm, switch J1 to the 2-level
-      126-43-640-41-002000 (about 7.3 mm, same footprint) or move parts out of the way.
+- [x] **Clearance on the 600** (2026-10-22): there are no obstacles under this board on the 600
+      (photos, see "Mechanics: 600 reference photos" below); it could be plugged in with either
+      Mill-Max pin length, so J1 stays the 1-level 126-43-640-41-001000.
 - [ ] **Mechanics:** J1 sits on top of the board; its square wire-wrap posts pass through the
       board, and their round 0.018" tips (3.2 mm) plug into the 600's J1 socket. About 7.5 mm of
       pin sticks out below the board (4.3 mm square post + 3.2 mm tip); with the tips fully
       inserted, the board's underside is about 4.3 mm above the top of the 600's J1 socket
-      (0.425" pin − 0.193" above-board height − 1.6 mm board). The 6502 next to J1 sticks out
-      about 3–4 mm above its socket, so keep bottom-side parts of this board clear of it.
+      (0.425" pin − 0.193" above-board height − 1.6 mm board).
 - [ ] **PCB:** J1 uses the project footprint `c1p_floppy:DIP-40_W15.24mm_MillMax_126` (1.1 mm
       holes, 1.8 mm pads; Mill-Max wrapost mounting hole 0.043"). Place it with pin 1 matching
       pin 1 of the 600's J1 when the board is plugged on (top view, no mirroring).
@@ -157,9 +153,11 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 Decisions that set the outline, the placement sides or footprints; settle them before placing parts.
 
-- [ ] **Mechanics: connector access.** Decide which board edges J2 (USB) and J3 (microSD) face so
-      both can be reached with the board plugged into the 600, ideally with the C1P case closed.
-      This sets the outline more than anything else.
+- [x] **Mechanics: connector access** (2026-10-22): keep the old layout's arrangement (`git show
+      8d72e21:c1p_floppy.kicad_pcb`, outline 71.2 × 71.2 mm): J1 along the left edge where the
+      two 20-pin headers J5/J6 were, J2 (USB) and J3 (microSD) in the lower-right corner, both
+      facing the bottom edge (old positions J2 (77.4, 92.49), J3 (92.32, 86.33), rotation 0).
+      Everything else may move.
   - J3 (DM3AT-SF-PEJM5) is a **push-push** socket (Hirose drawing EDC-325165-00-00: card lock
     and eject positions), not push-pull as the KiCad footprint description says. Card end from
     the socket's rear: 16.75 mm over-stroke, 17.55 mm locked (≈1.6 mm beyond the 15.95 mm
@@ -170,9 +168,24 @@ Decisions that set the outline, the placement sides or footprints; settle them b
     shell tabs stick out below the board (J1 clearance check).
 - [x] **Mechanics: support:** no mounting hole, standoff or spacer (decided 2026-10-22). The board
       is held only by the 40 J1 pins plugged into the 600's J1 socket.
-- [ ] **Mechanics: 600 obstacles.** Together with the J1 clearance check (see "J1" above), draw
-      the 600's tall parts under the board outline (6502, 8T28s, 74125s, 7475s) on a user layer at
-      their measured positions, so bottom-side parts and THT leads stay clear of them.
+- [x] **Mechanics: 600 obstacles** (2026-10-22): none under this board's outline; no user-layer
+      drawing needed.
+- [ ] **Mechanics: 600 reference photos** in `~/Dokumente/Vintage Computer/Ohio Scientific
+      Challenger 1P/610 Board Emulator/hardware-images` (outside the repository):
+      `c1p_floppy.png` (old layout), `OSISuperboard-Components.jpg` (expansion socket = the empty
+      40-pin socket at the right edge above the keyboard), `PXL_2025022*` (socket details,
+      ruler in cm). Rough readings: the socket's rows run parallel to the 600's right edge, outer
+      row ≈ 2.2 cm and inner row ≈ 3.7 cm from the board edge; the socket's keyboard-side end is
+      ≈ 1–1.5 cm from the RUB OUT / RETURN keys; ≈ 5 cm between the 600's edge and the case side
+      wall.
+- [x] **Mechanics: orientation on the 600** (2026-10-22): the 600's socket has pin 1 at the
+      keyboard end, in the row next to the 600's edge (pins 1–20 along the outer row away from
+      the keyboard, 21–40 back along the inner row). With J1 plugged in unmirrored (pin 1
+      top-left, pins 1–20 down this board's left edge), this board's top edge faces the
+      keyboard (≈ 4 mm beyond pin 1, still ≈ 0.5–1 cm short of the keys), its left edge lies
+      ≈ 2 cm inside the 600's right edge, and the whole board lies over the 600 without
+      overhang. J2/J3 at the bottom edge face away from the keyboard toward the 600's interior
+      (RAM area): the USB plug and the microSD card go in parallel to the 600, above its chips.
 - [x] **Fab and assembly:** JLCPCB, PCB and SMD assembly (2026-10-21). JLCPCB assembles at
       least 2 boards; THT parts (J1, J4, TP1–TP9) can be hand-soldered afterwards.
 - [x] **Board Setup:** JLCPCB's 4-layer rules entered (2026-10-21): constraints, via presets
