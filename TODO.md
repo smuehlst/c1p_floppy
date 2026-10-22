@@ -168,9 +168,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
   - J2 (Molex 105017-0001): the footprint's "PCB Edge" mark puts the socket front 0.75 mm
     beyond Edge.Cuts; leave room in front for the plug overmold (≈11 × 8 mm). Its four THT
     shell tabs stick out below the board (J1 clearance check).
-- [ ] **Mechanics: support.** The board hangs on the 40 J1 pins only; plugging USB and microSD
-      cards rocks it. Add a mounting hole with a standoff to a 600 mounting hole, or a spacer
-      resting on the 600 (measure the 600's hole positions).
+- [x] **Mechanics: support:** no mounting hole, standoff or spacer (decided 2026-10-22). The board
+      is held only by the 40 J1 pins plugged into the 600's J1 socket.
 - [ ] **Mechanics: 600 obstacles.** Together with the J1 clearance check (see "J1" above), draw
       the 600's tall parts under the board outline (6502, 8T28s, 74125s, 7475s) on a user layer at
       their measured positions, so bottom-side parts and THT leads stay clear of them.
