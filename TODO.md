@@ -131,7 +131,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       inserted, the board's underside is about 4.3 mm above the top of the 600's J1 socket
       (0.425" pin − 0.193" above-board height − 1.6 mm board).
 - [ ] **PCB:** J1 uses the project footprint `c1p_floppy:DIP-40_W15.24mm_MillMax_126` (1.1 mm
-      holes, 1.8 mm pads; Mill-Max wrapost mounting hole 0.043"). Place it with pin 1 matching
+      holes, 2.2 × 1.5 mm oval pads since 2026-10-22, before 1.8 mm round; Mill-Max wrapost
+      mounting hole 0.043"). Place it with pin 1 matching
       pin 1 of the 600's J1 when the board is plugged on (top view, no mirroring).
 - [ ] **Assembly:** solder the posts from the bottom close to the board only; keep solder off the
       round tips, or they no longer fit the 600's socket.
@@ -307,7 +308,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       --layers F.Fab,Edge.Cuts`).
 - [ ] **Routing:** every left-row signal of J1 (pins 1–7, 12–20) runs on F.Cu under the socket and
       crosses the pin 21–40 row in the gap just below its own row position (pin k passes between
-      the pins opposite k and k+1; pin 20 passes below pin 21). One 0.3 mm track per gap.
+      the pins opposite k and k+1; pin 20 passes below pin 21). One 0.3 mm track per gap: it fits
+      only because J1's pads are 1.5 mm tall (gap 1.04 mm = 0.3 mm track + 2 × 0.28 mm JLCPCB
+      PTH-pad-to-track rule + 0.18 mm); with the old 1.8 mm round pads KiCad refused the track.
       Right-row signals go straight right. No vias.
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
