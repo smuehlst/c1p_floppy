@@ -160,6 +160,14 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Mechanics: connector access.** Decide which board edges J2 (USB) and J3 (microSD) face so
       both can be reached with the board plugged into the 600, ideally with the C1P case closed.
       This sets the outline more than anything else.
+  - J3 (DM3AT-SF-PEJM5) is a **push-push** socket (Hirose drawing EDC-325165-00-00: card lock
+    and eject positions), not push-pull as the KiCad footprint description says. Card end from
+    the socket's rear: 16.75 mm over-stroke, 17.55 mm locked (≈1.6 mm beyond the 15.95 mm
+    body), 21.55 mm ejected (≈5.6 mm beyond). Put the socket front flush with the board edge so
+    a fingertip can push the locked card and the ejected card has room.
+  - J2 (Molex 105017-0001): the footprint's "PCB Edge" mark puts the socket front 0.75 mm
+    beyond Edge.Cuts; leave room in front for the plug overmold (≈11 × 8 mm). Its four THT
+    shell tabs stick out below the board (J1 clearance check).
 - [ ] **Mechanics: support.** The board hangs on the 40 J1 pins only; plugging USB and microSD
       cards rocks it. Add a mounting hole with a standoff to a 600 mounting hole, or a spacer
       resting on the 600 (measure the 600's hole positions).
