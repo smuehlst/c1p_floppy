@@ -80,7 +80,8 @@ switch nodes.
 `USB` is the FT4232H's Hi-Speed pair `/USB_D+`/`/USB_D-` (J2 → U13 → U7), 90 Ω differential on
 F.Cu/B.Cu over the In1.Cu GND plane with the JLC04161H-7628 stackup (field solver: 89.7 Ω; it
 reproduces JLCPCB's calculator at a published data point). Its clearance (0.127 mm) is the pair's
-own gap; `c1p_floppy.kicad_dru` keeps other nets 0.3 mm away. The `+`/`-` suffixes make KiCad
+own gap; `c1p_floppy.kicad_dru` keeps other nets' tracks, vias and zones 0.3 mm away (pads are
+exempt, or the pair could not enter U7 and J2 between their 0.5/0.65 mm pitch neighbour pins). The `+`/`-` suffixes make KiCad
 treat the two nets as a differential pair.
 
 Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`),
@@ -91,7 +92,9 @@ vias ≥ 0.45 / 0.2 mm (presets 0.45/0.2, 0.6/0.3, 0.8/0.4), 0.1 mm mask bridge;
 clearance stays at the stricter 1.0 mm. Rules the global constraints cannot express (via to track
 0.2 mm, PTH pad to track 0.28 mm, SMD pad to pad 0.15 mm, PTH annular ring 0.15 mm, pad
 hole-to-hole 0.45 mm, PTH hole to copper 0.3 mm, NPTH ≥ 0.5 mm) are custom rules in
-`c1p_floppy.kicad_dru`. The previous layout used a 71.1 × 71.1 mm outline.
+`c1p_floppy.kicad_dru`, together with one exception: the edge connectors J2 and J3 may have
+copper 0.3 mm from the board edge (`A.memberOfFootprint('J2')`; their pads sit 0.5 / ~0.35 mm
+from it by design). Board outline: 71.12 × 71.12 mm, x 30.48–101.6, y 24.13–95.25.
 
 ### Schematic structure
 
@@ -162,10 +165,14 @@ Functional blocks, by designator:
   purpose; KiCad reports these as `footprint_link_issues` when the check is enabled),
   `single_global_label` and `simulation_model_issue` (no findings). The pin conflict matrix is
   KiCad's default.
-- **PCB:** cleared in `e909e1c` and to be laid out **from scratch**: `c1p_floppy.kicad_pcb`
-  has no outline and no footprints yet. The previous placement (outline, the old J5 position
-  that `TODO.md` coordinates refer to) is in `git show 8d72e21:c1p_floppy.kicad_pcb` (before the
-  move to `pcb/`, the project lived at the repository root).
+- **PCB:** footprints imported with "Update PCB from Schematic" (`c0e61d2`) and given a scripted
+  **initial placement** (2026-10-22), not routed yet. Fixed positions follow `../TODO.md`
+  ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
+  other parts sit next to the pins they serve. Free channels are left for J1 → U11/U6
+  (x 51.3–55.6), U11 → U1's data/control pins (x 65.4–68.6, y 37–51) and U6 → U1's address
+  pins (band y 62–66.4 under U1). DRC: no errors, only silkscreen warnings. The unfinished placement
+  from before the schematic review is in `git show 8d72e21:c1p_floppy.kicad_pcb` (project then
+  at the repository root).
 - **`../TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin
   assignments, BOM and first power-up checks), grouped by the review finding they came from.
   Add new open items there. `datasheets/` holds the part datasheets the symbols link to (sources in
@@ -187,6 +194,8 @@ Functional blocks, by designator:
   For `.kicad_pro`, KiCad must be closed **entirely** (`pgrep kicad`): the project manager
   rewrites it from memory. Checking out an older commit while KiCad is open makes it write the
   old `.kicad_pro` back later, so a `.kicad_pro` change nobody made is that, not a pending edit.
+- Board scripts via KiCad's Python API: `pcbnew.SaveBoard()` also rewrites the `.kicad_pro` next
+  to the board. Run them on a scratch copy of the whole project and copy back only the board.
 - `t20_pinout-c1p_floppy.ods` is a working copy of the Efinix T20 pinout table with a bank-colour
   legend. It covers the **FBGA169** package, while this board uses the **Q100** package, so it is
   a bank-planning reference, not an authoritative pin map for this design.

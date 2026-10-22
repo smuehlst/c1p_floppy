@@ -30,8 +30,15 @@
 	(constraint hole_size (min 0.5mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
 
-# USB 2.0 Hi-Speed pair (net class USB, 90 ohm differential): keep other nets 0.3 mm away.
-# The net class clearance (0.127 mm) is the pair's own gap.
+# USB 2.0 Hi-Speed pair (net class USB, 90 ohm differential): keep other nets' tracks, vias and
+# zones 0.3 mm away. Pads are exempt, or the pair could not enter U7 (0.5 mm pitch) and J2
+# (0.65 mm pitch) between its neighbour pins. The net class clearance (0.127 mm) is the pair's own gap.
 (rule "USB pair to other nets"
 	(constraint clearance (min 0.3mm))
-	(condition "A.NetClass == 'USB' && B.NetClass != 'USB'"))
+	(condition "A.NetClass == 'USB' && B.NetClass != 'USB' && A.Type != 'Pad' && B.Type != 'Pad'"))
+
+# J2 (micro-USB) and J3 (microSD) are edge connectors: their pads sit 0.5 mm / about 0.35 mm from
+# the board edge by design. JLCPCB allows 0.2-0.3 mm copper to edge; everything else keeps 1.0 mm.
+(rule "Edge connectors J2/J3"
+	(constraint edge_clearance (min 0.3mm))
+	(condition "A.memberOfFootprint('J2') || A.memberOfFootprint('J3')"))
