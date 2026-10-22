@@ -22223,7 +22223,7 @@
 		)
 		(uuid "3c3a0ade-df83-4728-8e5d-2754f58106f0")
 	)
-	(label "T_IRQ"
+	(label "T_NMI"
 		(at 158.75 283.21 0)
 		(effects
 			(font
@@ -22253,7 +22253,7 @@
 		)
 		(uuid "3e179717-6cd8-42fe-8daf-149d979dac97")
 	)
-	(label "T_NMI"
+	(label "T_IRQ"
 		(at 158.75 279.4 0)
 		(effects
 			(font

@@ -71,11 +71,17 @@ track width:
 |---|---|---|
 | `/C1P_*` | `C1P` | 0.30 mm |
 | `/T_*` | `Default` | 0.20 mm |
-| `GND`, `+5V`, `/VIN*`, `/VCC`, `/VCCIO` | `Power` | 1.00 mm |
+| `GND`, `/VCC`, `/VCCIO` | `Plane` | 0.30 mm, vias 0.45 / 0.2 mm |
+| `+5V`, `/VIN*` | `Power` | 1.00 mm, vias 0.8 / 0.4 mm |
 | `/USB_D*` | `USB` | 0.22 mm, diff pair gap 0.127 mm |
 
 Nets without a matching pattern fall into `Default` (0.20 mm), including the unnamed converter
 switch nodes.
+
+`Plane` (since 2026-10-22, split off `Power`) is for the nets that reach their pins through the
+In1/In2 planes: short 0.3 mm stubs from a pin to a 0.45 / 0.2 mm via fit at U1/U7's 0.5 mm pitch.
+Where a Plane net needs a real run (VCC from L1/C2 to the U1 island, the converter outputs),
+pick the 1.0 mm preset while routing. `Power` keeps 1.0 mm for the supply runs +5V and VIN*.
 
 `USB` is the FT4232H's Hi-Speed pair `/USB_D+`/`/USB_D-` (J2 → U13 → U7), 90 Ω differential on
 F.Cu/B.Cu over the In1.Cu GND plane with the JLC04161H-7628 stackup (field solver: 89.7 Ω; it
@@ -174,7 +180,14 @@ Functional blocks, by designator:
   pins (band y 62–66.4 under U1). All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
   hidden and only the F.Fab one remains. DRC: no errors, 2 silkscreen warnings (J2's outline
-  crosses the edge by design). The unfinished placement
+  crosses the edge by design).
+- **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
+  by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–82.5
+  (J1, the translators' 5 V pins 7/18; boundary through the middle of U11/U6), `VIN` bottom left
+  (y 82.5 down, L-shaped up to y 78.5 for x < 40 so TP3 is inside; converters U2/U3), and a `VCC`
+  island under U1's body (x 70.5–84.5, y 42.5–56.5). All zones: 0.3 mm clearance, 0.25 mm
+  minimum width, thermal reliefs 0.5 / 0.5 mm. VCC reaches the island as a wide track from L1/C2;
+  VCORE, VPHY and VPLL are tracks, not planes. The unfinished placement
   from before the schematic review is in `git show 8d72e21:c1p_floppy.kicad_pcb` (project then
   at the repository root).
 - **`../TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin

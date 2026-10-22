@@ -314,6 +314,19 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       Right-row signals go straight right. No vias.
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
+- [x] **Planes** (2026-10-22): GND zone on In1.Cu; In2.Cu split into VCCIO (base), +5V (J1 and
+      the translators' 5 V side, left of x 60.5), VIN (converters, bottom left) and a VCC island
+      under U1 (see `pcb/CLAUDE.md`).
+- [x] **Net classes for plane stubs** (2026-10-22): GND, /VCC, /VCCIO moved from `Power` (1.0 mm)
+      to the new class `Plane` (0.3 mm tracks, 0.45/0.2 mm vias), so a GND/VCC/VCCIO pin of U1 or
+      U7 can get a stub and via without covering its neighbours. Through-hole GND pins (J1, test
+      loops, J2's shell) need no via: they connect to In1 directly with thermal spokes.
+- [ ] **Routing, planes:** VCC from L1/C2 (bottom left) to the VCC island under U1 as a wide
+      (≥ 1 mm) track; U1's VCC/VCCA pins reach the island through short tracks under the body to
+      vias. Until those vias exist, DRC reports the VCC island as `isolated_copper`. Signals on
+      B.Cu reference In2.Cu: don't let them cross a boundary between two In2 areas (x 60.5,
+      y 82.5/78.5, the VCC island's edge); F.Cu signals reference the solid GND plane. Refill the
+      zones (B) after every routing step.
 - [x] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
       they sit at the package ends (scripted placement). Not on B.Cu: all parts stay on top for
       one-sided assembly.
@@ -342,6 +355,11 @@ fine within these rules:
 - [ ] **After every swap:** update the schematic, export a netlist, move the pin in the Interface
       Designer, compile (`efx_run --prj c1p_floppy.xml -f compile`) and run
       `fpga/tools/pincheck.py`; it must report 0 mismatches.
+- [x] **Swap 1** (2026-10-22, for routing): `T_IRQ` from pin 99 to pin 98 (GPIOL_53_CDI10),
+      `T_NMI` from pin 98 to pin 99 (GPIOL_54_CDI11); same bank 1D_1E, both plain outputs.
+      Schematic labels at U1 swapped (netlist: only U1.98/U1.99 change nets), board pads updated
+      (parity with the schematic clean), `fpga/c1p_floppy.peri.xml` updated; compile passes with
+      timing met (worst slack +1.09 ns), `pincheck.py` 0 mismatches.
 
 ## Follow-ups from earlier fixes (outside the schematic)
 
