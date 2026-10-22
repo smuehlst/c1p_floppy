@@ -222,11 +222,17 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       1.50 × 1.90 mm pads at ±1.00 mm and 1.80 × 1.90 mm pads with 0.60 × 1.30 mm plated slots at
       ±3.50 mm, PCB edge 1.45 mm beyond that row, connector front 0.70 mm past the edge
       (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
-- [ ] **Spare FPGA pins:** U1 pins 37 (GPIOB_TXP10), 55 (GPIOR_155), 56 (GPIOR_154),
-      77 (GPIOR_79_EXTFB1_CDI30) and 78 (GPIOR_78_EXTFB0_CDI31) are unconnected. Decide whether to
-      bring them out to SMD test pads or a small header for logic-analyzer debugging (schematic
-      change). Pin 37 counts toward the 16 bank-B outputs. Pin 27 (REF_RES) stays floating while
-      no LVDS is used.
+- [x] **Spare FPGA pins** (2026-10-22): brought out to the debug header **J5** (1×6, 2.54 mm,
+      `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 37 (GPIOB_TXP10)
+      = `T_DBG0`, 55 (GPIOR_155) = `T_DBG1`, 56 (GPIOR_154) = `T_DBG2`, 77
+      (GPIOR_79_EXTFB1_CDI30) = `T_DBG3`, 78 (GPIOR_78_EXTFB0_CDI31) = `T_DBG4`, each through a
+      33 Ω series resistor R55–R59 (0603, LCSC C23140) to J5 pins 1–5; J5 pin 6 = GND. Pin 27
+      (REF_RES) stays floating while no LVDS is used.
+- [ ] **PCB:** place R55–R59 next to U1's pins (source termination for fast edges into probe
+      leads), J5 where a logic-analyzer clip or Dupont lead reaches it with the board plugged in.
+- [ ] **Gateware / Interface Designer:** `T_DBG0`–`T_DBG4` are unassigned so far;
+      `fpga/tools/pincheck.py` lists them as unused `T_` nets until the design drives them.
+      `T_DBG0` (pin 37) is a bank-B pin and counts toward the 16 bank-B outputs.
 - [x] **Passive size** (2026-10-21, for machine assembly): resistors, capacitors up to 4.7 µF,
       LEDs D3–D6 and ferrites L3/L4 in 0603; the 10 µF C11, C15, C16, C67, C68 in 0805
       (DC-bias derating); the 22/47 µF converter capacitors C2, C4, C5, C45, C46 stay 1206.

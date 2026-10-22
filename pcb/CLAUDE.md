@@ -44,7 +44,7 @@ is on. This is the single most important convention here:
   `C1P_PHI2`, `C1P_RW`, `C1P_IRQ_N`, `C1P_NMI_N`, `C1P_DD_N`).
 - **`T_*`** — the same signals on the 3.3 V FPGA (Trion) side (`T_A*`, `T_D*`, `T_PHI2`, `T_RW`),
   the FPGA's bus controls (`T_DD`, `T_OE_N`, `T_IRQ`, `T_NMI`) and FPGA-only peripherals
-  (`T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_CLK12M`).
+  (`T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_CLK12M`, `T_DBG0`–`T_DBG4`).
 - Bare names — power (`VIN_C1P`, `VIN_BENCH`, `VIN`, `+5V`, `VCC`, `VCCIO`, `VCCIO_EN`, `VBUS`,
   `VCORE`, `VPLL`, `VPHY`, `GND`), FPGA configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `SS_N`,
   `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
@@ -121,7 +121,8 @@ Functional blocks, by designator:
   pins plug into J1 on the OSI 600 from below, its receptacles on top are probe points; pin
   numbers are those of the 600's J1.
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
-  USBLC6-4), **J4** 2-pin bench supply header.
+  USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×6 FPGA debug header (`T_DBG0`–`T_DBG4`
+  from the spare U1 pins 37, 55, 56, 77, 78 through 33 Ω R55–R59, pin 6 GND).
 - **D3** CDONE (yellow-green), **D4** NSTATUS error (red), **D5/D6** user LEDs; **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
   Keystone loops, TP10–TP16 SMD pads.
