@@ -101,7 +101,8 @@ clearance stays at the stricter 1.0 mm. Rules the global constraints cannot expr
 hole-to-hole 0.45 mm, PTH hole to copper 0.3 mm, NPTH ≥ 0.5 mm) are custom rules in
 `c1p_floppy.kicad_dru`, together with one exception: the edge connectors J2 and J3 may have
 copper 0.3 mm from the board edge (`A.memberOfFootprint('J2')`; their pads sit 0.5 / ~0.35 mm
-from it by design). Board outline: 71.12 × 71.12 mm, x 30.48–101.6, y 24.13–95.25.
+from it by design). Board outline: 80 × 90 mm, x 30.48–110.48, y 24.13–114.13 (enlarged from
+71.12 × 71.12 mm on 2026-10-22: the parts covered 65 % of the old area).
 
 ### Schematic structure
 
@@ -178,14 +179,16 @@ Functional blocks, by designator:
   ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
   other parts sit next to the pins they serve. Free channels are left for J1 → U11/U6
   (x 51.3–55.6), U11 → U1's data/control pins (x 65.4–68.6, y 37–48.3) and U6 → U1's address
-  pins (band y 62–66.4 under U1). All parts are on F.Cu (one-sided assembly). Reference
+  pins (band y 62.5–70 under U1). On the 80 × 90 mm outline: U7 at (80, 84), converters U2/U3
+  at y 100 bottom left with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
+  bottom edge, SW1/SW2 and J5 at the right edge. All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
   hidden and only the F.Fab one remains. DRC: no errors, 2 silkscreen warnings (J2's outline
   crosses the edge by design).
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
-  by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–82.5
-  (J1, the translators' 5 V pins 7/18; boundary through the middle of U11/U6), `VIN` bottom left
-  (y 82.5 down, L-shaped up to y 78.5 for x < 40 so TP3 is inside; converters U2/U3), and a `VCC`
+  by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–87.5
+  (J1, the translators' 5 V pins 7/18, F1/D7; boundary through the middle of U11/U6), `VIN`
+  x 30.48–60.5 / y 87.5–114.13 (converters U2/U3, U12, D8/J4, TP3), and a `VCC`
   island under U1's body (x 70.5–84.5, y 42.5–56.5). All zones: 0.3 mm clearance, 0.25 mm
   minimum width, thermal reliefs 0.5 / 0.5 mm. VCC reaches the island as a wide track from L1/C2;
   VCORE, VPHY and VPLL are tracks, not planes. The unfinished placement

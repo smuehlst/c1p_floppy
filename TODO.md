@@ -304,16 +304,21 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       3 mm straight escape lane of every connected signal pin. Result: no U1/U7 signal pin is
       blocked by a part; 35 (U1) / 14 (U7) pins are neighbours of a radial cap and bend around it
       in the gap. Routed tracks unchanged; DRC no errors.
-- [ ] **Placement, by hand:** three caps found no radial spot and sit far from their pin: C31
-      (U1 pin 11, VCCIO, now about 21 mm away near the LEDs; between U11 and U1 there's only 3.75 mm)
-      and the VPLL caps C9/C10 (U7 pin 9, 7.5 / 12.6 mm). Put C9/C10 between L4 and pin 9 if you
-      can make room; C31 can stay a bulk cap or move closer. The pull-ups R34 (RESET) and R18/R19
-      (TCK/TDI) moved 12–22 mm away, which is harmless for pull-ups.
+- [x] **Board enlarged to 80 × 90 mm** (2026-10-22): outline x 30.48–110.48, y 24.13–114.13
+      (top-left corner and all routed parts unchanged; the parts covered 65 % of the old
+      71.12 × 71.12 mm, now about 38 %). Placement, step 0 and silkscreen rerun by script, zones
+      recreated. U7 at (80, 84), U2/U3 at (40, 100) / (56, 100), F1 (45, 82), J4 (33.02, 108.41),
+      J2 (86, 111.442) and J3 (101.2, 105.48) at the bottom edge with the same edge offsets as
+      before, SW2/SW1 (105.88, 40 / 52) and J5 (107.94, 62.23) at the right edge. Every
+      decoupling cap of U1/U7 now has a radial spot (C31 2 mm from pin 11, at a 0.75 mm gap; U7's
+      VPHY/VPLL caps C7/C8/C9/C10 in front of their ferrites L3/L4); the JTAG resistors
+      R16–R19 stay at U7 (3–5 mm), R34 5.5 mm from U1 pin 20. Routed tracks unchanged; DRC: no
+      errors, same 3 warnings as before.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
-      (U8, R8–R11, about 10–13 mm from U7's EE pins), R55–R57 (10–13 mm from U1's pins 37/55/56),
-      and a few FT4232H caps (C58, C62, C10 at 5 mm). All parts stay on F.Cu: one-sided
+      (U8, R8–R11, about 5–8 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
+      U10 (10.5 mm from U1 pin 54) and the bulk caps C47 / C11 (14 / 6 mm from U1 pins 34 / 96). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
-      U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62–66.4). J3 sits so
+      U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
       that the locked card sticks out about 0.8 mm beyond the bottom edge. For finding parts
       whose reference is hidden, use the F.Fab assembly drawing (`kicad-cli pcb export pdf
       --layers F.Fab,Edge.Cuts`).
@@ -336,7 +341,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       (≥ 1 mm) track; U1's VCC/VCCA pins reach the island through short tracks under the body to
       vias. Until those vias exist, DRC reports the VCC island as `isolated_copper`. Signals on
       B.Cu reference In2.Cu: don't let them cross a boundary between two In2 areas (x 60.5,
-      y 82.5/78.5, the VCC island's edge); F.Cu signals reference the solid GND plane. Refill the
+      y 87.5, the VCC island's edge); F.Cu signals reference the solid GND plane. Refill the
       zones (B) after every routing step.
 - [x] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
       they sit at the package ends (scripted placement). Not on B.Cu: all parts stay on top for
