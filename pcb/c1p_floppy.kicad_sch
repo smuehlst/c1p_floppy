@@ -25249,7 +25249,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/105017-0001.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/1050170001_sd.pdf"
 			(at 299.72 76.2 0)
 			(effects
 				(font

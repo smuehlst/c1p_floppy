@@ -9,11 +9,12 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Isat 3.3 A max (≥ LM2832's 2.4 A min / 3.25 A typ current limit); DCR 37 / 44.4 mΩ typ / max
       (≈ 0.18 W at 2 A worst case). Footprint `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` matches its land
       pattern.
-- [ ] **U2, U3 — LM2832ZMY exposed pad:** check the thermal-pad size in TI's current LM2832 DGN
-      (HVSSOP-8 PowerPAD) mechanical / land-pattern drawing. The local datasheet only has TI's generic
-      package view. The chosen footprint `Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` is
-      KiCad's footprint for the LM25085, another ex-National part in the same MUY08A package; switch to
-      `HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm` if TI's drawing says so.
+- [x] **U2, U3 — LM2832ZMY exposed pad** (2026-10-22): TI's current datasheet (ti.com, appendix)
+      gives the drawing DGN0008A: exposed pad 1.58–1.88 × 1.7–2.0 mm, nominal 1.73 × 1.85 mm =
+      the footprint's EP1.73×1.85; TI's land example (8 × 1.4 × 0.45 mm pads, 4.4 mm row pitch,
+      thermal land up to 1.88 × 2.0 mm, 0.2 mm vias) matches the footprint's 1.425 × 0.4 mm pads
+      at 4.33 mm. `MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` stays. TI: vias under paste filled,
+      plugged or tented.
 - [ ] **U2, U3 — PCB:** connect the exposed pad (pad 9) to the GND plane with the 4–6 thermal vias
       the LM2832 datasheet recommends.
 - [ ] **Cosmetic:** the U2/U3 value "LM2832ZMY" ends just below the "SW" pin name; nudge the field in
@@ -199,9 +200,26 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       In1.Cu GND plane, without vias, from J2 through U13 (pins 1→6 and 3→4, see M6) to U7
       DP/DM; keep it short and length-matched. Optionally confirm 0.22/0.127 mm in JLCPCB's
       impedance calculator before ordering.
-- [ ] **Footprints:** check the footprints not yet verified against their data sheets (verified
-      so far: L1/L2, J3, J1); open part choices that set a footprint are the LM2832 exposed pad
-      (H4) and the 10 µF 0805 part (M4).
+- [x] **Footprints** (2026-10-22) checked against the data sheets: U1 LQFP-100 (Efinix
+      packaging guide), U2/U3 (TI DGN0008A), U6/U11 TSSOP-48 (Nexperia SOT362-1), U7 LQFP-64
+      (FTDI), U10 SOT-23-5 (SiTime land pattern), U12 SOT-23-6 (TI DBV0006A land), U13/U14
+      SOT-23-6 (ST SOT23-6L footprint), U8 SOT-23-6 (standard JEDEC, the local Microchip PDF has no
+      package pages), U9 SOT-23-8 (TI DDF land), Q1–Q4 BSS138 / Q6–Q7 MMUN2211 SOT-23 (onsemi case
+      318 styles 21 / 6 match the symbol pins), SW1/SW2 (Comax: 2 × 1.5 × 1.5 mm at 7.8 mm, exact),
+      F1 (Jinrui: 1.0 × 1.9 mm pads, 2.0 mm gap; `Fuse_1206_3216Metric` has the same 4.0 mm outer
+      span, a 1.55 mm gap: compatible), TP1–TP9 (Keystone 5000-5004 hole 1.02 mm, footprint drills
+      1.0 mm), earlier L1/L2, J3, J1. Generic EIA 0603/0805/1206 passives, LEDs and ferrites use
+      KiCad's IPC footprints.
+- [ ] **D1/D2/D7/D8 SOD-123FL land:** KiCad's `D_SOD-123F` has 1.1 × 1.1 mm pads at 2.8 mm;
+      onsemi (case 425AD) recommends 1.34 × 1.80 mm at 2.86 mm. The KiCad pads cover the lead
+      length but are narrower than the lead (b up to 1.15 mm). Decide whether to add a project
+      footprint with onsemi's land (better joint and heat path for the converter catch diodes D1/D2).
+- [x] **J2 footprint** (2026-10-22): `USB_Micro-B_Molex-105017-0001` matches Molex SD-105017-001
+      sheet 1 (`pcb/datasheets/1050170001_sd.pdf`, now J2's Datasheet field): 5 × 0.40 × 1.35 mm
+      signal pads at 0.65 mm, Ø0.85/1.45 mm holes 5.00 mm apart, second row 2.70 mm lower with
+      1.50 × 1.90 mm pads at ±1.00 mm and 1.80 × 1.90 mm pads with 0.60 × 1.30 mm plated slots at
+      ±3.50 mm, PCB edge 1.45 mm beyond that row, connector front 0.70 mm past the edge
+      (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
 - [ ] **Spare FPGA pins:** U1 pins 37 (GPIOB_TXP10), 55 (GPIOR_155), 56 (GPIOR_154),
       77 (GPIOR_79_EXTFB1_CDI30) and 78 (GPIOR_78_EXTFB0_CDI31) are unconnected. Decide whether to
       bring them out to SMD test pads or a small header for logic-analyzer debugging (schematic
@@ -215,9 +233,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [x] **F1:** Jinrui JK-nSMD075/6V, resettable PTC, 1206, 0.75 A hold / 1.5 A trip, 6 V,
       R1max 0.5 Ω (JLCPCB/LCSC C2830242, Extended part; equivalent: Bourns MF-NSMF075-2)
       (2026-10-21). Fields `Manufacturer`, `MPN`, `LCSC` set.
-- [ ] **F1 footprint / stock:** compare `Fuse_1206_3216Metric` with the land pattern in the
-      Jinrui datasheet (download from the JLCPCB part page linked in the Datasheet field), and
-      check JLCPCB stock when ordering.
+- [ ] **F1 stock:** check JLCPCB stock when ordering (footprint checked, see "Footprints").
 - [ ] **Bring-up:** measure the board's current from the C1P's 5 V (estimate 0.3–0.45 A). F1
       holds about 0.6 A at 50 °C; after a trip its resistance (≤ 0.5 Ω) costs ~0.2 V before D7.
 - [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
