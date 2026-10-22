@@ -169,8 +169,11 @@ Functional blocks, by designator:
   **initial placement** (2026-10-22), not routed yet. Fixed positions follow `../TODO.md`
   ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
   other parts sit next to the pins they serve. Free channels are left for J1 → U11/U6
-  (x 51.3–55.6), U11 → U1's data/control pins (x 65.4–68.6, y 37–51) and U6 → U1's address
-  pins (band y 62–66.4 under U1). DRC: no errors, only silkscreen warnings. The unfinished placement
+  (x 51.3–55.6), U11 → U1's data/control pins (x 65.4–68.6, y 37–48.3) and U6 → U1's address
+  pins (band y 62–66.4 under U1). All parts are on F.Cu (one-sided assembly). Reference
+  designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
+  hidden and only the F.Fab one remains. DRC: no errors, 2 silkscreen warnings (J2's outline
+  crosses the edge by design). The unfinished placement
   from before the schematic review is in `git show 8d72e21:c1p_floppy.kicad_pcb` (project then
   at the repository root).
 - **`../TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin

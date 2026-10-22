@@ -290,21 +290,30 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       pins 1–24, facing J1; pin 1 at the top). Q3/Q2/Q1 next to J1 pins 1/2/3, staggered
       (x 54.6 / 58.9 / 54.6; SOT-23 courtyards don't fit a 2.54 mm column). U1 at (77.47, 49.53).
       Q4, Q6, Q7 and D3–D6 along the top edge (scripted initial placement, 2026-10-22).
-- [ ] **Placement, refine** the scripted initial placement: U1's left-side decoupling (C21, C31,
-      C32 for pins 15/11/21) ended 5–8 mm away because the data channel blocks that side: move
-      them to B.Cu under the pins or closer; tidy the crowded column right of U1 (R21–R23,
-      R50–R54, R56/R57, U10/R36); bring the EEPROM group (U8, R8–R11) closer to U7; tidy the
-      silkscreen (245 overlap/over-copper warnings). Keep the channels free: J1 → U11/U6
-      (x 51.3–55.6), U11 → U1 (x 65.4–68.6, y 37–51) and the address band under U1 (y 62–66.4).
-      J3 sits so that the locked card sticks out about 0.8 mm beyond the bottom edge.
+- [x] **Placement, scripted refinement pass** (2026-10-22): data channel next to U1 narrowed to
+      U1's bus pins 2–10 (x 65.4–68.6, y 37–48.3), U1 decoupling placed before the RESET/SS_N
+      group (C21/C32 now within 3 mm of pins 15/21, C31 4.7 mm from pin 11), R35/C42 at SW2, parts
+      snapped to a 0.25 mm grid, reference designators placed by script at 1.0 mm / 0.15 mm
+      (JLCPCB minimum) clear of pads, bodies and other texts: 81 on the silkscreen, 94 hidden
+      where nothing fits (88 R/C plus TP6, TP8, D2, D7, D8, L3; they stay on F.Fab). DRC: no errors,
+      2 silkscreen warnings (J2's outline crosses the board edge by design).
+- [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
+      (U8, R8–R11, about 10–13 mm from U7's EE pins), R55–R57 (10–13 mm from U1's pins 37/55/56),
+      and a few FT4232H caps (C58, C62, C10 at 5 mm). All parts stay on F.Cu: one-sided
+      assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
+      U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62–66.4). J3 sits so
+      that the locked card sticks out about 0.8 mm beyond the bottom edge. For finding parts
+      whose reference is hidden, use the F.Fab assembly drawing (`kicad-cli pcb export pdf
+      --layers F.Fab,Edge.Cuts`).
 - [ ] **Routing:** every left-row signal of J1 (pins 1–7, 12–20) runs on F.Cu under the socket and
       crosses the pin 21–40 row in the gap just below its own row position (pin k passes between
       the pins opposite k and k+1; pin 20 passes below pin 21). One 0.3 mm track per gap.
       Right-row signals go straight right. No vias.
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
-- [ ] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
-      place them at the package ends or on B.Cu.
+- [x] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
+      they sit at the package ends (scripted placement). Not on B.Cu: all parts stay on top for
+      one-sided assembly.
 - [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
       T_NMI, T_IRQ leave from pins 95–100 there).
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
