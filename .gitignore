@@ -1,6 +1,8 @@
 /pcb/fp-info-cache
 /pcb/c1p_floppy-backups
 /pcb/Efinix.bak
+# KiCad's per-user view state (visible layers, filters, Git credentials if used)
+*.kicad_prl
 /fpga/.lock
 /fpga/outflow
 /fpga/ooc

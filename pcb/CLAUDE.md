@@ -31,7 +31,8 @@ filter than the default text report. `--format kicadxml` on `export netlist` is 
 check connectivity per ref/pin. `-o -` does **not** mean stdout: it writes a file named `-`.
 
 Put generated reports and exports in the scratchpad directory, not in the project — nothing
-generated is gitignored except `fp-info-cache`, `Efinix.bak` and `c1p_floppy-backups/` here.
+generated is gitignored except `fp-info-cache`, `Efinix.bak` and `c1p_floppy-backups/` here,
+plus KiCad's per-user view state `c1p_floppy.kicad_prl` (`*.kicad_prl`, untracked since 2026-10-22).
 
 ## Design architecture
 
