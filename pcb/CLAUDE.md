@@ -144,15 +144,24 @@ Functional blocks, by designator:
 
 ## Current state of the design
 
-- **Schematic:** reviewed and complete. Every symbol has a footprint. The ERC baseline is 14
-  accepted entries (12 since `3f7e4e9`, plus Q6/Q7 since they became BSS138s), so judge an edit
-  by "no new entries", not by zero:
-  - error `pin_to_pin` U9 pins 7/8 (`RESET2`/`RESET1`): open-drain outputs typed as outputs in the
-    symbol, tied together on purpose;
-  - 6 warnings `pin_to_pin` U11 2B2–2B7 (unused inputs tied to GND vs J2's GND power-output pin);
-  - 7 warnings `lib_symbol_mismatch` (J2, Q1–Q4, Q6, Q7). For the six BSS138s the embedded
-    symbol is an older flattened copy of KiCad's BSS138 (now `extends "Q_NMOS_GSD"`); Eeschema's
-    "Update Symbols from Library" would clear them.
+- **Schematic:** reviewed and complete. Every symbol has a footprint. ERC is clean (0 errors,
+  0 warnings) except for 6 **excluded** warnings, stored with a comment in `.kicad_pro`
+  `erc.erc_exclusions`: `pin_to_pin` U11 2B2–2B7 (unused bidirectional inputs tied to GND,
+  whose net contains J2's GND pin, typed power output in KiCad's USB_B_Micro symbol). In
+  `kicad-cli sch erc --format json` they appear with `"excluded": true`; any non-excluded entry
+  is new. An exclusion key is `type|x|y|uuid1|uuid2|sheet|sheet|sheet` (position of the first
+  item in 100 nm units, the two pin UUIDs, three times the root sheet path
+  `/8705d667-ba14-4cda-b869-479c63c278fe`), so moving U11 or J2 in the schematic makes the
+  keys stale and the warnings reappear; exclude them again in Eeschema's ERC dialog. Since 2026-10-22 U9's RESET1/RESET2 are typed
+  `open_collector` (they are open-drain), and the embedded BSS138 and USB_B_Micro copies match
+  KiCad 9's library (BSS138 is now derived from `Q_NMOS_GSD`; refreshing a derived symbol means
+  embedding the parent's drawing and pins with the derived symbol's fields).
+- **Ignored ERC checks** (`.kicad_pro`), all still valid as of 2026-10-22: `four_way_junction`
+  (7 intended four-wire junctions, all with junction dots), `footprint_filter` (F1's generic
+  1206 fuse footprint and J1's Mill-Max footprint don't match their symbols' filters on
+  purpose; KiCad reports these as `footprint_link_issues` when the check is enabled),
+  `single_global_label` and `simulation_model_issue` (no findings). The pin conflict matrix is
+  KiCad's default.
 - **PCB:** cleared in `e909e1c` and to be laid out **from scratch**: `c1p_floppy.kicad_pcb`
   has no outline and no footprints yet. The previous placement (outline, the old J5 position
   that `TODO.md` coordinates refer to) is in `git show 8d72e21:c1p_floppy.kicad_pcb` (before the
