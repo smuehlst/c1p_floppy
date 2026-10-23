@@ -360,11 +360,19 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       at each pad. C11 (10 µF) belongs to U8, not U1 (schematic group with U8/C65): moved below U8,
       a via at each pad. C66 (U10's 100 nF) was left behind when step 0 moved U10: now at
       (99.22, 58.53), 1.9 mm from U10 pin 4.
+- [x] **U11's decoupling placed** (2026-10-24): U11's four 100 nF are C52 and C48 (VCCB, +5V,
+      pins 7/18) and C47 and C51 (VCCA, VCCIO, pins 31/42); C47/C48 came with review H2, C51/C52 with
+      the M4 fix. The script had put C48 at D7, C47 for U1 pin 34 and C51 above U1. Both ends of U11
+      and its sides are taken (J1 fan-out, data channel, Q1–Q3/R37/R38 above), so the caps sit in the
+      gap below U11, on their side of the +5V / VCCIO split on PWR.Cu (x 60.5): C48 left (4.9 mm
+      from pin 18), C47 right (5.0 mm from pin 31), C51 upright at the right edge of the gap. U11's
+      supply pins get vias under the body (+5V left of the split, VCCIO right of it), the caps a via
+      at each pad; their GND pads can also take a short track to U11's GND pins 24 / 25. The test
+      loops stay in the gap, re-packed: TP9 (T_DD) left, TP7 (T_PHI2) and TP8 (T_OE_N) stacked in
+      the middle, labels left of their loops; R26 (U1's CSI pull-up) moved between C48 and C47.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
       (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
-      U10 (10.5 mm from U1 pin 54), and U11's VCCIO-side caps: C51 sits about 8 mm from U11 and
-      C47 (drawn with U11's C51/C52 in the schematic) was placed by the script for U1 pin 34 and sits
-      at (80.5, 71.0); U11's VCCA pins 31/42 have no cap close by. All parts stay on F.Cu: one-sided
+      U10 (10.5 mm from U1 pin 54). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
       that the locked card sticks out about 0.8 mm beyond the bottom edge. For finding parts
