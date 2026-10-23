@@ -3,6 +3,9 @@
 /pcb/Efinix.bak
 # KiCad's per-user view state (visible layers, filters, Git credentials if used)
 *.kicad_prl
+# KiCad's autosave copies and lock files of open documents
+_autosave-*
+~*.lck
 /fpga/.lock
 /fpga/outflow
 /fpga/ooc
