@@ -341,8 +341,20 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       VPHY/VPLL caps C7/C8/C9/C10 in front of their ferrites L3/L4); the JTAG resistors
       R16–R19 stay at U7 (3–5 mm), R34 5.5 mm from U1 pin 20. Routed tracks unchanged; DRC: no
       errors, same 3 warnings as before.
+- [x] **Placement fixes before routing** (2026-10-23, scripted; routed tracks unchanged, DRC no
+      errors):
+  - U7 turned 90° and moved to (86.175, 84): pins 1–16 face down, USB pins 7/8 sit straight above
+    J2's D−/D+. U13 at (85.675, 106.592), turned −90° so the pair passes straight through it.
+    x 85.0–86.35 from U7 down to U13 is free of parts. U7's satellites re-placed: R7 (REF) right
+    below pin 6, C10 at pin 9, C7/C8 (VPHY) at the lower-left corner, the VCORE cap C62 at pin 37
+    (the VCORE pins get joined under the body anyway).
+  - Buck stages: per converter one row above the IC, C45 | D1 | L1 and C46 | D2 | L2 (input cap
+    with VIN over pins 1/2, diode anode next to the input cap's GND, 2 mm pad to pad), output
+    caps C2 / C4 above the inductors (LM2832 data sheet, "PCB layout considerations").
+  - VCC island on In2.Cu shrunk to x 72.07–82.87, y 44.13–54.93, leaving a 1.6 mm VCCIO ring under
+    U1's body edge for the VCCIO pins' vias.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
-      (U8, R8–R11, about 5–8 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
+      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
       U10 (10.5 mm from U1 pin 54) and the bulk caps C47 / C11 (14 / 6 mm from U1 pins 34 / 96). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
@@ -357,6 +369,13 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       Right-row signals go straight right. No vias.
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
+- [ ] **Routing, USB:** the pair runs straight down from U7 pins 7/8 through U13 to J2 on F.Cu,
+      no vias. U13's VBUS pin 5 sits between the two lines: give VBUS a via and cross on B.Cu.
+      REF (pin 6) and VPLL (pin 9) next to the pair leave at 45° away from it at once (other
+      nets' tracks stay 0.3 mm from the pair).
+- [ ] **Routing, U7 lower-left corner:** the 12 MHz clock (pin 2) leaves along the pad tips to the
+      left past pin 1 (GND), the VPHY track from pin 4 to C7 passes below it; or take the clock
+      to B.Cu with a via left of pin 1.
 - [x] **Planes** (2026-10-22): GND zone on In1.Cu; In2.Cu split into VCCIO (base), +5V (J1 and
       the translators' 5 V side, left of x 60.5), VIN (converters, bottom left) and a VCC island
       under U1 (see `pcb/CLAUDE.md`).
@@ -366,7 +385,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       loops, J2's shell) need no via: they connect to In1 directly with thermal spokes.
 - [ ] **Routing, planes:** VCC from L1/C2 (bottom left) to the VCC island under U1 as a wide
       (≥ 1 mm) track; U1's VCC/VCCA pins reach the island through short tracks under the body to
-      vias. Until those vias exist, DRC reports the VCC island as `isolated_copper`. Signals on
+      vias about 2.2 mm inside the body edge, its VCCIO pins to vias in the VCCIO ring about
+      0.9 mm inside, GND pins anywhere under the body (stagger the vias of adjacent pins). U7's four
+      VCORE pins (12, 37, 49, 64) are joined by tracks under its body on F.Cu. Until those vias exist, DRC reports the VCC island as `isolated_copper`. Signals on
       B.Cu reference In2.Cu: don't let them cross a boundary between two In2 areas (x 60.5,
       y 87.5, the VCC island's edge); F.Cu signals reference the solid GND plane. Refill the
       zones (B) after every routing step.
