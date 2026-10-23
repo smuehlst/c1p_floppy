@@ -128,9 +128,10 @@ Functional blocks, by designator:
 - **U10** — SiT2001B 12 MHz MEMS oscillator (`T_CLK12M`), the FPGA PLL reference and the
   FT4232H clock.
 - **U6, U11, Q1–Q3** — bus translators and open-drain drivers (see above).
-- **J1** — C1P expansion bus: Mill-Max 126-43-640-41-001000 pluggable wrapost DIP-40 socket. Its
-  pins plug into J1 on the OSI 600 from below, its receptacles on top are probe points; pin
-  numbers are those of the 600's J1.
+- **J1** — C1P expansion bus: Mill-Max 126-43-640-41-002000 pluggable wrapost DIP-40 socket
+  (2-level posts, so the board clears the 600's chips by about 4.3 mm). Its pins plug into J1
+  on the OSI 600 from below, its receptacles on top are probe points; pin numbers are those of
+  the 600's J1.
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×6 FPGA debug header (`T_DBG0`–`T_DBG4`
   from the spare U1 pins 37, 55, 56, 77, 78 through 33 Ω R55–R59, pin 6 GND).

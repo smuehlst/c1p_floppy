@@ -120,33 +120,37 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       valid well before φ2 falls (6502 data setup ≈ 100 ns at 1 MHz, φ2-high ≈ 500 ns).
       Until the address decode exists, `top.vhd` ties `T_DD` to `'0'`.
 
-## J1 (Mill-Max 126-43-640-41-001000, plugs into the 600's J1)
+## J1 (Mill-Max 126-43-640-41-002000, plugs into the 600's J1)
 
 - [x] **Clearance on the 600** (2026-10-22): there are no obstacles under this board on the 600
-      (photos, see "Mechanics: 600 reference photos" below); it could be plugged in with either
-      Mill-Max pin length, so J1 stays the 1-level 126-43-640-41-001000.
+      (photos, see "Mechanics: 600 reference photos" below).
+- [x] **Pin length** (2026-10-23): J1 is the 2-level 126-43-640-41-002000 (L = 0.543"), not the
+      1-level -001000 (L = 0.425"). With the 1-level part only about 1.3 mm were left between the
+      board's underside and the 600's 8 mm chips; the 2-level part raises the board by 3 mm.
+      Same body, tip, footprint and pinout. The 3-level -003000 (L = 0.661") would add another
+      3 mm but lengthen the lever on the 40 pins that alone hold the board.
 - [ ] **Mechanics:** J1 sits on top of the board; its square wire-wrap posts pass through the
-      board, and their round 0.018" tips (3.2 mm) plug into the 600's J1 socket. About 7.5 mm of
-      pin sticks out below the board (4.3 mm square post + 3.2 mm tip); with the tips fully
-      inserted, the board's underside is about 4.3 mm above the top of the 600's J1 socket
-      (0.425" pin − 0.193" above-board height − 1.6 mm board).
+      board, and their round 0.018" tips (3.2 mm) plug into the 600's J1 socket. About 10.5 mm
+      of pin sticks out below the board (7.3 mm square post + 3.2 mm tip); with the tips fully
+      inserted, the board's underside is about 7.3 mm above the top of the 600's J1 socket
+      (0.543" pin − 0.193" above-board height − 1.6 mm board).
 - [ ] **Clearance under the board** (photos and measurements of 2026-10-23): the 600's J1 socket
-      is 5 mm tall, so the underside sits about 9.3 mm above the 600's PCB; the socketed chips
-      next to J1 are 8 mm tall, leaving **about 1.3 mm**. The 80 × 90 mm outline lies over the
+      is 5 mm tall, so the underside sits about 12.3 mm above the 600's PCB; the socketed chips
+      next to J1 are 8 mm tall, leaving **about 4.3 mm**. The 80 × 90 mm outline lies over the
       two chip columns beside the socket (board x ≈ 63–74 and 86–98, y ≈ 26–74) and over the near
       half of the 74LS138/7404/74LS138/74LS139 row (y ≈ 103.5 to the bottom edge; under the
       converters, U9/D2, J2 and J3). Positions from `OSISuperboard-Components.jpg` (scale from J1's
-      pin pitch, about ±2 mm). THT leads there: **TP2** (over a 74125: trim its leads to ≤ 1 mm
-      or move it), **J5** (its tails ≈ 2 mm beside the 8T28 column at the right edge: trim),
-      **TP8** (next to a 7475), J2's shell tabs over a 74LS138 (0.6 mm tabs end inside the
-      1.6 mm board, only the fillet shows). The 6502 and the 8T28 column stay outside the right
-      edge; the 2114 rows start about 1.5–2 cm beyond the bottom edge.
+      pin pitch, about ±2 mm). THT leads there, trimmed after soldering as usual (≤ 1.5 mm with
+      the fillet): TP2 (over a 74125), J5 (its tails ≈ 2 mm beside the 8T28 column at the right
+      edge), TP8 (next to a 7475); J2's 0.6 mm shell tabs over a 74LS138 end inside the 1.6 mm
+      board. The 6502 and the 8T28 column stay outside the right edge; the 2114 rows start about
+      1.5–2 cm beyond the bottom edge.
 - [ ] **Clearance: 600 disc capacitors** standing between the chip columns (two under the board
       at x ≈ 68 / 90, y ≈ 50) and one in the 74LS138 row under J3: measure their height. Above
-      about 9 mm they touch the board; bend them over.
-- [ ] **Clearance: USB plug** at J2: with the receptacle mouth about 1.3 mm above the board top,
-      a typical 7–8 mm micro-USB overmold ends about 0.2–0.7 mm above the 74LS138 under J2.
-      Check with the actual cable, or pick a cable with a slim overmold.
+      about 12 mm they touch the board; bend them over.
+- [x] **Clearance: USB plug** at J2: with the receptacle mouth about 1.3 mm above the board top,
+      a typical 7–8 mm micro-USB overmold ends about 3–3.5 mm above the 74LS138 under J2 (with
+      the 1-level J1 it was only 0.2–0.7 mm).
 - [ ] **PCB:** J1 uses the project footprint `c1p_floppy:DIP-40_W15.24mm_MillMax_126` (1.1 mm
       holes, 2.2 × 1.5 mm oval pads since 2026-10-22, before 1.8 mm round; Mill-Max wrapost
       mounting hole 0.043"). Place it with pin 1 matching
@@ -191,8 +195,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [x] **Mechanics: 600 obstacles** (2026-10-22): none under this board's outline; no user-layer
       drawing needed. Re-checked for the 80 × 90 mm outline on 2026-10-23: it fits (top edge
       ≈ 1.8 mm beyond the socket's keyboard end, ≥ 1 cm from the keys; bottom edge 1.5–2 cm
-      short of the 2114 rows), but the vertical gap over the 600's chips is only about 1.3 mm
-      (see "Clearance under the board" under J1).
+      short of the 2114 rows). The vertical gap over the 600's chips was only about 1.3 mm with
+      the 1-level J1, so J1 became the 2-level part (about 4.3 mm, see the J1 section).
 - [ ] **Mechanics: 600 reference photos** in `~/Dokumente/Vintage Computer/Ohio Scientific
       Challenger 1P/610 Board Emulator/hardware-images` (outside the repository):
       `c1p_floppy.png` (old layout), `OSISuperboard-Components.jpg` (expansion socket = the empty

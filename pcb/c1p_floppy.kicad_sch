@@ -24136,7 +24136,7 @@
 				)
 			)
 		)
-		(property "Value" "126-43-640-41-001000"
+		(property "Value" "126-43-640-41-002000"
 			(at 568.325 38.1 0)
 			(effects
 				(font
@@ -24153,7 +24153,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/MillMax_126-43-640-41-001000.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MillMax_126-43-640-41-002000.pdf"
 			(at 568.96 91.44 0)
 			(effects
 				(font

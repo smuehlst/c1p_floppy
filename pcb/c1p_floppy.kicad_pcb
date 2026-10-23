@@ -26946,7 +26946,7 @@
 				)
 			)
 		)
-		(property "Value" "126-43-640-41-001000"
+		(property "Value" "126-43-640-41-002000"
 			(at 7.62 50.59 0)
 			(layer "F.Fab")
 			(uuid "7c0f93e4-d05f-4545-ab3e-1abf368029c4")
@@ -26957,7 +26957,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/MillMax_126-43-640-41-001000.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/MillMax_126-43-640-41-002000.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
