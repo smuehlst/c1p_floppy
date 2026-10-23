@@ -404,6 +404,16 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       48 GPIOB_RXN09 = T_A10, 49 GPIOB_RXP09 = T_A7, 51 GPIOB_CLKP0 = T_A9,
       52 GPIOB_CLKN0 = T_A8. The data, PHI2 and RW pins on U1 are unchanged.
 
+## PCB layout: finishing (after routing)
+
+- [ ] **Teardrops** on vias and through-hole pads only (J1, TP1–TP9, J4, J5): Board Setup → Design
+      Rules → Teardrops for round pads and vias (rectangular pads and track-to-track off), then
+      Edit → Edit Teardrops…, refill (B), DRC. Not on the 0.5 mm-pitch SMD pads (U1, U7, U6, U11:
+      no gain, the extra copper eats the clearance to the neighbour pin's track) and not on the USB
+      pair. At J1 the 0.3 mm tracks pass between the pins with about 0.09 mm to spare under the
+      0.28 mm PTH-pad-to-track rule: check that no teardrop reaches toward such a track. Add them
+      only at the end; while routing they are regenerated at every refill and get in the way.
+
 ## PCB layout: FPGA pin swaps
 
 The compiled design (`fpga/`) checks the current U1 pinout. Swapping U1 pins to ease routing is
