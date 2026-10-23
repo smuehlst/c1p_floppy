@@ -91,7 +91,9 @@ own gap; `c1p_floppy.kicad_dru` keeps other nets' tracks, vias and zones 0.3 mm 
 exempt, or the pair could not enter U7 and J2 between their 0.5/0.65 mm pitch neighbour pins). The `+`/`-` suffixes make KiCad
 treat the two nets as a differential pair.
 
-Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`),
+Board constraints: 4 copper layers (`F.Cu`, `In1.Cu` = GND plane, `In2.Cu` = PWR plane, `B.Cu`;
+the inner layers carry the user names **`GND.Cu`** / **`PWR.Cu`**, which is what Pcbnew's layer
+list shows, while the board file, `kicad-cli --layers` and these docs use `In1.Cu` / `In2.Cu`),
 made and SMD-assembled by **JLCPCB**. Stackup JLC04161H-7628 (1.6 mm; 1 oz outer, 0.5 oz inner,
 0.21 mm 7628 prepreg to the planes), HASL lead-free, solder mask expansion 0. The Board Setup
 constraints are JLCPCB's 4-layer limits at standard price: 0.09 mm track, 0.1 mm clearance,
