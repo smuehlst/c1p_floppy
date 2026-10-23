@@ -353,9 +353,18 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     caps C2 / C4 above the inductors (LM2832 data sheet, "PCB layout considerations").
   - VCC island on In2.Cu shrunk to x 72.07–82.87, y 44.13–54.93, leaving a 1.6 mm VCCIO ring under
     U1's body edge for the VCCIO pins' vias.
+- [x] **U1 power fan-out and decoupling routed** (2026-10-24): all 27 power pins with stub and via
+      under the body (VCC/VCCA on the island, VCCIO in the ring, GND to GND.Cu), the radial caps
+      C17–C19, C21–C25, C27, C28, C30–C37, C44 tracked to their pins with a GND via each, the 10 µF
+      C15/C16 at 0.5 mm to pins 50/75 with two GND vias each, the 1 µF bulk caps C38/C39 with a via
+      at each pad. C11 (10 µF) belongs to U8, not U1 (schematic group with U8/C65): moved below U8,
+      a via at each pad. C66 (U10's 100 nF) was left behind when step 0 moved U10: now at
+      (99.22, 58.53), 1.9 mm from U10 pin 4.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
       (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
-      U10 (10.5 mm from U1 pin 54) and the bulk caps C47 / C11 (14 / 6 mm from U1 pins 34 / 96). All parts stay on F.Cu: one-sided
+      U10 (10.5 mm from U1 pin 54), and U11's VCCIO-side caps: C51 sits about 8 mm from U11 and
+      C47 (drawn with U11's C51/C52 in the schematic) was placed by the script for U1 pin 34 and sits
+      at (80.5, 71.0); U11's VCCA pins 31/42 have no cap close by. All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
       that the locked card sticks out about 0.8 mm beyond the bottom edge. For finding parts
