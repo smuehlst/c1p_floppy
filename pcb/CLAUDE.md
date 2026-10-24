@@ -138,7 +138,7 @@ Functional blocks, by designator:
   the 600's J1.
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×6 FPGA debug header (`T_DBG0`–`T_DBG4`
-  from the spare U1 pins 37, 55, 56, 77, 78 through 33 Ω R55–R59, pin 6 GND).
+  from the spare U1 pins 51, 55, 56, 77, 78 through 33 Ω R55–R59, pin 6 GND).
 - **D3** CDONE (yellow, driven by Q4), **D4** NSTATUS error (red), **D5/D6** user LEDs (yellow,
   driven by Q6/Q7: BSS138 with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9

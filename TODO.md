@@ -259,8 +259,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       ±3.50 mm, PCB edge 1.45 mm beyond that row, connector front 0.70 mm past the edge
       (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
 - [x] **Spare FPGA pins** (2026-10-22): brought out to the debug header **J5** (1×6, 2.54 mm,
-      `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 37 (GPIOB_TXP10)
-      = `T_DBG0`, 55 (GPIOR_155) = `T_DBG1`, 56 (GPIOR_154) = `T_DBG2`, 77
+      `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 51 (GPIOB_CLKP0;
+      pin 37 until Swap 2) = `T_DBG0`, 55 (GPIOR_155) = `T_DBG1`, 56 (GPIOR_154) = `T_DBG2`, 77
       (GPIOR_79_EXTFB1_CDI30) = `T_DBG3`, 78 (GPIOR_78_EXTFB0_CDI31) = `T_DBG4`, each through a
       33 Ω series resistor R55–R59 (0603, LCSC C23140) to J5 pins 1–5; J5 pin 6 = GND. Pin 27
       (REF_RES) stays floating while no LVDS is used.
@@ -268,7 +268,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       leads), J5 where a logic-analyzer clip or Dupont lead reaches it with the board plugged in.
 - [ ] **Gateware / Interface Designer:** `T_DBG0`–`T_DBG4` are unassigned so far;
       `fpga/tools/pincheck.py` lists them as unused `T_` nets until the design drives them.
-      `T_DBG0` (pin 37) is a bank-B pin and counts toward the 16 bank-B outputs.
+      `T_DBG0` (pin 51, GPIOB_CLKP0) is a bank-B pin and counts toward the 16 bank-B outputs.
 - [x] **Passive size** (2026-10-21, for machine assembly): resistors, capacitors up to 4.7 µF,
       LEDs D3–D6 and ferrites L3/L4 in 0603; the 10 µF C11, C15, C16, C67, C68 in 0805
       (DC-bias derating); the 22/47 µF converter capacitors C2, C4, C5, C45, C46 stay 1206.
@@ -281,7 +281,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Bring-up:** measure the board's current from the C1P's 5 V (estimate 0.3–0.45 A). F1
       holds about 0.6 A at 50 °C; after a trip its resistance (≤ 0.5 Ω) costs ~0.2 V before D7.
 - [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
-      time into U1 pin 35 is now about 1 ms instead of 100 ms. `btn_usr1_n` goes straight to
+      time into U1 pin 52 (pin 35 until Swap 2) is now about 1 ms instead of 100 ms. `btn_usr1_n` goes straight to
       the Sapphire GPIO (`top.vhd`), so the firmware (or added gateware) must debounce it.
 - [x] **BOM value spelling:** `0.1µF` → `100nF`, `0.01µF` → `10nF`, `4.7uF` → `4.7µF`,
       `3,3µF` → `3.3µF`, `22µF 10V X5R` → `22µF X5R 10V` (2026-10-21).
@@ -440,15 +440,19 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) has to cross **T_DBG1** (pin 55 → R56.1 at
     94.175 / 53.5); **CBUS1** (pin 58 → R22) and **T_DBG2** (pin 56 → R57) go up while CBUS0
     goes down. Swapping resistor positions or one via per crossing.
-  - Keep x 84–88 below U1's corner free for **T_A8/T_A9** (pins 52/51), which head down to U6;
-    between C15's pads (x 85.8–86.7) only one track fits.
+  - **Corner pins 51/52** (since Swap 2 `T_DBG0` / `BTNUSR1`; checked on a scratch copy, DRC
+    clean): `T_DBG0` from pin 51 down between C15's pads at x 86.25, a 45° jog to x 86.0 between
+    C38's pads and its two vias, into R55.1 (87.5 / 63.675), no via. `BTNUSR1` from pin 52 to a
+    via in the pocket at (87.17, 55.6), B.Cu along y 56.4 above TP2 and up x 102.775 to a via at
+    C42.1 (102.775 / 45.4).
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
-      (pin, GPIO = net): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1, 32 GPIOB_TXP04 = T_A15,
-      33 GPIOB_TXN04 = T_A0, 36 GPIOB_TXN07 = T_A14, 38 GPIOB_TXN10 = T_A3,
-      40 GPIOB_RXP00 = T_A13, 41 GPIOB_RXN00 = T_A4, 43 GPIOB_RXN03 = T_A12,
-      44 GPIOB_RXP03 = T_A5, 46 GPIOB_RXP06 = T_A11, 47 GPIOB_RXN06 = T_A6,
-      48 GPIOB_RXN09 = T_A10, 49 GPIOB_RXP09 = T_A7, 51 GPIOB_CLKP0 = T_A9,
-      52 GPIOB_CLKN0 = T_A8. The data, PHI2 and RW pins on U1 are unchanged.
+      (pin, GPIO = net; since Swap 2): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1,
+      32 GPIOB_TXP04 = T_A15, 33 GPIOB_TXN04 = T_A0, 35 GPIOB_TXP07 = T_A14,
+      36 GPIOB_TXN07 = T_A3, 37 GPIOB_TXP10 = T_A13, 38 GPIOB_TXN10 = T_A4,
+      40 GPIOB_RXP00 = T_A12, 41 GPIOB_RXN00 = T_A5, 43 GPIOB_RXN03 = T_A11,
+      44 GPIOB_RXP03 = T_A6, 46 GPIOB_RXP06 = T_A10, 47 GPIOB_RXN06 = T_A7,
+      48 GPIOB_RXN09 = T_A9, 49 GPIOB_RXP09 = T_A8: all 16 on U1's bottom edge in U6's pin order,
+      so the lines nest without crossings. The data, PHI2 and RW pins on U1 are unchanged.
 
 ## PCB layout: finishing (after routing)
 
@@ -480,6 +484,16 @@ fine within these rules:
       Schematic labels at U1 swapped (netlist: only U1.98/U1.99 change nets), board pads updated
       (parity with the schematic clean), `fpga/c1p_floppy.peri.xml` updated; compile passes with
       timing met (worst slack +1.09 ns), `pincheck.py` 0 mismatches.
+- [x] **Swap 2** (2026-10-24, for routing): `T_A8`/`T_A9` sat on U1's right-side pins 52/51 in a
+      corner boxed in by C15/C38/C25, the clock and the VCC trunk, while `BTNUSR1` (pin 35) and
+      `T_DBG0` (pin 37) sat inside the address fan and could not get out on F.Cu. Now all 16
+      address lines are on the bottom edge 29–49 in U6's order (map under "Gateware / Interface
+      Designer" above), `T_DBG0` → pin 51 (GPIOB_CLKP0), `BTNUSR1` → pin 52 (GPIOB_CLKN0, the
+      static input next to TESTN, two pins from the PLL input 54). Schematic: 14 labels at U1
+      renamed (netlist: only U1 pins 35–52 change nets, ERC unchanged), board pads updated
+      (parity clean, none of the nets had tracks), `c1p_floppy.peri.xml`: 12 `t_a[..]` and
+      `btn_usr1_n` moved with the Interface Designer API; compile passes with timing met (worst
+      slack +0.88 ns), `pincheck.py` 0 mismatches. Bank-B outputs unchanged.
 
 ## Follow-ups from earlier fixes (outside the schematic)
 

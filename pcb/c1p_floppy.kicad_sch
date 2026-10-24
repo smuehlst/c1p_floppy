@@ -21513,7 +21513,7 @@
 		)
 		(uuid "071ba8ed-5fda-4f52-b8e1-7477448d30e2")
 	)
-	(label "BTNUSR1"
+	(label "T_A14"
 		(at 35.56 262.89 0)
 		(effects
 			(font
@@ -21553,7 +21553,7 @@
 		)
 		(uuid "088b8ba3-3903-4522-af8c-b1f69e6dcb65")
 	)
-	(label "T_A12"
+	(label "T_A11"
 		(at 35.56 285.75 0)
 		(effects
 			(font
@@ -22233,7 +22233,7 @@
 		)
 		(uuid "3cc8f7a2-177e-4a23-846f-6bfa5ac3d263")
 	)
-	(label "T_A5"
+	(label "T_A6"
 		(at 35.56 289.56 0)
 		(effects
 			(font
@@ -22613,7 +22613,7 @@
 		)
 		(uuid "66cc736e-2f6a-4110-980f-fdaee5108da9")
 	)
-	(label "T_A4"
+	(label "T_A5"
 		(at 35.56 281.94 0)
 		(effects
 			(font
@@ -22703,7 +22703,7 @@
 		)
 		(uuid "6e577949-0ace-4204-a11b-cd7a49d8e176")
 	)
-	(label "T_A3"
+	(label "T_A4"
 		(at 35.56 274.32 0)
 		(effects
 			(font
@@ -22733,7 +22733,7 @@
 		)
 		(uuid "76f36042-eca9-4300-bb70-4be7e5ee7ded")
 	)
-	(label "T_A11"
+	(label "T_A10"
 		(at 35.56 293.37 0)
 		(effects
 			(font
@@ -22813,7 +22813,7 @@
 		)
 		(uuid "81018301-d23d-45dc-9b4c-9449d1cd1c5f")
 	)
-	(label "T_A9"
+	(label "T_DBG0"
 		(at 158.75 161.29 0)
 		(effects
 			(font
@@ -22963,7 +22963,7 @@
 		)
 		(uuid "8cbc4bfd-ed86-474c-ad1e-25f07a33edfb")
 	)
-	(label "T_A6"
+	(label "T_A7"
 		(at 35.56 297.18 0)
 		(effects
 			(font
@@ -23103,7 +23103,7 @@
 		)
 		(uuid "9db3a5d9-0536-477e-8684-1ac665741e0c")
 	)
-	(label "T_A8"
+	(label "BTNUSR1"
 		(at 158.75 165.1 0)
 		(effects
 			(font
@@ -23233,7 +23233,7 @@
 		)
 		(uuid "a99ae89e-851b-4dba-bfd1-6567a3ec7035")
 	)
-	(label "T_A7"
+	(label "T_A8"
 		(at 35.56 304.8 0)
 		(effects
 			(font
@@ -23253,7 +23253,7 @@
 		)
 		(uuid "acf440f4-9c2c-4ef9-a37e-e8558fb38533")
 	)
-	(label "T_A13"
+	(label "T_A12"
 		(at 35.56 278.13 0)
 		(effects
 			(font
@@ -23403,7 +23403,7 @@
 		)
 		(uuid "bc7c3a14-7c10-4dfc-ae93-9ee80604fb57")
 	)
-	(label "T_A14"
+	(label "T_A3"
 		(at 35.56 266.7 0)
 		(effects
 			(font
@@ -23493,7 +23493,7 @@
 		)
 		(uuid "c9fbb432-9db5-4ac5-b21f-ad009eec804b")
 	)
-	(label "T_A10"
+	(label "T_A9"
 		(at 35.56 300.99 0)
 		(effects
 			(font
@@ -23953,7 +23953,7 @@
 		)
 		(uuid "ff752839-80d7-4c20-8465-a197610a6e71")
 	)
-	(label "T_DBG0"
+	(label "T_A13"
 		(at 35.56 270.51 0)
 		(effects
 			(font
