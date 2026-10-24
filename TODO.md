@@ -457,7 +457,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     between the caps' pads): a via above each pin; `NSTATUS` (88) on B.Cu up between C24's and
     C19's GND vias, via, F.Cu to TP11 and around R29 to D4.
   - `SS_N` pin 6 (`SPI_CS_N`) inward and down under U1's body to a via, B.Cu along x 70.4 to a via
-    at pin 24 (about 10 mm). Still open: pin 24 → R41 / TP13 and on to R43 at U7.
+    at pin 24 (about 10 mm). Pin 24 → R41 / TP13 / R43: see the two items below.
   - `T_DD` → TP9: via at T_DD's bend next to U11 pin 1, B.Cu under U11 (+5V area) to TP9.
   - TP8 (`T_OE_N`) moved from below TP7, where PHI2's branch to TP7 cut it off, to (72.0, 35.6)
     on `T_OE_N`'s F.Cu run above U1's corner; its silkscreen reference is hidden (no room), F.Fab
@@ -466,8 +466,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 - [x] **Routing:** `SS_N` / `CDONE` at U1's bottom-left corner (2026-10-24; DRC clean, smallest
       clearance 0.205 mm):
   - `SS_N`: pin 6 ↔ pin 24 under U1 (see above); from pin 24's via B.Cu down to a via at
-    (70.3, 58.1) on U1's side of the VCC trunk, F.Cu into R41.1; a 45° B.Cu run to a via at
-    (67.05, 61.35) for TP13 (CDONE's vertical separates TP13 from R41 on F.Cu).
+    (70.3, 58.1) on U1's side of the VCC trunk, F.Cu into R41.1. TP13 first got a 45° B.Cu run to
+    a via at (67.05, 61.35); that run cut across the U1 → U7 lane, so TP13 now sits on `SS_N`'s
+    run east of the address fan (see the bundle item).
   - R41.2 / R20.2 (VCCIO) joined, one via between the pads.
   - `CDONE`: pin 25 outward, down x 68.6 between TP13 and R41 into R20.1. To Q4.1 (LED driver
     gate) and TP10 at the top-left every route crosses the U11 ↔ U1 band on both layers, so
@@ -478,20 +479,46 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     drives only Q4's gate). Alternatives that were rejected: moving the CDONE LED group off the
     top-edge LED row, or a column under U11's body (needs TP7 moved, with no place where PHI2 can
     still reach it).
-- [ ] **Routing:** U1 → U7 bundle: JTAG (`TDO`, `TCK`, `TMS`, `TDI` from U1 pins 12–17 to U7 pins
-      26–29 and R16–R19), `RESET` (R42 at U7, also SW1, U9/TP12, R34, C41) and `SS_N` → R43.2
-      (95.075, 75.25). Plan them together:
-  - Between U1's bottom-left and U7 stand the address fan (F.Cu), the VCC trunk (B.Cu, x 69,
-    y 61–77.75) and `T_CLK12M` (B.Cu, x 83.6, y 63–88). The only F.Cu passage below the fan is
-    y ≈ 73.2 (0.25 mm to `T_A8`, 0.225 mm to C63's GND via at (88.175, 73.75)): one track past
-    C59/C63. Moving C63's GND via opens a second or third slot; otherwise the bundle needs
-    another route.
-  - JTAG pins 12/13 leave between C31 and C21, where C31's GND via (66.22, 49.28) sits: vias
-    near the pads.
-  - `RESET` (pin 20) reaches C41 below `CSI`'s path (pin 23 → R26): the two cross unless C41
-    moves or `RESET` takes a via.
-  - `SS_N`'s B.Cu could run down x 66.8 (west of the trunk) to a via at (66.8, 73.8) and on
-    F.Cu at y 73.2 to R43.2 (worked out, not routed).
+- [x] **Routing:** U1 → U7 bundle: JTAG (`TDO`, `TCK`, `TMS`, `TDI`), `RESET` and `SS_N`
+      (2026-10-24; DRC clean, smallest clearance 0.155 mm, every B.Cu run over VCCIO). The
+      earlier note that only one track fits below the address fan was wrong: the fan ends at
+      x 82.8, and east of it the lines can rise above C59/C63.
+  - West end: vias next to U1 pins 12, 13, 16, 17, 20 in the strip between the pad tips and the
+    radial caps; C31 moved 0.245 mm west (U11's courtyard limits it), C21 0.6 mm (R34 moved out
+    of the way), GND vias of C31/C21/C32 re-placed.
+  - Lane on B.Cu west of the VCC trunk (x 65.3–68.05, pitch 0.55), `SS_N` joining from its R41 via;
+    vias on a diagonal at y 73.3–75.95; C53's VCCIO via moved below its pad.
+  - Band on F.Cu below the fan: rows y 73.08 / 73.61 / 74.14 / 74.67 / 75.20 / 75.73 (`SS_N`,
+    `RESET`, `TDI`, `TMS`, `TCK`, `TDO`), pitch 0.53 so that vias on a row keep 0.2 mm.
+  - C59/C63 (U7 pins 42/37) lie flat just above U7's top row (centre y 76.47, courtyards end
+    0.01 mm short of U7's); the gap between them stays free for `RXD`/`TXD` vias at U7 pins 38/39
+    and a B.Cu column north (checked: no track or pad conflict).
+  - `SS_N` and `RESET` rise at x 83.2, dive to B.Cu at x 87.75–87.8 (east of the `RXD`/`TXD`
+    column) and reach R43.2 / R42.2 from above. TP13 sits on `SS_N`'s run at (85.8, 71.0).
+  - R42/R43 swapped (pin 32 BDBUS5 → R43 left, pin 30 BDBUS4 → R42 right; before, the two lines
+    crossed) and moved right of U7's courtyard; BDBUS4/5 run straight up from U7.
+  - JTAG rises between C63 and R43 (x 89.4–90.9), runs east at y 69.25–70.9 and descends at
+    x 96.5–98.9. The pin orders at U1 (TDO, TCK, TMS, TDI) and U7 (TMS, TDO, TDI, TCK) force
+    three crossings: TMS hops over TCK and TDO, TDI over TCK (B.Cu), then all four enter U7
+    pins 29–26 from the east on F.Cu.
+  - R16–R19 in a row above the run (x 90.2–94.85), pads 2 on one VCCIO track with a via at each
+    end; TDI taps its resistor directly, TMS/TCK/TDO through short B.Cu bridges.
+  - C58 (U7 pin 31) moved below the JTAG rows (94.9, 84.4) with its own vias; R34 (RESET
+    pull-up) next to C41, both on a via on `RESET`'s lane line.
+  - Silkscreen: references of R16–R19 and C59 hidden (no spot), U7's inside its outline.
+  - Lengths: `SS_N` 65.6 mm (6 vias), `RESET` 58.5 mm, JTAG 82–86 mm. `SS_N` load estimate:
+    about 0.1 pF/mm (0.2 mm over 0.21 mm prepreg) → ~6–7 pF of trace plus ~2 pF of vias and the
+    pads of TP13/R41/R43, well under the 25 pF SPI limit.
+- [ ] **Routing:** `RESET`'s other legs: SW1 (right edge, (105.88, 55.9)) and U9/TP12 (bottom
+      left, ~(61–63, 103)). Plan the SW1 leg together with the J5 lines (R55–R59 → J5); keep the
+      strip east of x 99.4 for those and the RV JTAG lines.
+- [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
+      (C47, C51, TP7, C32's GND via).
+- [ ] **Routing:** `RXD`/`TXD` (U7 pins 38/39 → U1 pins 74/73): vias between C59 and C63, B.Cu
+      north under the band (reserved, see above), then into U1's right side between C18 and C27
+      (0.8 mm gap for two lines: 0.15 mm tracks or a via).
+- [ ] **Routing:** RV JTAG (U7 pins 16–19 → U1 pins 79, 80, 85, 86): pins 85/86 sit in a pocket
+      below C19's VCC track and need vias; `CDONE`'s B.Cu leaves U1 at x 80.35–81.6 just there.
 - [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
       are not in pin order, so several nets must cross:
   - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
@@ -633,3 +660,5 @@ to it in `top.vhd` so CCK toggles in user mode.
       (GPIOL_01_CCK) connect to the internal flash: no traces, pads or test points on them.
 - [ ] **PCB:** the total load on each SPI pin of a Q100F3 must stay below 25 pF (T20 DS). Keep the
       `SS_N` trace from U1 pin 24 to pin 6 (SPI_CS_N) and the stubs to R41, R43 and TP13 short.
+      Since the U1 → U7 bundle `SS_N` is 65.6 mm long (to R43 at U7): estimate ~10 pF without the
+      pin capacitances, see that item.
