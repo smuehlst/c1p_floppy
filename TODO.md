@@ -54,7 +54,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [x] **Gateware / Interface Designer:** `T_SD_DET` (U1 pin 65) is active low: the detect switch
       (DET_A pin 10 to GND, DET_B pin 9) is open without a card and closed with a card inserted
       (DM3AT drawing, note 2), and R47 pulls it high. So low = card present.
-- [ ] **PCB:** place R47–R49 (10K, 0603) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
+- [x] **PCB:** place R47–R49 (10K, 0603) next to J3: R47 on `T_SD_DET`, R48 on DAT1, R49 on DAT2.
+      Done 2026-10-25 (see "J3 corner" under the routing items).
 - [x] **Footprint:** `microSD_HC_Hirose_DM3AT-SF-PEJM5` matches the drawing's recommended PCB layout:
       all 14 pads (position and size) and its 5 F.Cu keepouts = the drawing's hatched areas. Only
       difference: the drawing chamfers one corner of the 1.3 × 1.9 mm shell pad (C0.15).
@@ -74,9 +75,11 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [x] **PCB:** C69's GND pad (C69.2, 83.0 / 106.225) still needs its own GND via. Done 2026-10-24
       (`5eb0246`): via at (82.925, 105.5).
 - [x] **Datasheet:** ST DocID11068 Rev 7 is `pcb/datasheets/USBLC6-4.pdf`, linked from U14.
-- [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
+- [x] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
-      U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70.
+      U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70. Done 2026-10-25 ("J3 corner"):
+      stubs 0.7–1.6 mm; C70 sits 5 mm from pin 5 in the resistor column east of CS, each pad on
+      its own via (no room next to pin 5 between the D0 line and U14).
 - [x] **PCB:** place R50–R54 (0603) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
       U1's pins reach them through R51–R54 (33 Ω, also source termination for CLK/CMD/CS) and R50
       (1 kΩ, DET). Done 2026-10-25: two staggered columns east of U1's cap column (see "Routing:
@@ -579,24 +582,34 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     U10 and TP16, down x 89.6 / 89.0 east of `T_CLK12M`'s via, west at y 65.2 / 64.6, north on
     x 86.95 / 86.3 to vias in the C59/C63 gap at (86.95, 76.28) / (86.3, 76.75), F.Cu into U7
     pins 38 / 39. Every B.Cu run over VCCIO.
-  - SD ends in the channel at y 89.0 (x 101.7–103.3) until the J3 corner is done (next item); DRC
-    lists these 5 ends as `track_dangling`.
+  - SD continues from the channel's end at y 89.0 (x 101.7–103.3) into the J3 corner (next item).
   - Silkscreen references of R53, R22 and C42 hidden (they overlapped).
   - Left free for the J5 / `RESET` step: B.Cu east of the RXD via (x ≥ 105.55) for the J5 lines,
     F.Cu at x ≥ 105.55 for `RESET` → SW1 (e.g. straight up x 105.88 into SW1.1). U10's pins 1
     (GND) and 3/4 (VCCIO, with C66.1) still have no vias: keep them above y 61.9, clear of the
     RXD/TXD rows.
-- [ ] **Placement / routing: J3 corner** (SD into J3, U14, the pull-ups R12–R15 and R47–R49,
-      C14 / C68 / C70). The lines arrive from the channel in J3's pin order (DET, D0, SCLK, DI, CS =
-      J3 pins 9, 7, 5, 3, 2), so the fan to J3 is planar. U14 is the hard part: with four lines
-      passing it, only three can reach a TVS pin on F.Cu. Idea (unchecked): U14 rotated 180° at
-      about (101.0, 94.3) with the current pin map; D0 passes west and touches pin 6, SCLK runs
-      through the 0.95 mm gap under U14's body and touches pin 4's inner end, CS passes east and
-      touches pin 1, DI touches pin 3 from above and hops under the body on B.Cu (2 vias). Pin 2's
-      GND via between pin 2 and CS, pin 5's VCCIO via and C70 west of pin 5. Pull-ups: R47 west of
-      DET, R48 (DAT1) in the pocket between the DET and D0 drops, R49 (DAT2) east of CS; R12–R15
-      where a line has a free side, otherwise off the line by a short B.Cu hop (10 kΩ, length
-      does not matter).
+- [x] **Placement / routing: J3 corner** (2026-10-25; DRC clean, smallest clearance 0.175 mm,
+      DI's lower via to U14 pin 1). The SD lines arrive from the channel in J3's pin order (DET, D0,
+      SCLK, DI, CS = J3 pins 9, 7, 5, 3, 2) and fan out without crossings. With four lines passing
+      U14, only three can reach a TVS pin on F.Cu, so DI takes a B.Cu hop:
+  - U14 rotated 180° at (101.0, 93.8), pin map unchanged. D0 passes west and touches pin 6, SCLK
+    runs through the 0.95 mm gap under the body and touches pin 4's inner end, CS passes east and
+    touches pin 1, DI touches pin 3 from above at a via and crosses under U14 on B.Cu to a second
+    via above J3.3. Pin 2's GND via between pin 2 and CS (103.2, 93.8), pin 5's VCCIO via west of
+    it (98.825, 93.8).
+  - Pull-ups: R47 (DET) west of DET's drop, R15 (D0) and R48 (DAT1) in the pocket between the DET
+    and D0 drops on one shared VCCIO via, R14 (SCLK) above U14 with its VCCIO end tracked to pin
+    5's via, R12 (CS), R13 (DI, reached by a B.Cu branch from DI's upper via), C70 and R49 (DAT2) in
+    a column east of CS (x 105.6) with their VCCIO vias at x 107.25.
+  - C68 (10 µF) and C14 (100 nF) for the card supply beside that column (x 108.55), on the column's
+    VCCIO vias and their own GND vias: about 8 mm from J3.4 through the planes, since the pocket at
+    J3.4 has room only for its VCCIO via.
+  - J3.4 VCCIO and J3.6 GND: a via right above each pad; J3's other GND pads (shell, DET_A) each
+    got a GND via outside the footprint's keepouts.
+  - Silkscreen references of U14, R12, R14 and R15 hidden; R46's moved above-left of its pads.
+  - Lengths U1 → J3: SD 62–66 mm (DI with 3 vias), well inside SPI timing at 25 MHz.
+  - Left free: `FT_RESET_N` from U7 pin 14 along y ≈ 90.9 to TP15/R46.2, and `Net-(R44-Pad2)` from
+    R46.1 down x ≈ 92.6 (between TP15 and R47's via) to R44/R45, both still unrouted.
 - [x] **Routing, U1 right side pins 51–59:** plan them as a group (done 2026-10-25, see "Routing:
       U1's right side and the eastern channel"). Their resistors to the right
       are not in pin order, so several nets must cross:
