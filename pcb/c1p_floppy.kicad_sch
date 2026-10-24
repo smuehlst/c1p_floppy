@@ -22083,7 +22083,7 @@
 		)
 		(uuid "2c716380-656e-45fc-bb10-d8a59e843c85")
 	)
-	(label "T_D0"
+	(label "T_D1"
 		(at 158.75 252.73 0)
 		(effects
 			(font
@@ -23073,7 +23073,7 @@
 		)
 		(uuid "9b0bdc8f-2ff2-4c29-8ea4-fd39b297eb62")
 	)
-	(label "T_D1"
+	(label "T_D0"
 		(at 158.75 260.35 0)
 		(effects
 			(font
