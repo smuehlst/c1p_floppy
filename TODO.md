@@ -435,7 +435,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       0.9 mm inside, GND pins anywhere under the body (stagger the vias of adjacent pins). U7's four
       VCORE pins (12, 37, 49, 64) are joined by tracks under its body on F.Cu. Until those vias exist, DRC reports the VCC island as `isolated_copper`. Signals on
       B.Cu reference In2.Cu: don't let them cross a boundary between two In2 areas (x 60.5,
-      y 87.5, the VCC island's edge); F.Cu signals reference the solid GND plane. Refill the
+      y 87.5, the VCC island's edge; one documented exception: the static `CDONE`, see the SS_N /
+      CDONE item); F.Cu signals reference the solid GND plane. Refill the
       zones (B) after every routing step.
 - [x] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
       they sit at the package ends (scripted placement). Not on B.Cu: all parts stay on top for
@@ -462,6 +463,35 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     on `T_OE_N`'s F.Cu run above U1's corner; its silkscreen reference is hidden (no room), F.Fab
     keeps it.
   - Every B.Cu run stays over one PWR.Cu area (VCCIO; `T_DD` over +5V).
+- [x] **Routing:** `SS_N` / `CDONE` at U1's bottom-left corner (2026-10-24; DRC clean, smallest
+      clearance 0.205 mm):
+  - `SS_N`: pin 6 ↔ pin 24 under U1 (see above); from pin 24's via B.Cu down to a via at
+    (70.3, 58.1) on U1's side of the VCC trunk, F.Cu into R41.1; a 45° B.Cu run to a via at
+    (67.05, 61.35) for TP13 (CDONE's vertical separates TP13 from R41 on F.Cu).
+  - R41.2 / R20.2 (VCCIO) joined, one via between the pads.
+  - `CDONE`: pin 25 outward, down x 68.6 between TP13 and R41 into R20.1. To Q4.1 (LED driver
+    gate) and TP10 at the top-left every route crosses the U11 ↔ U1 band on both layers, so
+    `CDONE` takes an inward via at pin 25 and runs on B.Cu **under U1's VCC island** (no vias in
+    its middle), out between C28's and C30's GND vias, west at y 33.5 to a via at (66.5, 30.3),
+    F.Cu to Q4.1 and TP10 (about 55 mm). **Exception to the split rule:** this run crosses the
+    island edge twice; accepted because `CDONE` is static (goes high once after configuration,
+    drives only Q4's gate). Alternatives that were rejected: moving the CDONE LED group off the
+    top-edge LED row, or a column under U11's body (needs TP7 moved, with no place where PHI2 can
+    still reach it).
+- [ ] **Routing:** U1 → U7 bundle: JTAG (`TDO`, `TCK`, `TMS`, `TDI` from U1 pins 12–17 to U7 pins
+      26–29 and R16–R19), `RESET` (R42 at U7, also SW1, U9/TP12, R34, C41) and `SS_N` → R43.2
+      (95.075, 75.25). Plan them together:
+  - Between U1's bottom-left and U7 stand the address fan (F.Cu), the VCC trunk (B.Cu, x 69,
+    y 61–77.75) and `T_CLK12M` (B.Cu, x 83.6, y 63–88). The only F.Cu passage below the fan is
+    y ≈ 73.2 (0.25 mm to `T_A8`, 0.225 mm to C63's GND via at (88.175, 73.75)): one track past
+    C59/C63. Moving C63's GND via opens a second or third slot; otherwise the bundle needs
+    another route.
+  - JTAG pins 12/13 leave between C31 and C21, where C31's GND via (66.22, 49.28) sits: vias
+    near the pads.
+  - `RESET` (pin 20) reaches C41 below `CSI`'s path (pin 23 → R26): the two cross unless C41
+    moves or `RESET` takes a via.
+  - `SS_N`'s B.Cu could run down x 66.8 (west of the trunk) to a via at (66.8, 73.8) and on
+    F.Cu at y 73.2 to R43.2 (worked out, not routed).
 - [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
       are not in pin order, so several nets must cross:
   - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
