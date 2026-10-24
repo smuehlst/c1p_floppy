@@ -525,10 +525,15 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - Lengths: `SS_N` 65.6 mm (6 vias), `RESET` 58.5 mm, JTAG 82–86 mm. `SS_N` load estimate:
     about 0.1 pF/mm (0.2 mm over 0.21 mm prepreg) → ~6–7 pF of trace plus ~2 pF of vias and the
     pads of TP13/R41/R43, well under the 25 pF SPI limit.
-- [ ] **Routing:** `RESET`'s other legs: SW1 (right edge, (105.88, 55.9)) and U9/TP12 (bottom
-      left, ~(61–63, 103)). SW1 leg done 2026-10-25: B.Cu from R42's via (95.3, 75.2) east along
-      y 75.2 under the channel, a via at (105.88, 75.2), F.Cu straight up x 105.88 into SW1 pin 1
-      (0.88 mm from RXD's via; 30 mm, no new copper near other nets). Still open: U9/TP12.
+- [x] **Routing:** `RESET`'s other legs: SW1 (right edge, (105.88, 55.9)) and U9/TP12 (bottom
+      left, ~(61–63, 103)). Both done 2026-10-25; DRC clean, `RESET` fully connected.
+  - SW1: B.Cu from R42's via (95.3, 75.2) east along y 75.2 under the channel, a via at
+    (105.88, 75.2), F.Cu straight up x 105.88 into SW1 pin 1 (0.88 mm from RXD's via).
+  - U9/TP12: `RESET`'s B.Cu lane (x 67.5) extended below the FT JTAG band's vias to a via at
+    (67.5, 76.8), clear of the 1 mm VCC trunk on B.Cu; F.Cu down x 70.8 east of the U3 converter
+    block (C4/L2/D2/R5/R6 and the future switch-node and feedback tracks stay untouched) and west
+    of the U8 resistors, past C5 on x 73.8, west along y 103.0 under TP5 into TP12, then to U9
+    pins 8 and 7. Keep x 70.8–73.8 free when routing the converter and U8's resistor vias.
 - [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via).
 - [x] **Routing:** U1's top-right corner (2026-10-24, after Swap 5; DRC clean, smallest
