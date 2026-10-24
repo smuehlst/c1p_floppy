@@ -39,7 +39,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From the M4 fix (decoupling)
 
 - [ ] **PCB:** place each 100 nF (0603) at its pin: C52/C51 at U11 VCCB/VCCA, C54/C56 at U6 VCCB pins 7/18,
-      C53/C55 at U6 VCCA pins 31/42 (for U6/U11 see "PCB layout: J1 fan-out" below), C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
+      C53/C55 for U6 VCCA pins 31/42 (C53 below pin 25, C55 above pin 48, since the T_A lines leave
+      U6's right side; for U6/U11 see "PCB layout: J1 fan-out" below), C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
       C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
       datasheet).
 - [ ] **PCB:** place C67 (10 µF, `+5V`) between F1 and D7; C68 (10 µF, `/VCCIO`) next to J3 with C14.
@@ -377,8 +378,16 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       at each pad; their GND pads can also take a short track to U11's GND pins 24 / 25. The test
       loops stay in the gap, re-packed: TP9 (T_DD) left, TP7 (T_PHI2) and TP8 (T_OE_N) stacked in
       the middle, labels left of their loops; R26 (U1's CSI pull-up) moved between C48 and C47.
+- [x] **U6 power fan-out routed** (2026-10-24): all 16 power pins (GND incl. the DIR/OE pins
+      1/24/25/48, +5V 7/18, VCCIO 31/42) with a 0.3 mm stub inward to a 0.45/0.2 via under the
+      body: left GND x 58.275, +5V x 59.25, right VCCIO x 61.75, GND x 62.725 (supply vias 1.25 mm
+      from the PWR.Cu split at x 60.5). Inward because the left row's neighbours carry the J1
+      lines and the right row's pad ends stay free for the 16 T_A lines. C53 moved from the right of
+      pins 26–31 (in the way of T_A8/T_A9/T_A7/T_A10) to (63.5, 75.0) at 180° below pin 25,
+      mirroring C56. C54/C56/C53: GND pad straight to the via of end pin 1/24/25, supply pad to its
+      own via; C55: a via left of each pad. U11's supply pins are still open: same pattern.
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
-      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (9–12 mm from U1's pins 37/55/56),
+      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (8.5–9.6 mm from U1's pins 51/55/56),
       U10 (10.5 mm from U1 pin 54). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
