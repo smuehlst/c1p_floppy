@@ -438,8 +438,20 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 - [x] **Decoupling:** C51–C56: the 5 V side of U6/U11 faces J1 and there is no room there, so
       they sit at the package ends (scripted placement). Not on B.Cu: all parts stay on top for
       one-sided assembly.
-- [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
-      T_NMI, T_IRQ leave from pins 95–100 there).
+- [ ] **Routing:** U11 → U1 data side (plan, 2026-10-24; not yet checked with DRC):
+  - The already routed `T_DD`/`T_NMI`/`T_IRQ` (pins 100/99/98 at 45° up-left to R37/R38/R39)
+    separate U11 from U1's top-row targets `T_OE_N` 95, `T_RW` 94, `T_D1` 89, `T_D0` 87: these four
+    cross on B.Cu, one via pair each.
+  - Since Swap 3 the left-side lines D4, D5, D2, D6, D3, D7 (U11 rows 38.75–43.25 → U1 pins 2, 3,
+    4, 5, 9, 10) are in the same order on both ends: F.Cu without crossings.
+  - `T_PHI2` must stay on a CLK pin (7) but is U11's bottom row: B.Cu, via at U11 and at pin 7;
+    it reaches TP7 (through-hole) on B.Cu. `T_RW` and `T_PHI2` get their U11 vias under U11's
+    body (D7 descends across their rows), `T_OE_N`/`T_D0`/`T_D1` right of U11's top pads.
+  - `SS_N` pin 6: via inward under U1's body, B.Cu along the VCCIO ring to pin 24.
+  - Pocket at pins 87–89 (`T_D0`, `NSTATUS`, `T_D1`): closed in by pin 91's VCC stub, C24/C19
+    (1 mm above the pad tips), C19's VCC track to pin 84, and R25 0.3 mm above the 0.8 mm gap
+    between C24 and C19. Vias inside the pocket, or move R24/R25 (CBSEL pull-ups) up.
+  - B.Cu runs stay over In2's VCCIO area (right of x 60.5, off the VCC island).
 - [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
       are not in pin order, so several nets must cross:
   - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
@@ -504,6 +516,14 @@ fine within these rules:
       (parity clean, none of the nets had tracks), `c1p_floppy.peri.xml`: 12 `t_a[..]` and
       `btn_usr1_n` moved with the Interface Designer API; compile passes with timing met (worst
       slack +0.88 ns), `pincheck.py` 0 mismatches. Bank-B outputs unchanged.
+- [x] **Swap 3** (2026-10-24, for routing): U11's A side carries D4, D5, D2, D6, D3, D7 top to
+      bottom, U1's left side had D4, D5, D6, D7, (PHI2), D3, D2: six crossings. Now `T_D2` → pin 4
+      (GPIOL_32), `T_D6` → pin 5 (GPIOL_31), `T_D7` → pin 10 (GPIOL_20); `T_D4`/`T_D5`/`T_D3` and
+      `T_PHI2` (pin 7, CLK) unchanged. Schematic: 3 labels at U1 renamed (netlist: only U1.4/5/10
+      change nets, ERC unchanged), board pads updated (parity clean, no copper on these nets),
+      `c1p_floppy.peri.xml`: `t_d[2]`/`t_d[6]`/`t_d[7]` moved with the Interface Designer API
+      (rotated without a spare pin: pin 14 belongs to the `spi_flash` block); compile passes with
+      timing met (worst slack +0.99 ns), `pincheck.py` 0 mismatches.
 
 ## Follow-ups from earlier fixes (outside the schematic)
 

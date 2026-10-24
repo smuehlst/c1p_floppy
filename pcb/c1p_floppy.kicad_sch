@@ -23373,7 +23373,7 @@
 		)
 		(uuid "b8e536ee-147b-4f05-a893-bd144de15fa8")
 	)
-	(label "T_D2"
+	(label "T_D7"
 		(at 35.56 190.5 0)
 		(effects
 			(font
@@ -23643,7 +23643,7 @@
 		)
 		(uuid "dc69c066-54f7-4ec4-8bb7-c1beda056d64")
 	)
-	(label "T_D6"
+	(label "T_D2"
 		(at 35.56 167.64 0)
 		(effects
 			(font
@@ -23653,7 +23653,7 @@
 		)
 		(uuid "dd5272b5-5580-4723-bb6b-abc6250f79bd")
 	)
-	(label "T_D7"
+	(label "T_D6"
 		(at 35.56 171.45 0)
 		(effects
 			(font
