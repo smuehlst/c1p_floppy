@@ -62,10 +62,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From the M6 fix (USB ESD protection)
 
 - [x] **Datasheet:** ST DS4260 Rev 7 is `pcb/datasheets/USBLC6-2.pdf`, linked from U13.
-- [ ] **PCB:** place U13 (USBLC6-2SC6, SOT-23-6) right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
+- [x] **PCB:** place U13 (USBLC6-2SC6, SOT-23-6) right at J2 and route each line through it: J2 → pin 1 → pin 6 → U7 DP, J2 → pin 3 →
       pin 4 → U7 DM (pins 1/6 and 3/4 are bonded inside, DS4260 Fig. 17). Put C69 at U13 pin 5 and
       give U13 pin 2 and C69 their own GND vias into In1.Cu; ST's example shows 10 mm tracks raising
-      the clamping voltage from about 31 V to about 319 V.
+      the clamping voltage from about 31 V to about 319 V. Done 2026-10-24 (`bbb171f`): each line
+      runs straight under U13 from pin 3 to 4 and 1 to 6; U13 pin 2 has its GND via at
+      (85.675, 104.25) between the split lines. C69 reaches pin 5 over B.Cu (via under U13's body,
+      see "Routing, USB").
+- [ ] **PCB:** C69's GND pad (C69.2, 83.0 / 106.225) still needs its own GND via.
 - [x] **Datasheet:** ST DocID11068 Rev 7 is `pcb/datasheets/USBLC6-4.pdf`, linked from U14.
 - [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
@@ -225,10 +229,12 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [x] **USB impedance:** nets named `/USB_D+`/`/USB_D-`, net class `USB` (0.22 mm, gap
       0.127 mm, 89.7 Ω differential on F.Cu/B.Cu over In1.Cu with JLC04161H-7628), other nets
       0.3 mm away via `pcb/c1p_floppy.kicad_dru` (2026-10-21).
-- [ ] **PCB:** route the USB pair with KiCad's differential-pair router on F.Cu over an unbroken
+- [x] **PCB:** route the USB pair with KiCad's differential-pair router on F.Cu over an unbroken
       In1.Cu GND plane, without vias, from J2 through U13 (pins 1→6 and 3→4, see M6) to U7
-      DP/DM; keep it short and length-matched. Optionally confirm 0.22/0.127 mm in JLCPCB's
-      impedance calculator before ordering.
+      DP/DM; keep it short and length-matched. Done 2026-10-24 (`bbb171f`): both lines
+      20.917 mm, no skew; coupled from U7 to y 102, single lines around U13 (its pin columns are
+      1.9 mm apart) and into J2.
+- [ ] **Optional:** confirm 0.22/0.127 mm in JLCPCB's impedance calculator before ordering.
 - [x] **Footprints** (2026-10-22) checked against the data sheets: U1 LQFP-100 (Efinix
       packaging guide), U2/U3 (TI DGN0008A), U6/U11 TSSOP-48 (Nexperia SOT362-1), U7 LQFP-64
       (FTDI), U10 SOT-23-5 (SiTime land pattern), U12 SOT-23-6 (TI DBV0006A land), U13/U14
@@ -386,10 +392,18 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       Right-row signals go straight right. No vias.
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
-- [ ] **Routing, USB:** the pair runs straight down from U7 pins 7/8 through U13 to J2 on F.Cu,
+- [x] **Routing, USB:** the pair runs straight down from U7 pins 7/8 through U13 to J2 on F.Cu,
       no vias. U13's VBUS pin 5 sits between the two lines: give VBUS a via and cross on B.Cu.
       REF (pin 6) and VPLL (pin 9) next to the pair leave at 45° away from it at once (other
-      nets' tracks stay 0.3 mm from the pair).
+      nets' tracks stay 0.3 mm from the pair). Done 2026-10-24 (`bbb171f`):
+  - REF and VPLL bend away at the pad tip, and the pad stub plus the diagonal are **0.15 mm**
+    wide. At 0.5 mm pitch a 0.3 mm track next to the pair is only 0.24 mm away (0.5 − 0.15 −
+    0.11), whatever the bend; 0.15 mm gives 0.315 mm, so the 0.3 mm rule holds without an
+    exception. Keep this in mind for any other track next to pins 7/8.
+  - VBUS: below U13 the lines must rejoin before J2 (J2 pins 1 and 4 sit under U13's pin
+    columns), which leaves no spot 0.3 mm from both, so the via sits under U13's body at
+    (85.675, 106.75). B.Cu joins it to vias at J2 pin 1, C69 and R44 (both on F.Cu outside the
+    pair).
 - [ ] **Routing, U7 lower-left corner:** the 12 MHz clock (pin 2) leaves along the pad tips to the
       left past pin 1 (GND), the VPHY track from pin 4 to C7 passes below it; or take the clock
       to B.Cu with a via left of pin 1.
