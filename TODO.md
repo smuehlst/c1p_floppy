@@ -69,7 +69,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       runs straight under U13 from pin 3 to 4 and 1 to 6; U13 pin 2 has its GND via at
       (85.675, 104.25) between the split lines. C69 reaches pin 5 over B.Cu (via under U13's body,
       see "Routing, USB").
-- [ ] **PCB:** C69's GND pad (C69.2, 83.0 / 106.225) still needs its own GND via.
+- [x] **PCB:** C69's GND pad (C69.2, 83.0 / 106.225) still needs its own GND via. Done 2026-10-24
+      (`5eb0246`): via at (82.925, 105.5).
 - [x] **Datasheet:** ST DocID11068 Rev 7 is `pcb/datasheets/USBLC6-4.pdf`, linked from U14.
 - [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
@@ -404,9 +405,12 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     columns), which leaves no spot 0.3 mm from both, so the via sits under U13's body at
     (85.675, 106.75). B.Cu joins it to vias at J2 pin 1, C69 and R44 (both on F.Cu outside the
     pair).
-- [ ] **Routing, U7 lower-left corner:** the 12 MHz clock (pin 2) leaves along the pad tips to the
+- [x] **Routing, U7 lower-left corner:** the 12 MHz clock (pin 2) leaves along the pad tips to the
       left past pin 1 (GND), the VPHY track from pin 4 to C7 passes below it; or take the clock
-      to B.Cu with a via left of pin 1.
+      to B.Cu with a via left of pin 1. Done 2026-10-24 (`5eb0246`), differently: the VPHY track
+      below pins 1–4 blocks the outward path, so pin 1's GND via moved to the pad tip and the
+      clock goes inward to a via under U7's body (82.925, 88.3), then on B.Cu to TP16 and on F.Cu
+      to R36.2 and U1 pin 54 (48.6 mm in all).
 - [x] **Planes** (2026-10-22): GND zone on In1.Cu; In2.Cu split into VCCIO (base), +5V (J1 and
       the translators' 5 V side, left of x 60.5), VIN (converters, bottom left) and a VCC island
       under U1 (see `pcb/CLAUDE.md`).
@@ -427,6 +431,17 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       one-sided assembly.
 - [ ] **Routing:** U11 → U1 data side: expect a few vias near U1's top-left corner (T_OE_N, T_DD,
       T_NMI, T_IRQ leave from pins 95–100 there).
+- [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
+      are not in pin order, so several nets must cross:
+  - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
+    → R36.2, routed in `5eb0246`): the clock pin sits above TESTN's, but R36 sits below R27.
+    TESTN is a static configuration pin: give it a via and a short B.Cu hop under the clock, or
+    move R27 to a spot on TESTN's side.
+  - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) has to cross **T_DBG1** (pin 55 → R56.1 at
+    94.175 / 53.5); **CBUS1** (pin 58 → R22) and **T_DBG2** (pin 56 → R57) go up while CBUS0
+    goes down. Swapping resistor positions or one via per crossing.
+  - Keep x 84–88 below U1's corner free for **T_A8/T_A9** (pins 52/51), which head down to U6;
+    between C15's pads (x 85.8–86.7) only one track fits.
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1, 32 GPIOB_TXP04 = T_A15,
       33 GPIOB_TXN04 = T_A0, 36 GPIOB_TXN07 = T_A14, 38 GPIOB_TXN10 = T_A3,
