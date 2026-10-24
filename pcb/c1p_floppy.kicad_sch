@@ -22953,7 +22953,7 @@
 		)
 		(uuid "8c7eb4a6-f6e1-4761-98ca-beca17d835eb")
 	)
-	(label "T_RV_JTAG_TCK"
+	(label "T_DBG1"
 		(at 158.75 237.49 0)
 		(effects
 			(font
@@ -23083,7 +23083,7 @@
 		)
 		(uuid "9b3a866d-577d-4aff-a99b-d22cf58b438c")
 	)
-	(label "T_RV_JTAG_TDO"
+	(label "T_USER_LED_2"
 		(at 158.75 245.11 0)
 		(effects
 			(font
@@ -23473,7 +23473,7 @@
 		)
 		(uuid "c145052e-fac9-495c-aa5b-0cd3eb96196a")
 	)
-	(label "T_USER_LED_1"
+	(label "T_RV_JTAG_TCK"
 		(at 158.75 199.39 0)
 		(effects
 			(font
@@ -23623,7 +23623,7 @@
 		)
 		(uuid "d62aa4a6-45d4-4546-8240-c185873ca01a")
 	)
-	(label "T_USER_LED_2"
+	(label "T_RV_JTAG_TDI"
 		(at 158.75 195.58 0)
 		(effects
 			(font
@@ -23713,7 +23713,7 @@
 		)
 		(uuid "ece63700-f61e-4ee0-81d4-adf26cfbd388")
 	)
-	(label "T_RV_JTAG_TDI"
+	(label "T_DBG2"
 		(at 158.75 241.3 0)
 		(effects
 			(font
@@ -23773,7 +23773,7 @@
 		)
 		(uuid "f316e081-5196-45c5-a525-d11ff308bd87")
 	)
-	(label "T_RV_JTAG_TMS"
+	(label "T_USER_LED_1"
 		(at 158.75 248.92 0)
 		(effects
 			(font
@@ -23963,7 +23963,7 @@
 		)
 		(uuid "082aff81-15d5-4d81-9c6c-d2de9923bc09")
 	)
-	(label "T_DBG1"
+	(label "T_RV_JTAG_TMS"
 		(at 158.75 176.53 0)
 		(effects
 			(font
@@ -23973,7 +23973,7 @@
 		)
 		(uuid "53d8f4f8-8fc4-4816-819d-212c3f553187")
 	)
-	(label "T_DBG2"
+	(label "T_RV_JTAG_TDO"
 		(at 158.75 180.34 0)
 		(effects
 			(font

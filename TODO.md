@@ -262,7 +262,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
 - [x] **Spare FPGA pins** (2026-10-22): brought out to the debug header **J5** (1×6, 2.54 mm,
       `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 51 (GPIOB_CLKP0;
-      pin 37 until Swap 2) = `T_DBG0`, 55 (GPIOR_155) = `T_DBG1`, 56 (GPIOR_154) = `T_DBG2`, 77
+      pin 37 until Swap 2) = `T_DBG0`, 79 (GPIOR_77_PLLIN1) = `T_DBG1`, 80 (GPIOR_76_PLLIN0) =
+      `T_DBG2` (pins 55/56 until Swap 5), 77
       (GPIOR_79_EXTFB1_CDI30) = `T_DBG3`, 78 (GPIOR_78_EXTFB0_CDI31) = `T_DBG4`, each through a
       33 Ω series resistor R55–R59 (0603, LCSC C23140) to J5 pins 1–5; J5 pin 6 = GND. Pin 27
       (REF_RES) stays floating while no LVDS is used.
@@ -389,7 +390,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       mirroring C56. C54/C56/C53: GND pad straight to the via of end pin 1/24/25, supply pad to its
       own via; C55: a via left of each pad. U11's supply pins: same pattern (`0870704`).
 - [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
-      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (8.5–9.6 mm from U1's pins 51/55/56),
+      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (8.5–9.6 mm from U1's pins 51/55/56; R56–R59 moved above SW2 with Swap 5),
       U10 (10.5 mm from U1 pin 54). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
@@ -514,20 +515,46 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       strip east of x 99.4 for those and the RV JTAG lines.
 - [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via).
-- [ ] **Routing:** `RXD`/`TXD` (U7 pins 38/39 → U1 pins 74/73): vias between C59 and C63, B.Cu
-      north under the band (reserved, see above), then into U1's right side between C18 and C27
-      (0.8 mm gap for two lines: 0.15 mm tracks or a via).
-- [ ] **Routing:** RV JTAG (U7 pins 16–19 → U1 pins 79, 80, 85, 86): pins 85/86 sit in a pocket
-      below C19's VCC track and need vias; `CDONE`'s B.Cu leaves U1 at x 80.35–81.6 just there.
+- [x] **Routing:** U1's top-right corner (2026-10-24, after Swap 5; DRC clean, smallest
+      clearance 0.154 mm). The top-row pins 77–80 and 85/86 can only leave through the 1.3 mm gap
+      between C30 and C37 and through two B.Cu lanes from the pocket under C19's VCC track:
+  - C30's and C37's GND vias moved out of the gap ((80.9, 37.2) and (84.25, 38.06)).
+  - `CDONE` keeps its run under the island but leaves through the gap on B.Cu at x 82.6
+    (before: lane x 80.35), then west at y 33.5 as before.
+  - `T_DBG3`/`T_DBG4`/`T_DBG1` (pins 77/78/79) on F.Cu up the gap (x 82.72 / 82.33 / 81.97),
+    `T_DBG2` (pin 80) by a via in the pocket under C30 and B.Cu up x 81.45; all four turn east
+    at y 35.05–36.55 into R56–R59, now stacked at x 93, y 31.4–36.2 above SW2 (silkscreen
+    references hidden; their J5 sides are still open).
+  - `T_USER_LED_1`/`_2` (pins 86/85): inward vias under the top pads, B.Cu north on the lanes
+    x 78.75 / 80.35, vias, F.Cu to R60/Q6 and (east above Q6) to R61/Q7.
+- [ ] **Plan: eastern half** (2026-10-24). One north–south channel east of the JTAG descent
+      (x ≥ 99.4) and west of SW2/SW1/J5, y 45–90; B.Cu under it mostly free over VCCIO (J5 is
+      through-hole, SW1/SW2 are SMD, so B.Cu passes under them):
+  - Channel order west → east, all south-going on F.Cu: **RV JTAG** (U1 pins 55/56/62/63 =
+    TMS/TDO/TDI/TCK since Swap 5, the same order as U7 pins 19/18/17 and 16), **SD** (pins
+    65–68, 71 → R50–R54 → J3/U14 at the bottom right), **RXD/TXD** (pins 74/73). No crossings:
+    RXD/TXD peel off west at y ≈ 64 on B.Cu (under the other two groups) to the column kept
+    free at U7's top row; RV JTAG turns west into U7's right side; SD continues to the bottom
+    right.
+  - J5 lines (R55, R56–R59 → J5) on B.Cu under the channel and under SW2/SW1 (east of
+    `BTNUSR1`'s B.Cu at x 102.8), straight into J5's through-hole pads; J5.1 on F.Cu from R55
+    and down to B.Cu west of the channel.
+  - `RESET` → SW1: B.Cu from R42 east under the channel, via at x ≈ 105.3, F.Cu north into
+    SW1 pin 1 (over the J5 lines).
+  - Placement still needed: R51/R53 (probably R50) away from pins 73/74's exit and C18's GND via
+    out of RXD's row; R21 (CBUS0) above the RV JTAG rows.
+  - Rejected: RXD/TXD ↔ `T_DBG1`/`T_DBG2` (on pins 55/56 their way south runs into the
+    `T_CLK12M` loop, R27/R36, U10 and C66; U10 and C66 leave 0.3 mm).
+  - Order: U1's right side and the channel (RXD/TXD, SD, RV JTAG), then J5 and `RESET` → SW1.
 - [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
       are not in pin order, so several nets must cross:
   - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
     → R36.2, routed in `5eb0246`): the clock pin sits above TESTN's, but R36 sits below R27.
     TESTN is a static configuration pin: give it a via and a short B.Cu hop under the clock, or
     move R27 to a spot on TESTN's side.
-  - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) has to cross **T_DBG1** (pin 55 → R56.1 at
-    94.175 / 53.5); **CBUS1** (pin 58 → R22) and **T_DBG2** (pin 56 → R57) go up while CBUS0
-    goes down. Swapping resistor positions or one via per crossing.
+  - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) goes down across the rows of pins 55/56, which
+    since Swap 5 carry `T_RV_JTAG_TMS`/`TDO` east into the channel: R21 moves above (east-half
+    plan). R56/R57 (`T_DBG1`/`T_DBG2`) are no longer here.
   - **Corner pins 51/52** (since Swap 2 `T_DBG0` / `BTNUSR1`): routed 2026-10-24. `T_DBG0` from
     pin 51 down between C15's pads at x 86.25, a 45° jog to x 86.0 between C38's pads and its two
     vias, into R55.1 (87.5 / 63.675), no via (10.4 mm). `BTNUSR1` from pin 52 to a via in the
@@ -598,6 +625,16 @@ fine within these rules:
       unchanged), board pads updated (parity clean), `c1p_floppy.peri.xml`: `t_d[0]`/`t_d[1]` moved
       with the Interface Designer API; compile passes with timing met (worst slack +1.90 ns),
       `pincheck.py` 0 mismatches.
+- [x] **Swap 5** (2026-10-24, for routing): RV JTAG off U1's top row, whose corner (pins 77–80,
+      85/86, boxed in by C30/C37 and C19's VCC track) cannot pass six signals, and onto right-side
+      pins that face the eastern channel, in U7's order: `T_RV_JTAG_TMS` → pin 55 (GPIOR_155),
+      `TDO` → 56 (GPIOR_154), `TDI` → 62 (GPIOR_133), `TCK` → 63 (GPIOR_132); the top row takes
+      `T_DBG1` → 79, `T_DBG2` → 80, `T_USER_LED_2` → 85, `T_USER_LED_1` → 86 (slow or unused
+      signals that tolerate the corner's vias). Schematic: 8 labels at U1 (netlist: only these
+      8 U1 pins change nets, ERC unchanged), board pads updated (parity clean),
+      `c1p_floppy.peri.xml`: 6 instances moved with the Interface Designer API (`t_dbg*` are not
+      in the design yet); compile passes with timing met (worst slack +1.05 ns), `pincheck.py`
+      0 mismatches.
 
 ## Follow-ups from earlier fixes (outside the schematic)
 
@@ -625,8 +662,8 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
       generated `external.cfg`, which targets an FT232H (`0x0403 0x6014`, no channel): add a
       board adapter config in `fpga/firmware/` (`ftdi vid_pid 0x0403 0x6011`, `ftdi channel 0`,
       `ftdi layout_init 0x0008 0x000b`, device description per U8) and point the launch's
-      OpenOCD options at it instead of `external.cfg`. TCK (pin 79) is not a GCLK pin; Efinity
-      routes it as a fabric clock, timing is met at the 10 MHz constraint.
+      OpenOCD options at it instead of `external.cfg`. TCK (pin 63 since Swap 5, pin 79 before) is not a
+      GCLK pin; Efinity routes it as a fabric clock, timing is met at the 10 MHz constraint.
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
