@@ -77,9 +77,10 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **PCB:** place U14 (USBLC6-4SC6, SOT-23-6) directly at J3 with the shortest possible stubs to
       CLK, CMD, DAT3/CS and DAT0 (each line has a single TVS pin, no flow-through). C70 (100 nF) at
       U14 pin 5 (DS Fig. 7); own GND vias for U14 pin 2 and C70.
-- [ ] **PCB:** place R50–R54 (0603) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
+- [x] **PCB:** place R50–R54 (0603) right at U1 pins 65–71: the `T_SD_*` nets are now the socket side,
       U1's pins reach them through R51–R54 (33 Ω, also source termination for CLK/CMD/CS) and R50
-      (1 kΩ, DET).
+      (1 kΩ, DET). Done 2026-10-25: two staggered columns east of U1's cap column (see "Routing:
+      U1's right side and the eastern channel"), 7–10 mm of track from the pins.
 
 ## From the L1 fix (CDONE LED driver)
 
@@ -541,26 +542,80 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     and down to B.Cu west of the channel.
   - `RESET` → SW1: B.Cu from R42 east under the channel, via at x ≈ 105.3, F.Cu north into
     SW1 pin 1 (over the J5 lines).
-  - Placement still needed: R51/R53 (probably R50) away from pins 73/74's exit and C18's GND via
-    out of RXD's row; R21 (CBUS0) above the RV JTAG rows.
+  - U1's right side and the channel: done 2026-10-25 (item below). The CBUS pull-ups ended up
+    between the TDI and TDO rows instead of above the RV JTAG rows.
   - Rejected: RXD/TXD ↔ `T_DBG1`/`T_DBG2` (on pins 55/56 their way south runs into the
     `T_CLK12M` loop, R27/R36, U10 and C66; U10 and C66 leave 0.3 mm).
   - Order: U1's right side and the channel (RXD/TXD, SD, RV JTAG), then J5 and `RESET` → SW1.
-- [ ] **Routing, U1 right side pins 51–59:** plan them as a group. Their resistors to the right
+- [x] **Routing:** U1's right side and the eastern channel (2026-10-25; DRC clean except the 5 open
+      SD ends below, smallest clearance 0.150 mm = the net-class clearance, at the 0.5 mm-pitch pin
+      escapes and where TDO/TMS turn down side by side). All right-side signals on F.Cu, nested in
+      pin order, no crossings:
+  - Cap column at pins 60–75 re-spaced so the rows fit between the caps (C18 y 43.08, C36 46.58,
+    C23 49.18, C35 51.13; C27 stays at 45.03); their GND vias moved from below pad 2 to beside it
+    (x 89.8). C16 keeps one GND via ((89.22, 42.28) was in C18's way). C39 (1 µF VCCIO bulk) moved
+    out of the fan to (93.5, 42.3), a via at each pad.
+  - Rows top → bottom: `RXD`/`TXD` (y 43.86 / 44.26), SD from pins 71, 68–65, `T_RV_JTAG_TCK`/`TDI`
+    (49.98 / 50.33), `CBUS2`–`CBUS0`, `T_RV_JTAG_TDO`/`TMS` (53.03 / 53.53, down at x 92.6 / 92.25
+    to y 56.0 / 56.4, under R21).
+  - SD series resistors in two staggered columns, rows 0.8 mm apart: R54 (CS), R52 (SCLK),
+    R50 (DET) at x 92.8; R53 (DI), R51 (D0) at x 95.9.
+  - CBUS pull-ups R23 / R22 / R21 stacked at x 95.5, y 51.9–55.1, between the TDI and TDO rows;
+    VCCIO ends joined, one via at (97.15, 53.5).
+  - `T_CLK12M` now runs straight out of pin 54 along y 54.03 to its lane at x 91.75, and TESTN
+    (pin 53) runs under it into R27, moved to (89.4, 55.3) with its VCCIO via at (91.0, 55.3).
+    TMS runs 0.3 mm beside the clock for about 6 mm.
+  - Channel (F.Cu, 0.4 mm pitch, west → east): TMS 100.7, TDO 101.1, TDI 101.5, TCK 101.9,
+    DET 102.3, D0 102.7, SCLK 103.1, DI 103.5, CS 103.9, TXD 104.3, RXD 104.7. Below C66 the nine
+    RV JTAG / SD lines jog 0.6 mm west (staggered 0.15 mm, y 59.6–61.4). C66's GND via moved
+    above its pad to (100.0, 57.6).
+  - `BTNUSR1`: R35 / C42 moved out of the channel top to (101.0, 40.6) / (101.0, 42.2); its B.Cu
+    now runs up x 102.775 to a via at (102.775, 42.9) above the RXD row, then F.Cu to C42.1, R35.2
+    and SW2.1.
+  - RV JTAG: west at y 86.75 / 87.25 / 87.75 into U7 pins 19 / 18 / 17, TCK at y 88.25 and
+    diagonally into the inner end of bottom-row pin 16 (clear of pin 15's GND via). C57's GND via
+    moved beside its pad to (96.5, 86.0).
+  - `RXD`/`TXD`: vias at (105.0, 63.0) / (104.3, 62.4), B.Cu west at y 63.0 / 62.4 under the channel,
+    U10 and TP16, down x 89.6 / 89.0 east of `T_CLK12M`'s via, west at y 65.2 / 64.6, north on
+    x 86.95 / 86.3 to vias in the C59/C63 gap at (86.95, 76.28) / (86.3, 76.75), F.Cu into U7
+    pins 38 / 39. Every B.Cu run over VCCIO.
+  - SD ends in the channel at y 89.0 (x 101.7–103.3) until the J3 corner is done (next item); DRC
+    lists these 5 ends as `track_dangling`.
+  - Silkscreen references of R53, R22 and C42 hidden (they overlapped).
+  - Left free for the J5 / `RESET` step: B.Cu east of the RXD via (x ≥ 105.55) for the J5 lines,
+    F.Cu at x ≥ 105.55 for `RESET` → SW1 (e.g. straight up x 105.88 into SW1.1). U10's pins 1
+    (GND) and 3/4 (VCCIO, with C66.1) still have no vias: keep them above y 61.9, clear of the
+    RXD/TXD rows.
+- [ ] **Placement / routing: J3 corner** (SD into J3, U14, the pull-ups R12–R15 and R47–R49,
+      C14 / C68 / C70). The lines arrive from the channel in J3's pin order (DET, D0, SCLK, DI, CS =
+      J3 pins 9, 7, 5, 3, 2), so the fan to J3 is planar. U14 is the hard part: with four lines
+      passing it, only three can reach a TVS pin on F.Cu. Idea (unchecked): U14 rotated 180° at
+      about (101.0, 94.3) with the current pin map; D0 passes west and touches pin 6, SCLK runs
+      through the 0.95 mm gap under U14's body and touches pin 4's inner end, CS passes east and
+      touches pin 1, DI touches pin 3 from above and hops under the body on B.Cu (2 vias). Pin 2's
+      GND via between pin 2 and CS, pin 5's VCCIO via and C70 west of pin 5. Pull-ups: R47 west of
+      DET, R48 (DAT1) in the pocket between the DET and D0 drops, R49 (DAT2) east of CS; R12–R15
+      where a line has a free side, otherwise off the line by a short B.Cu hop (10 kΩ, length
+      does not matter).
+- [x] **Routing, U1 right side pins 51–59:** plan them as a group (done 2026-10-25, see "Routing:
+      U1's right side and the eastern channel"). Their resistors to the right
       are not in pin order, so several nets must cross:
   - **TESTN** (pin 53 → R27.1 at 92.675 / 56.5) is cut off by `T_CLK12M` (pin 54 → lane x 91.75
     → R36.2, routed in `5eb0246`): the clock pin sits above TESTN's, but R36 sits below R27.
     TESTN is a static configuration pin: give it a via and a short B.Cu hop under the clock, or
-    move R27 to a spot on TESTN's side.
+    move R27 to a spot on TESTN's side. Done: the clock now leaves pin 54 straight east, and R27
+    moved to TESTN's side, under it.
   - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) goes down across the rows of pins 55/56, which
     since Swap 5 carry `T_RV_JTAG_TMS`/`TDO` east into the channel: R21 moves above (east-half
-    plan). R56/R57 (`T_DBG1`/`T_DBG2`) are no longer here.
+    plan). R56/R57 (`T_DBG1`/`T_DBG2`) are no longer here. Done: R21–R23 sit between the TDI
+    and TDO rows.
   - **Corner pins 51/52** (since Swap 2 `T_DBG0` / `BTNUSR1`): routed 2026-10-24. `T_DBG0` from
     pin 51 down between C15's pads at x 86.25, a 45° jog to x 86.0 between C38's pads and its two
     vias, into R55.1 (87.5 / 63.675), no via (10.4 mm). `BTNUSR1` from pin 52 to a via in the
     pocket at (87.17, 55.6), B.Cu along y 56.4 above TP2 and up x 102.775 to a via at
     (102.775, 45.4), F.Cu to C42.1 and on to SW2.1, plus R35.2 → SW2.1 (SW2's pads are SMD, so
-    B.Cu cannot end on them). Still open in the J5 group: R55.2 → J5.1.
+    B.Cu cannot end on them); since 2026-10-25 the via is at (102.775, 42.9), with R35/C42 moved
+    above the channel. Still open in the J5 group: R55.2 → J5.1.
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net; since Swap 2): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1,
       32 GPIOB_TXP04 = T_A15, 33 GPIOB_TXN04 = T_A0, 35 GPIOB_TXP07 = T_A14,
