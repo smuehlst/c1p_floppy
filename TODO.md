@@ -526,9 +526,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     about 0.1 pF/mm (0.2 mm over 0.21 mm prepreg) → ~6–7 pF of trace plus ~2 pF of vias and the
     pads of TP13/R41/R43, well under the 25 pF SPI limit.
 - [ ] **Routing:** `RESET`'s other legs: SW1 (right edge, (105.88, 55.9)) and U9/TP12 (bottom
-      left, ~(61–63, 103)). Since J5 moved to the top right (2026-10-25) nothing else needs the
-      east edge: e.g. B.Cu from R42's via (95.3, 75.2) east under the channel, a via at
-      x ≈ 105.88, F.Cu straight up into SW1 pin 1 (keep 0.525 mm from RXD's via at (105.0, 63.0)).
+      left, ~(61–63, 103)). SW1 leg done 2026-10-25: B.Cu from R42's via (95.3, 75.2) east along
+      y 75.2 under the channel, a via at (105.88, 75.2), F.Cu straight up x 105.88 into SW1 pin 1
+      (0.88 mm from RXD's via; 30 mm, no new copper near other nets). Still open: U9/TP12.
 - [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via).
 - [x] **Routing:** U1's top-right corner (2026-10-24, after Swap 5; DRC clean, smallest
@@ -595,7 +595,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     pins 38 / 39. Every B.Cu run over VCCIO.
   - SD continues from the channel's end at y 89.0 (x 101.7–103.3) into the J3 corner (next item).
   - Silkscreen references of R53, R22 and C42 hidden (they overlapped).
-  - Left free for `RESET` → SW1: F.Cu at x ≥ 105.55 (e.g. straight up x 105.88 into SW1.1). U10's pins 1
+  - `RESET` → SW1 routed 2026-10-25 along the east edge (see the `RESET` item). U10's pins 1
     (GND) and 3/4 (VCCIO, with C66.1) still have no vias: keep them above y 61.9, clear of the
     RXD/TXD rows.
 - [x] **Placement / routing: J3 corner** (2026-10-25; DRC clean, smallest clearance 0.175 mm,
