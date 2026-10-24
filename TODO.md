@@ -449,11 +449,12 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - **CBUS0** (pin 57 → R21.1 at 90.925 / 54.75) has to cross **T_DBG1** (pin 55 → R56.1 at
     94.175 / 53.5); **CBUS1** (pin 58 → R22) and **T_DBG2** (pin 56 → R57) go up while CBUS0
     goes down. Swapping resistor positions or one via per crossing.
-  - **Corner pins 51/52** (since Swap 2 `T_DBG0` / `BTNUSR1`; checked on a scratch copy, DRC
-    clean): `T_DBG0` from pin 51 down between C15's pads at x 86.25, a 45° jog to x 86.0 between
-    C38's pads and its two vias, into R55.1 (87.5 / 63.675), no via. `BTNUSR1` from pin 52 to a
-    via in the pocket at (87.17, 55.6), B.Cu along y 56.4 above TP2 and up x 102.775 to a via at
-    C42.1 (102.775 / 45.4).
+  - **Corner pins 51/52** (since Swap 2 `T_DBG0` / `BTNUSR1`): routed 2026-10-24. `T_DBG0` from
+    pin 51 down between C15's pads at x 86.25, a 45° jog to x 86.0 between C38's pads and its two
+    vias, into R55.1 (87.5 / 63.675), no via (10.4 mm). `BTNUSR1` from pin 52 to a via in the
+    pocket at (87.17, 55.6), B.Cu along y 56.4 above TP2 and up x 102.775 to a via at
+    (102.775, 45.4), F.Cu to C42.1 and on to SW2.1, plus R35.2 → SW2.1 (SW2's pads are SMD, so
+    B.Cu cannot end on them). Still open in the J5 group: R55.2 → J5.1.
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net; since Swap 2): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1,
       32 GPIOB_TXP04 = T_A15, 33 GPIOB_TXN04 = T_A0, 35 GPIOB_TXP07 = T_A14,
