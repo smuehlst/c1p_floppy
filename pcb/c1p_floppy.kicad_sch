@@ -175,7 +175,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector:Conn_01x06_Pin"
+		(symbol "Connector:Conn_01x05_Pin"
 			(pin_names
 				(offset 1.016)
 				(hide yes)
@@ -191,8 +191,8 @@
 					)
 				)
 			)
-			(property "Value" "Conn_01x06_Pin"
-				(at 0 -10.16 0)
+			(property "Value" "Conn_01x05_Pin"
+				(at 0 -7.62 0)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -217,7 +217,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Generic connector, single row, 01x06, script generated"
+			(property "Description" "Generic connector, single row, 01x05, script generated"
 				(at 0 0 0)
 				(effects
 					(font
@@ -252,7 +252,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "Conn_01x06_Pin_1_1"
+			(symbol "Conn_01x05_Pin_1_1"
 				(rectangle
 					(start 0.8636 5.207)
 					(end 0 4.953)
@@ -300,17 +300,6 @@
 				(rectangle
 					(start 0.8636 -4.953)
 					(end 0 -5.207)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start 0.8636 -7.493)
-					(end 0 -7.747)
 					(stroke
 						(width 0.1524)
 						(type default)
@@ -370,18 +359,6 @@
 				(polyline
 					(pts
 						(xy 1.27 -5.08) (xy 0.8636 -5.08)
-					)
-					(stroke
-						(width 0.1524)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -7.62) (xy 0.8636 -7.62)
 					)
 					(stroke
 						(width 0.1524)
@@ -474,24 +451,6 @@
 						)
 					)
 					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -7.62 180)
-					(length 3.81)
-					(name "Pin_6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -12908,6 +12867,10 @@
 		(uuid "fffae56f-28ee-4880-8387-b319cc0c03f2")
 	)
 	(no_connect
+		(at 154.94 161.29)
+		(uuid "e5e400bb-d782-4819-837d-a82f3de68a9d")
+	)
+	(no_connect
 		(at 511.81 72.39)
 		(uuid "0b3eed84-121b-4fff-8df2-7d93f3c10f4d")
 	)
@@ -17905,16 +17868,6 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 161.29) (xy 158.75 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a292c45f-62ba-42c1-a5d0-73103f2832a1")
-	)
-	(wire
-		(pts
 			(xy 481.33 189.23) (xy 490.22 189.23)
 		)
 		(stroke
@@ -20995,36 +20948,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 267.97) (xy 223.52 262.89)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "037c685c-490c-472e-b38e-b313c674728f")
-	)
-	(wire
-		(pts
-			(xy 223.52 275.59) (xy 223.52 281.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05169997-b6f7-49dc-8f57-85c4b50530a5")
-	)
-	(wire
-		(pts
-			(xy 223.52 281.94) (xy 228.6 281.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d86c4a54-3c5a-4fd8-987d-138ea40cb19b")
-	)
-	(wire
-		(pts
 			(xy 215.9 267.97) (xy 215.9 262.89)
 		)
 		(stroke
@@ -22813,16 +22736,6 @@
 		)
 		(uuid "81018301-d23d-45dc-9b4c-9449d1cd1c5f")
 	)
-	(label "T_DBG0"
-		(at 158.75 161.29 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "81aa91bc-91d3-4db7-861c-f3c863006734")
-	)
 	(label "CSI"
 		(at 35.56 228.6 0)
 		(effects
@@ -22953,7 +22866,7 @@
 		)
 		(uuid "8c7eb4a6-f6e1-4761-98ca-beca17d835eb")
 	)
-	(label "T_DBG1"
+	(label "T_DBG2"
 		(at 158.75 237.49 0)
 		(effects
 			(font
@@ -23713,7 +23626,7 @@
 		)
 		(uuid "ece63700-f61e-4ee0-81d4-adf26cfbd388")
 	)
-	(label "T_DBG2"
+	(label "T_DBG1"
 		(at 158.75 241.3 0)
 		(effects
 			(font
@@ -23983,7 +23896,7 @@
 		)
 		(uuid "222b1971-03f3-49ca-8df6-918ac8d1c45d")
 	)
-	(label "T_DBG3"
+	(label "T_DBG4"
 		(at 158.75 229.87 0)
 		(effects
 			(font
@@ -23993,7 +23906,7 @@
 		)
 		(uuid "042ec20d-77c0-4e93-9a77-d52fdcfc36fd")
 	)
-	(label "T_DBG4"
+	(label "T_DBG3"
 		(at 158.75 233.68 0)
 		(effects
 			(font
@@ -24002,16 +23915,6 @@
 			(justify left bottom)
 		)
 		(uuid "39b4161e-a514-4cf7-9885-605ef9b0b1e5")
-	)
-	(label "T_DBG0"
-		(at 223.52 262.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d4cf7faf-6a53-4203-8a61-d30ffd210d5e")
 	)
 	(label "T_DBG1"
 		(at 215.9 262.89 90)
@@ -46501,103 +46404,6 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 223.52 271.78 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "59fc4194-46d8-4581-8f8e-6516fda3a78f")
-		(property "Reference" "R55"
-			(at 226.06 270.51 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "33"
-			(at 226.06 273.05 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "UNI-ROYAL"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "0603WAF330JT5E"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C23140"
-			(at 223.52 271.78 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "33ef5546-27cf-4880-bd88-df156d63a10b")
-		)
-		(pin "2"
-			(uuid "8c4482a8-7ff7-4476-b8a9-a5a7de414098")
-		)
-		(instances
-			(project "c1p_floppy"
-				(path "/8705d667-ba14-4cda-b869-479c63c278fe"
-					(reference "R55")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
 		(at 215.9 271.78 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -46985,8 +46791,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x06_Pin")
-		(at 233.68 287.02 0)
+		(lib_id "Connector:Conn_01x05_Pin")
+		(at 233.68 289.56 0)
 		(mirror y)
 		(unit 1)
 		(exclude_from_sim no)
@@ -46995,15 +46801,15 @@
 		(dnp no)
 		(uuid "10bf97f2-642e-4a01-a58a-604a16936bb4")
 		(property "Reference" "J5"
-			(at 233.68 279.4 0)
+			(at 233.68 281.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "Conn_01x06_Pin"
-			(at 229.87 297.18 0)
+		(property "Value" "Conn_01x05_Pin"
+			(at 229.87 299.72 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -47011,8 +46817,8 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
-			(at 233.68 287.02 0)
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
+			(at 233.68 289.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -47021,7 +46827,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 233.68 287.02 0)
+			(at 233.68 289.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -47029,8 +46835,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Generic connector, single row, 01x06, script generated"
-			(at 233.68 287.02 0)
+		(property "Description" "Generic connector, single row, 01x05, script generated"
+			(at 233.68 289.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -47038,8 +46844,8 @@
 				(hide yes)
 			)
 		)
-		(property "Comment" "FPGA debug header: pins 1-5 T_DBG0-T_DBG4 through R55-R59 (33 R), pin 6 GND. Hand-soldered, no LCSC part"
-			(at 233.68 287.02 0)
+		(property "Comment" "FPGA debug header: pins 1-4 T_DBG1-T_DBG4 through R56-R59 (33 R), pin 5 GND. Hand-soldered, no LCSC part"
+			(at 233.68 289.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -47061,9 +46867,6 @@
 		)
 		(pin "5"
 			(uuid "ed887508-004f-4fdb-aba9-619bf1e9ddcf")
-		)
-		(pin "6"
-			(uuid "15c8e9a2-21f0-431a-b55d-f22fde3d16ac")
 		)
 		(instances
 			(project "c1p_floppy"

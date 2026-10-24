@@ -47,7 +47,7 @@ is on. This is the single most important convention here:
   `C1P_PHI2`, `C1P_RW`, `C1P_IRQ_N`, `C1P_NMI_N`, `C1P_DD_N`).
 - **`T_*`** — the same signals on the 3.3 V FPGA (Trion) side (`T_A*`, `T_D*`, `T_PHI2`, `T_RW`),
   the FPGA's bus controls (`T_DD`, `T_OE_N`, `T_IRQ`, `T_NMI`) and FPGA-only peripherals
-  (`T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_CLK12M`, `T_DBG0`–`T_DBG4`).
+  (`T_SD_*`, `T_RV_JTAG_*`, `T_USER_LED_*`, `T_CLK12M`, `T_DBG1`–`T_DBG4`).
 - Bare names — power (`VIN_C1P`, `VIN_BENCH`, `VIN`, `+5V`, `VCC`, `VCCIO`, `VCCIO_EN`, `VBUS`,
   `VCORE`, `VPLL`, `VPHY`, `GND`), FPGA configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `SS_N`,
   `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
@@ -137,8 +137,9 @@ Functional blocks, by designator:
   on the OSI 600 from below, its receptacles on top are probe points; pin numbers are those of
   the 600's J1.
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
-  USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×6 FPGA debug header (`T_DBG0`–`T_DBG4`
-  from the spare U1 pins 51, 79, 80, 77, 78 through 33 Ω R55–R59, pin 6 GND).
+  USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×5 FPGA debug header (`T_DBG1`–`T_DBG4`
+  from the spare U1 pins 80, 79, 78, 77 through 33 Ω R56–R59, pin 5 GND; U1 pin 51 is unused, R55 is
+  gone).
 - **D3** CDONE (yellow, driven by Q4), **D4** NSTATUS error (red), **D5/D6** user LEDs (yellow,
   driven by Q6/Q7: BSS138 with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
@@ -188,7 +189,7 @@ Functional blocks, by designator:
   1–16 face down, USB pins 7/8 straight above U13 and J2; x 85.0–86.35 stays free for the pair),
   converters U2/U3 at y 100 bottom left (input cap, catch diode and inductor in one row above each
   IC, output cap above the inductor) with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
-  bottom edge, SW1/SW2 and J5 at the right edge. All parts are on F.Cu (one-sided assembly). Reference
+  bottom edge, SW1/SW2 at the right edge, J5 at the top right (100, 27.6) next to R56–R59. All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
   hidden and only the F.Fab one remains. DRC: no errors, 2 silkscreen warnings (J2's outline
   crosses the edge by design).

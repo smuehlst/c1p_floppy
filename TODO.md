@@ -152,8 +152,8 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       half of the 74LS138/7404/74LS138/74LS139 row (y ≈ 103.5 to the bottom edge; under the
       converters, U9/D2, J2 and J3). Positions from `OSISuperboard-Components.jpg` (scale from J1's
       pin pitch, about ±2 mm). THT leads there, trimmed after soldering as usual (≤ 1.5 mm with
-      the fillet): TP2 (over a 74125), J5 (its tails ≈ 2 mm beside the 8T28 column at the right
-      edge), TP8 (next to a 7475); J2's 0.6 mm shell tabs over a 74LS138 end inside the 1.6 mm
+      the fillet): TP2 (over a 74125), J5 (since 2026-10-25 at the top right, x 100, just
+      east of the chip column that ends at x ≈ 98), TP8 (next to a 7475); J2's 0.6 mm shell tabs over a 74LS138 end inside the 1.6 mm
       board. The 6502 and the 8T28 column stay outside the right edge; the 2114 rows start about
       1.5–2 cm beyond the bottom edge.
 - [ ] **Clearance: 600 disc capacitors** standing between the chip columns (two under the board
@@ -264,18 +264,29 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       1.50 × 1.90 mm pads at ±1.00 mm and 1.80 × 1.90 mm pads with 0.60 × 1.30 mm plated slots at
       ±3.50 mm, PCB edge 1.45 mm beyond that row, connector front 0.70 mm past the edge
       (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
-- [x] **Spare FPGA pins** (2026-10-22): brought out to the debug header **J5** (1×6, 2.54 mm,
+- [x] **Spare FPGA pins** (2026-10-22, changed 2026-10-25, see below): brought out to the debug header **J5** (1×6, 2.54 mm,
       `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 51 (GPIOB_CLKP0;
       pin 37 until Swap 2) = `T_DBG0`, 79 (GPIOR_77_PLLIN1) = `T_DBG1`, 80 (GPIOR_76_PLLIN0) =
       `T_DBG2` (pins 55/56 until Swap 5), 77
       (GPIOR_79_EXTFB1_CDI30) = `T_DBG3`, 78 (GPIOR_78_EXTFB0_CDI31) = `T_DBG4`, each through a
       33 Ω series resistor R55–R59 (0603, LCSC C23140) to J5 pins 1–5; J5 pin 6 = GND. Pin 27
       (REF_RES) stays floating while no LVDS is used.
-- [ ] **PCB:** place R55–R59 next to U1's pins (source termination for fast edges into probe
+      **2026-10-25:** `T_DBG0` and R55 removed, J5 is now 1×5 (`Conn_01x05_Pin`,
+      `PinHeader_1x05_P2.54mm_Vertical`): pins 1–4 = `T_DBG1`–`T_DBG4` through R56–R59, pin 5 =
+      GND; U1 pin 51 has a no-connect flag. Reason: J5 moved from the right edge to the top right
+      next to R56–R59, which frees the east edge for `RESET` → SW1; pin 51 sits at U1's opposite
+      corner and its line would have had to cross the channel. With Swap 6 (below) the U1 pins are
+      80 = `T_DBG1`, 79 = `T_DBG2`, 78 = `T_DBG3`, 77 = `T_DBG4`.
+- [x] **PCB:** place R55–R59 next to U1's pins (source termination for fast edges into probe
       leads), J5 where a logic-analyzer clip or Dupont lead reaches it with the board plugged in.
-- [ ] **Gateware / Interface Designer:** `T_DBG0`–`T_DBG4` are unassigned so far;
+      Done 2026-10-25: R56–R59 stacked at x 93, 9–12 mm of track from pins 77–80; J5 at
+      (100, 27.6) vertical, pins pointing up at the top edge, four F.Cu traces without vias.
+- [ ] **Mechanical / first fit:** J5 sits at x 98.7–101.3 (courtyard), the chip column under the
+      board ends at x ≈ 98 (±2 mm from the photo): check that J5's trimmed tails clear those
+      chips, and that a clip reaches J5 with the board plugged in (top edge toward the keyboard).
+- [ ] **Gateware / Interface Designer:** `T_DBG1`–`T_DBG4` are unassigned so far;
       `fpga/tools/pincheck.py` lists them as unused `T_` nets until the design drives them.
-      `T_DBG0` (pin 51, GPIOB_CLKP0) is a bank-B pin and counts toward the 16 bank-B outputs.
+      Leave U1 pin 51 (GPIOB_CLKP0) unassigned.
 - [x] **Passive size** (2026-10-21, for machine assembly): resistors, capacitors up to 4.7 µF,
       LEDs D3–D6 and ferrites L3/L4 in 0603; the 10 µF C11, C15, C16, C67, C68 in 0805
       (DC-bias derating); the 22/47 µF converter capacitors C2, C4, C5, C45, C46 stay 1206.
@@ -515,8 +526,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     about 0.1 pF/mm (0.2 mm over 0.21 mm prepreg) → ~6–7 pF of trace plus ~2 pF of vias and the
     pads of TP13/R41/R43, well under the 25 pF SPI limit.
 - [ ] **Routing:** `RESET`'s other legs: SW1 (right edge, (105.88, 55.9)) and U9/TP12 (bottom
-      left, ~(61–63, 103)). Plan the SW1 leg together with the J5 lines (R55–R59 → J5); keep the
-      strip east of x 99.4 for those and the RV JTAG lines.
+      left, ~(61–63, 103)). Since J5 moved to the top right (2026-10-25) nothing else needs the
+      east edge: e.g. B.Cu from R42's via (95.3, 75.2) east under the channel, a via at
+      x ≈ 105.88, F.Cu straight up into SW1 pin 1 (keep 0.525 mm from RXD's via at (105.0, 63.0)).
 - [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via).
 - [x] **Routing:** U1's top-right corner (2026-10-24, after Swap 5; DRC clean, smallest
@@ -540,16 +552,15 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     RXD/TXD peel off west at y ≈ 64 on B.Cu (under the other two groups) to the column kept
     free at U7's top row; RV JTAG turns west into U7's right side; SD continues to the bottom
     right.
-  - J5 lines (R55, R56–R59 → J5) on B.Cu under the channel and under SW2/SW1 (east of
-    `BTNUSR1`'s B.Cu at x 102.8), straight into J5's through-hole pads; J5.1 on F.Cu from R55
-    and down to B.Cu west of the channel.
-  - `RESET` → SW1: B.Cu from R42 east under the channel, via at x ≈ 105.3, F.Cu north into
-    SW1 pin 1 (over the J5 lines).
+  - J5 lines: obsolete since 2026-10-25 — J5 moved to the top right next to R56–R59 and
+    `T_DBG0`/R55 were removed (see "Spare FPGA pins").
+  - `RESET` → SW1: B.Cu from R42 east under the channel, via at x ≈ 105.88, F.Cu north into
+    SW1 pin 1.
   - U1's right side and the channel: done 2026-10-25 (item below). The CBUS pull-ups ended up
     between the TDI and TDO rows instead of above the RV JTAG rows.
   - Rejected: RXD/TXD ↔ `T_DBG1`/`T_DBG2` (on pins 55/56 their way south runs into the
     `T_CLK12M` loop, R27/R36, U10 and C66; U10 and C66 leave 0.3 mm).
-  - Order: U1's right side and the channel (RXD/TXD, SD, RV JTAG), then J5 and `RESET` → SW1.
+  - Order: U1's right side and the channel (RXD/TXD, SD, RV JTAG), then `RESET` → SW1.
 - [x] **Routing:** U1's right side and the eastern channel (2026-10-25; DRC clean except the 5 open
       SD ends below, smallest clearance 0.150 mm = the net-class clearance, at the 0.5 mm-pitch pin
       escapes and where TDO/TMS turn down side by side). All right-side signals on F.Cu, nested in
@@ -584,8 +595,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     pins 38 / 39. Every B.Cu run over VCCIO.
   - SD continues from the channel's end at y 89.0 (x 101.7–103.3) into the J3 corner (next item).
   - Silkscreen references of R53, R22 and C42 hidden (they overlapped).
-  - Left free for the J5 / `RESET` step: B.Cu east of the RXD via (x ≥ 105.55) for the J5 lines,
-    F.Cu at x ≥ 105.55 for `RESET` → SW1 (e.g. straight up x 105.88 into SW1.1). U10's pins 1
+  - Left free for `RESET` → SW1: F.Cu at x ≥ 105.55 (e.g. straight up x 105.88 into SW1.1). U10's pins 1
     (GND) and 3/4 (VCCIO, with C66.1) still have no vias: keep them above y 61.9, clear of the
     RXD/TXD rows.
 - [x] **Placement / routing: J3 corner** (2026-10-25; DRC clean, smallest clearance 0.175 mm,
@@ -628,7 +638,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     pocket at (87.17, 55.6), B.Cu along y 56.4 above TP2 and up x 102.775 to a via at
     (102.775, 45.4), F.Cu to C42.1 and on to SW2.1, plus R35.2 → SW2.1 (SW2's pads are SMD, so
     B.Cu cannot end on them); since 2026-10-25 the via is at (102.775, 42.9), with R35/C42 moved
-    above the channel. Still open in the J5 group: R55.2 → J5.1.
+    above the channel. `T_DBG0` and its track were removed on 2026-10-25 (pin 51 unused).
 - [x] **Gateware / Interface Designer (`fpga/`):** the address bus on U1 bank B is now
       (pin, GPIO = net; since Swap 2): 29 GPIOB_TXP01 = T_A2, 30 GPIOB_TXN01 = T_A1,
       32 GPIOB_TXP04 = T_A15, 33 GPIOB_TXN04 = T_A0, 35 GPIOB_TXP07 = T_A14,
@@ -703,6 +713,14 @@ fine within these rules:
       `c1p_floppy.peri.xml`: 6 instances moved with the Interface Designer API (`t_dbg*` are not
       in the design yet); compile passes with timing met (worst slack +1.05 ns), `pincheck.py`
       0 mismatches.
+- [x] **Swap 6** (2026-10-25, for J5's pin order): the `T_DBG` lines reach R56–R59 in pin order
+      80, 79, 78, 77, so `T_DBG1` ↔ `T_DBG2` and `T_DBG3` ↔ `T_DBG4` swapped at U1: 80 = `T_DBG1`,
+      79 = `T_DBG2`, 78 = `T_DBG3`, 77 = `T_DBG4`, and J5 pins 1–4 read `T_DBG1`–`T_DBG4` without
+      crossings. Done together with removing `T_DBG0`/R55 and J5 → 1×5. Schematic: 4 labels at U1,
+      `T_DBG0` labels, R55 and its wires removed, no-connect on pin 51, J5 symbol `Conn_01x05_Pin`
+      (netlist diff: only these changes; ERC unchanged, 6 excluded, 0 active). Board: pad nets,
+      R56↔R57 and R58↔R59 traded places so each sits on its existing trace, J5 replaced; DRC with
+      parity clean. No gateware change (the `T_DBG` pins are not in `c1p_floppy.peri.xml`).
 
 ## Follow-ups from earlier fixes (outside the schematic)
 
