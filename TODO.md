@@ -789,6 +789,14 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       field and corrects rotations to JLCPCB's conventions (per-part override: field
       `FT Rotation Offset`). Writes into `pcb/production/` (ignored); its settings
       `pcb/fabrication-toolkit-options.json` are tracked (auto zone fill and auto rotation on).
+      The zip is named `${TITLE}_${REVISION}.zip` since the board has a title block
+      (`C1P_Floppy_Disk_Emulator_and_RAM_Extension_1.0.zip`). The plugin (`process.py`,
+      `generate_gerber()`) overrides the board's mask settings before plotting (expansion 0.05 mm,
+      mask-to-copper clearance 0.005 mm, minimum mask width 0) and does not restore them
+      (`settings = original_settings` only rebinds a name), so a run leaves the board dirty and a
+      save writes `solder_mask_to_copper_clearance: 0.005` to `.kicad_pro`. Committed that value
+      on 2026-10-25 so runs leave no diff (a DRC-only setting; DRC clean). The mask Gerbers are
+      unaffected (identical to a `kicad-cli` export with expansion 0).
       First run checked 2026-10-25:
   - Zip: 4 copper layers, masks, paste, silkscreen, outline, PTH/NPTH drill with maps. Geometry
     identical to a `kicad-cli` export of the committed board, except the silkscreen, from which
