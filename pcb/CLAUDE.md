@@ -180,12 +180,17 @@ Functional blocks, by designator:
   purpose; KiCad reports these as `footprint_link_issues` when the check is enabled),
   `single_global_label` and `simulation_model_issue` (no findings). The pin conflict matrix is
   KiCad's default.
-- **PCB:** footprints imported with "Update PCB from Schematic" (`c0e61d2`) and given a scripted
-  **initial placement** (2026-10-22), not routed yet. Fixed positions follow `../TODO.md`
+- **PCB: placed and fully routed** (2026-10-25). DRC: no errors, 0 unconnected items, schematic
+  parity clean; the only findings are 2 silkscreen warnings (J2's outline crosses the edge by
+  design). Clearances go down to the 0.15 mm net-class minimum at U1's 0.5 mm-pitch pins. Every
+  routing step is recorded in `../TODO.md` (sections "PCB layout: …") with its coordinates and the
+  reason for the chosen path; read the relevant item before moving a part or track there. FPGA
+  pins were swapped for routing (Swaps 1–6, same file). What remains before ordering is the
+  finishing list in `../TODO.md` (teardrops on vias and THT pads, final DRC, fabrication outputs).
+  Placement basis: footprints imported with "Update PCB from Schematic" (`c0e61d2`), scripted
+  initial placement (2026-10-22), then adjusted per routing step. Fixed positions follow `../TODO.md`
   ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
-  other parts sit next to the pins they serve. Free channels are left for J1 → U11/U6
-  (x 51.3–55.6), U11 → U1's data/control pins (x 65.4–68.6, y 37–48.3) and U6 → U1's address
-  pins (band y 62.5–70 under U1). On the 80 × 90 mm outline: U7 at (86.175, 84) turned 90° (pins
+  other parts sit next to the pins they serve. On the 80 × 90 mm outline: U7 at (86.175, 84) turned 90° (pins
   1–16 face down, USB pins 7/8 straight above U13 and J2; x 85.0–86.35 stays free for the pair),
   converters U2/U3 at y 100 bottom left (input cap, catch diode and inductor in one row above each
   IC, output cap above the inductor) with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
@@ -199,8 +204,11 @@ Functional blocks, by designator:
   x 30.48–60.5 / y 87.5–114.13 (converters U2/U3, U12, D8/J4, TP3), and a `VCC`
   island under U1's body (x 72.07–82.87, y 44.13–54.93: 1.6 mm inside the body edge, so U1's VCCIO
   pins get their vias in the VCCIO ring under the body edge). All zones: 0.3 mm clearance, 0.25 mm
-  minimum width, thermal reliefs 0.5 / 0.5 mm. VCC reaches the island as a wide track from L1/C2;
-  VCORE, VPHY and VPLL are tracks, not planes. The unfinished placement
+  minimum width, thermal reliefs 0.5 / 0.5 mm. VCC reaches the island as a 1 mm trunk from L1/C2
+  (F.Cu to TP6, then B.Cu); outside the island VCC is tracks (a B.Cu sense branch to R3, U12, U9).
+  VCORE, VPHY and VPLL are tracks, not planes. B.Cu signals reference In2.Cu, so a B.Cu run stays
+  over one In2 area (boundaries x 60.5, y 87.5 and the VCC island's edge; one documented exception,
+  the static `CDONE`). The unfinished placement
   from before the schematic review is in `git show 8d72e21:c1p_floppy.kicad_pcb` (project then
   at the repository root).
 - **`../TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin
@@ -226,6 +234,13 @@ Functional blocks, by designator:
   old `.kicad_pro` back later, so a `.kicad_pro` change nobody made is that, not a pending edit.
 - Board scripts via KiCad's Python API: `pcbnew.SaveBoard()` also rewrites the `.kicad_pro` next
   to the board. Run them on a scratch copy of the whole project and copy back only the board.
+  Refill the zones before saving (`pcbnew.ZONE_FILLER(board).Fill(board.Zones())`). Check every
+  board edit with `kicad-cli pcb drc --format json --schematic-parity` (the 2 J2 silkscreen
+  warnings are the only accepted findings; `unconnected_items` lists what is still open) and render
+  the area (`kicad-cli pcb export pdf --layers F.Cu,B.Cu,F.Courtyard,Edge.Cuts --mode-single`,
+  then `pdftoppm`). Before copying back, make sure no Pcbnew has the board open
+  (`~c1p_floppy.kicad_pcb.lck`) and the board is unchanged since the copy (`git diff --quiet`);
+  the KiCad project manager alone does not touch the board.
 - `t20_pinout-c1p_floppy.ods` is a working copy of the Efinix T20 pinout table with a bank-colour
   legend. It covers the **FBGA169** package, while this board uses the **Q100** package, so it is
   a bank-planning reference, not an authoritative pin map for this design.

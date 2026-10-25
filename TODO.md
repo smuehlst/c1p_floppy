@@ -601,6 +601,17 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       unchanged: anode down to R29, R29's VCCIO via above it. GND vias for the sources of Q4/Q6/Q7
       (Q4's between T_OE_N and CDONE's B.Cu run) and for R60/R61. D3/D5/D6 now show their cathode
       mark on the right, D4 on the left.
+- [x] **Routing: remaining plane stubs** (2026-10-25). The board is now fully routed: DRC no errors,
+      0 unconnected items, schematic parity clean (only the 2 known J2 silkscreen warnings).
+      Smallest clearance of these stubs 0.169 mm (R37's GND stub to `T_NMI`).
+  - GND vias beside the sources of Q1/Q2/Q3 and at R37/R38/R39 (R37's between `T_NMI` and
+    `T_DD`, Q1's 0.3 mm below `C1P_NMI_N`).
+  - C41's GND (over the B.Cu JTAG lanes): a track to C55's GND via instead of a via of its own.
+  - J2: GND pin 5 tracked to the shell's THT tab; the inner SMD shell pads (x 85.0 / 87.0) tied
+    to the outer ones (83.1 / 88.9), whose THT tabs reach the GND plane.
+  - U10: GND via left of pin 1; VCCIO pins 3/4 joined, one via; all above y 61.9.
+  - SW1/SW2 GND vias east of the pads; R40, R25, R24 VCCIO vias (R24's between the B.Cu lanes
+    x 78.75 and 80.35).
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
       C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
@@ -674,8 +685,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - SD continues from the channel's end at y 89.0 (x 101.7–103.3) into the J3 corner (next item).
   - Silkscreen references of R53, R22 and C42 hidden (they overlapped).
   - `RESET` → SW1 routed 2026-10-25 along the east edge (see the `RESET` item). U10's pins 1
-    (GND) and 3/4 (VCCIO, with C66.1) still have no vias: keep them above y 61.9, clear of the
-    RXD/TXD rows.
+    (GND) and 3/4 (VCCIO, with C66.1) got their vias on 2026-10-25 (see "Routing: remaining
+    plane stubs"), above y 61.9.
 - [x] **Placement / routing: J3 corner** (2026-10-25; DRC clean, smallest clearance 0.175 mm,
       DI's lower via to U14 pin 1). The SD lines arrive from the channel in J3's pin order (DET, D0,
       SCLK, DI, CS = J3 pins 9, 7, 5, 3, 2) and fan out without crossings. With four lines passing
