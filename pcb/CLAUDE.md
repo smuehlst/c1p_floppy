@@ -200,7 +200,10 @@ Functional blocks, by designator:
   IC, output cap above the inductor) with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
   bottom edge, SW1/SW2 at the right edge, J5 at the top right (100, 27.6) next to R56–R59. All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
-  hidden and only the F.Fab one remains.
+  hidden and only the F.Fab one remains. The board text `C1P Floppy  Rev ${REVISION}` (bottom
+  edge) takes the revision from the board's title block; the schematic has its own title block,
+  so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema).
+  `JLCJLCJLCJLC` below U1 is where JLCPCB prints its order number.
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
   by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–87.5
   (J1, the translators' 5 V pins 7/18, F1/D7; boundary through the middle of U11/U6), `VIN`

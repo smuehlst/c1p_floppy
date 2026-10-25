@@ -7,6 +7,13 @@
 		(legacy_teardrops no)
 	)
 	(paper "A5")
+	(title_block
+		(title "C1P Floppy Disk Emulator and RAM Extension")
+		(date "2026-10-21")
+		(rev "1.0")
+		(company "Stephan Mühlstrasser")
+		(comment 1 "Ohio Scientific Challenger 1P (OSI 600) expansion board, Efinix Trion T20Q100F3C4")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" power "GND.Cu")
@@ -41112,6 +41119,29 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "12d79af9-83f8-433c-9fae-dea5b88f6be8")
+	)
+	(gr_text "JLCJLCJLCJLC"
+		(at 77.2 67.4 0)
+		(layer "F.SilkS")
+		(uuid "1ba9adca-7758-4918-a587-5678aed2e7b4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "C1P Floppy  Rev ${REVISION}"
+		(at 37.2 111.85 0)
+		(layer "F.SilkS")
+		(uuid "46c95b0b-88ec-465f-a0a0-3b78303f3ac1")
+		(effects
+			(font
+				(size 1.5 1.5)
+				(thickness 0.2)
+			)
+			(justify left)
+		)
 	)
 	(segment
 		(start 83.31259 44.53)

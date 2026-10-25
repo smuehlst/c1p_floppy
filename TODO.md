@@ -799,6 +799,14 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - CPL: the same 155 parts, all top, at the footprint origins (J2/J3 within 0.2 mm of their pad
     centre). Rotated by the plugin: SOT-23 family 180° (Q1–Q7, U8, U9, U10, U12–U14), QFP / TSSOP
     / MSOP 270° (U1, U7, U6, U11, U2, U3).
+- [x] **Board identification** (2026-10-25): F.Silkscreen text `C1P Floppy  Rev ${REVISION}`
+      (1.5 / 0.2 mm) along the bottom edge between J4 and J2 (x 37.2–61.3, y 110.6–113.1); the
+      revision comes from the board's title block, which now matches the schematic's (title, rev
+      1.0, date, company, comment). `JLCJLCJLCJLC` (1.0 mm) below U1 (x 71.9–82.5, y 67.4) marks
+      where JLCPCB prints its order number: choose "specify a location" for the order number when
+      ordering. New revision: change Rev in both title blocks (Pcbnew and Eeschema: File → Page
+      Settings), then rerun Fabrication Toolkit. Production files must be regenerated after this
+      change.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
