@@ -25391,7 +25391,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_USB:USB_Micro-B_Molex-105017-0001"
+		(property "Footprint" "c1p_floppy:USB_Micro-B_Molex-105017-0001"
 			(at 299.72 76.2 0)
 			(effects
 				(font

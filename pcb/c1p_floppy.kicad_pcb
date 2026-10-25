@@ -7682,7 +7682,7 @@
 			)
 		)
 	)
-	(footprint "Connector_USB:USB_Micro-B_Molex-105017-0001"
+	(footprint "c1p_floppy:USB_Micro-B_Molex-105017-0001"
 		(layer "F.Cu")
 		(uuid "24e1f6b1-f7e7-4679-a26c-6e25632b18b1")
 		(at 86 111.442)
@@ -7801,7 +7801,7 @@
 			(uuid "681b0bb6-57a3-430a-8a13-a8c16483d0dd")
 		)
 		(fp_line
-			(start -3.9 2.6375)
+			(start -3.9 2.477999)
 			(end -3.9 2.3875)
 			(stroke
 				(width 0.12)
@@ -7851,7 +7851,7 @@
 			(uuid "6b82df46-2b89-468a-8592-f44682883267")
 		)
 		(fp_line
-			(start 3.9 2.6375)
+			(start 3.9 2.477999)
 			(end 3.9 2.3875)
 			(stroke
 				(width 0.12)

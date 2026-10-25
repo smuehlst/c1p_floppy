@@ -157,7 +157,11 @@ Functional blocks, by designator:
   `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, 1.1 mm
   holes, 2.2 × 1.5 mm oval pads so a 0.3 mm track fits between two pins under the 0.28 mm
   PTH-pad-to-track rule) and `D_SOD-123FL_onsemi` (D1/D2/D7/D8, onsemi's recommended 1.34 × 1.80 mm land at
-  2.86 mm instead of KiCad's 1.1 × 1.1 mm `D_SOD-123F` pads). All other footprints come from stock KiCad libraries. The `footprints` entry in
+  2.86 mm instead of KiCad's 1.1 × 1.1 mm `D_SOD-123F` pads) and `USB_Micro-B_Molex-105017-0001`
+  (J2, a copy of the stock footprint whose two board-edge silkscreen marks are shortened to end
+  0.15 mm inside the edge; the stock ones crossed it and gave 2 DRC warnings). Editing a footprint
+  only on the board gives a `lib_footprint_mismatch` warning, so such changes go into a project
+  copy. All other footprints come from stock KiCad libraries. The `footprints` entry in
   `fp-lib-table` points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused
   dead configuration, not a missing dependency. Don't try to "fix" it by inventing a path.
 
@@ -181,9 +185,8 @@ Functional blocks, by designator:
   purpose; KiCad reports these as `footprint_link_issues` when the check is enabled),
   `single_global_label` and `simulation_model_issue` (no findings). The pin conflict matrix is
   KiCad's default.
-- **PCB: placed and fully routed** (2026-10-25). DRC: no errors, 0 unconnected items, schematic
-  parity clean; the only findings are 2 silkscreen warnings (J2's outline crosses the edge by
-  design). Clearances go down to the 0.15 mm net-class minimum at U1's 0.5 mm-pitch pins. Every
+- **PCB: placed and fully routed** (2026-10-25). DRC: 0 violations (no errors, no warnings),
+  0 unconnected items, schematic parity clean. Clearances go down to the 0.15 mm net-class minimum at U1's 0.5 mm-pitch pins. Every
   routing step is recorded in `../TODO.md` (sections "PCB layout: …") with its coordinates and the
   reason for the chosen path; read the relevant item before moving a part or track there. FPGA
   pins were swapped for routing (Swaps 1–6, same file). What remains before ordering is the
@@ -197,8 +200,7 @@ Functional blocks, by designator:
   IC, output cap above the inductor) with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
   bottom edge, SW1/SW2 at the right edge, J5 at the top right (100, 27.6) next to R56–R59. All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
-  hidden and only the F.Fab one remains. DRC: no errors, 2 silkscreen warnings (J2's outline
-  crosses the edge by design).
+  hidden and only the F.Fab one remains.
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
   by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–87.5
   (J1, the translators' 5 V pins 7/18, F1/D7; boundary through the middle of U11/U6), `VIN`
@@ -236,8 +238,8 @@ Functional blocks, by designator:
 - Board scripts via KiCad's Python API: `pcbnew.SaveBoard()` also rewrites the `.kicad_pro` next
   to the board. Run them on a scratch copy of the whole project and copy back only the board.
   Refill the zones before saving (`pcbnew.ZONE_FILLER(board).Fill(board.Zones())`). Check every
-  board edit with `kicad-cli pcb drc --format json --schematic-parity` (the 2 J2 silkscreen
-  warnings are the only accepted findings; `unconnected_items` lists what is still open) and render
+  board edit with `kicad-cli pcb drc --format json --schematic-parity` (any violation is new;
+  `unconnected_items` lists what is still open) and render
   the area (`kicad-cli pcb export pdf --layers F.Cu,B.Cu,F.Courtyard,Edge.Cuts --mode-single`,
   then `pdftoppm`). Before copying back, make sure no Pcbnew has the board open
   (`~c1p_floppy.kicad_pcb.lck`) and the board is unchanged since the copy (`git diff --quiet`);

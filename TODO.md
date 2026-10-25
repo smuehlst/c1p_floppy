@@ -274,6 +274,10 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       1.50 × 1.90 mm pads at ±1.00 mm and 1.80 × 1.90 mm pads with 0.60 × 1.30 mm plated slots at
       ±3.50 mm, PCB edge 1.45 mm beyond that row, connector front 0.70 mm past the edge
       (footprint: 0.75 mm). JLCPCB's part page links sheet 2 (flangeless 105017-1001).
+      Since 2026-10-25 J2 uses the project copy `c1p_floppy:USB_Micro-B_Molex-105017-0001`: its
+      two board-edge silkscreen marks (x ± 3.9) start at y 2.478 instead of 2.6375 and end 0.15 mm
+      inside the board edge. The stock marks crossed the edge by 0.01 mm and were the last 2 DRC
+      warnings; DRC now has 0 violations.
 - [x] **Spare FPGA pins** (2026-10-22, changed 2026-10-25, see below): brought out to the debug header **J5** (1×6, 2.54 mm,
       `PinHeader_1x06_P2.54mm_Vertical`, hand-soldered, no LCSC number): U1 pin 51 (GPIOB_CLKP0;
       pin 37 until Swap 2) = `T_DBG0`, 79 (GPIOR_77_PLLIN1) = `T_DBG1`, 80 (GPIOR_76_PLLIN0) =
