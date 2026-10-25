@@ -32,9 +32,10 @@ check connectivity per ref/pin. `-o -` does **not** mean stdout: it writes a fil
 
 Put generated reports and exports in the scratchpad directory, not in the project — nothing
 generated is gitignored except `fp-info-cache`, `Efinix.bak` and `c1p_floppy-backups/` here,
-plus KiCad's per-user view state `c1p_floppy.kicad_prl` (`*.kicad_prl`, untracked since 2026-10-22)
-and the autosave copies and lock files KiCad writes while a document is open (`_autosave-*`,
-`~*.lck`, since 2026-10-23).
+plus KiCad's per-user view state `c1p_floppy.kicad_prl` (`*.kicad_prl`, untracked since 2026-10-22),
+the autosave copies and lock files KiCad writes while a document is open (`_autosave-*`,
+`~*.lck`, since 2026-10-23) and `production/`, the output folder of the Fabrication Toolkit
+plugin (since 2026-10-25; its settings file `fabrication-toolkit-options.json` is tracked).
 
 ## Design architecture
 

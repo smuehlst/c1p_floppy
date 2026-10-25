@@ -1,6 +1,8 @@
 /pcb/fp-info-cache
 /pcb/c1p_floppy-backups
 /pcb/Efinix.bak
+# Fabrication Toolkit output (Gerbers, drill, BOM, CPL, zip for JLCPCB), regenerable from the board
+/pcb/production
 # KiCad's per-user view state (visible layers, filters, Git credentials if used)
 *.kicad_prl
 # KiCad's autosave copies and lock files of open documents

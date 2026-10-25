@@ -779,7 +779,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       `LCSC` field and corrects rotations to JLCPCB's conventions (per-part override: field
       `FT Rotation Offset`). Check that its zip holds the drill files. After upload, check
       JLCPCB's placement preview, especially the project footprint `D_SOD-123FL_onsemi` (D1, D2,
-      D7, D8). It writes into `production/` in the project: add that to `.gitignore`; its
+      D7, D8). It writes into `pcb/production/`, ignored by `.gitignore` since 2026-10-25; its
       `fabrication-toolkit-options.json` can be committed.
 
 ## PCB layout: FPGA pin swaps
