@@ -2321,12 +2321,13 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "069e3866-82b5-4e26-9fb7-e625b37c0981")
-		(at 56.75 93.75 90)
+		(at 61 100.25)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R6"
-			(at 1.5 1.5 90)
+			(at 1.5 1.5 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "71b53141-6075-4e0a-8f90-41e54c114715")
 			(effects
 				(font
@@ -2336,7 +2337,7 @@
 			)
 		)
 		(property "Value" "10K 0.1%"
-			(at 0 1.43 90)
+			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "1d6818dc-eba3-4e9d-a4d4-fb079e0e83ef")
 			(effects
@@ -2347,7 +2348,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5de6963b-1ad2-4856-84cd-462a2836cea2")
@@ -2359,7 +2360,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "a71dab55-c4a8-48a6-b6e0-b9682a3f3fee")
@@ -2371,7 +2372,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 0 0 90)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -2384,7 +2385,7 @@
 			)
 		)
 		(property "MPN" "RT0603BRD0710KL"
-			(at 0 0 90)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -2397,7 +2398,7 @@
 			)
 		)
 		(property "LCSC" "C95204"
-			(at 0 0 90)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -2457,7 +2458,7 @@
 			(uuid "2541cca5-f0e9-470e-a855-1d08da25610f")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "f963921c-7152-4819-8b8d-44e433e226b6")
 			(effects
@@ -2468,7 +2469,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.825 0 90)
+			(at -0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -2477,7 +2478,7 @@
 			(uuid "a1017b6c-ef2d-4c2c-83bd-e6780aa49e1b")
 		)
 		(pad "2" smd roundrect
-			(at 0.825 0 90)
+			(at 0.825 0)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -4381,11 +4382,11 @@
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "0f264a6b-ea86-41d2-a8bd-6710ad9d3599")
-		(at 61 100.25 180)
+		(at 60.9 102.9 90)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor")
 		(property "Reference" "R5"
-			(at -3.25 -0.75 90)
+			(at -3.25 -0.75 0)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "5a35fa49-dc87-4045-9f58-6caca40332ea")
@@ -4397,7 +4398,7 @@
 			)
 		)
 		(property "Value" "45.3K 0.1%"
-			(at 0 1.43 180)
+			(at 0 1.43 90)
 			(layer "F.Fab")
 			(uuid "2855e67c-efcd-42e1-8594-0ed0a0ebdba8")
 			(effects
@@ -4408,7 +4409,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 0 0 180)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2f802898-9624-4dda-a4ee-b82ee1f74cb2")
@@ -4420,7 +4421,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 180)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "391ccbf1-ef86-416e-8a66-01b93423a476")
@@ -4432,7 +4433,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 0 0 180)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -4445,7 +4446,7 @@
 			)
 		)
 		(property "MPN" "RT0603BRD0745K3L"
-			(at 0 0 180)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -4458,7 +4459,7 @@
 			)
 		)
 		(property "LCSC" "C861415"
-			(at 0 0 180)
+			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -4476,16 +4477,6 @@
 		(sheetfile "c1p_floppy.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c348f98b-36af-40a6-a261-89928b137ce4")
-		)
-		(fp_line
 			(start -0.237258 -0.5225)
 			(end 0.237258 -0.5225)
 			(stroke
@@ -4494,6 +4485,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "9686b28b-e7bd-4649-890c-f5ce0174d305")
+		)
+		(fp_line
+			(start -0.237258 0.5225)
+			(end 0.237258 0.5225)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "c348f98b-36af-40a6-a261-89928b137ce4")
 		)
 		(fp_rect
 			(start -1.48 -0.73)
@@ -4518,7 +4519,7 @@
 			(uuid "b115e771-c70b-4a3b-8907-c1b313e273a1")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(uuid "7938b224-a38f-4d92-ab77-0ece3d8dba70")
 			(effects
@@ -4529,7 +4530,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.825 0 180)
+			(at -0.825 0 90)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -4538,7 +4539,7 @@
 			(uuid "8f8148ba-ffa3-43ec-8fe0-a4dc062f9863")
 		)
 		(pad "2" smd roundrect
-			(at 0.825 0 180)
+			(at 0.825 0 90)
 			(size 0.8 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -11843,12 +11844,13 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "498979cb-6c52-4b5f-b9d7-c4028b5c7bbd")
-		(at 56.887 106.725)
+		(at 57.9 103.6 -90)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "capacitor")
 		(property "Reference" "C49"
-			(at 0 1.75 0)
+			(at 0 1.75 270)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9ca98da7-95ff-4bbe-9e9c-77d5f29a07fb")
 			(effects
 				(font
@@ -11858,7 +11860,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 0 1.43 0)
+			(at 0 1.43 270)
 			(layer "F.Fab")
 			(uuid "d0618820-908e-4b3c-90eb-46ce3c7c1dc1")
 			(effects
@@ -11869,7 +11871,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 0 0 0)
+			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "8f3d5a6d-672c-460a-85e6-00f9528df9f3")
@@ -11881,7 +11883,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "12a671d1-fa08-494e-96c1-485870e3de0b")
@@ -11893,7 +11895,7 @@
 			)
 		)
 		(property "Manufacturer" "Yageo"
-			(at 0 0 0)
+			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -11906,7 +11908,7 @@
 			)
 		)
 		(property "MPN" "CC0603KRX7R9BB104"
-			(at 0 0 0)
+			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -11919,7 +11921,7 @@
 			)
 		)
 		(property "LCSC" "C14663"
-			(at 0 0 0)
+			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -11937,16 +11939,6 @@
 		(sheetfile "c1p_floppy.kicad_sch")
 		(attr smd)
 		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c4cc6fe1-4ba2-47a7-850d-f2cbe826af0e")
-		)
-		(fp_line
 			(start -0.14058 0.51)
 			(end 0.14058 0.51)
 			(stroke
@@ -11955,6 +11947,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "c5bfda2c-daa3-470a-9937-35b85e7f9047")
+		)
+		(fp_line
+			(start -0.14058 -0.51)
+			(end 0.14058 -0.51)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "c4cc6fe1-4ba2-47a7-850d-f2cbe826af0e")
 		)
 		(fp_rect
 			(start -1.48 -0.73)
@@ -11979,7 +11981,7 @@
 			(uuid "eb8b6f88-09d7-4a48-a98d-1a1f1059e53b")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 0 0)
+			(at 0 0 270)
 			(layer "F.Fab")
 			(uuid "15eae569-5e09-43d5-9518-40db96afebe3")
 			(effects
@@ -11990,7 +11992,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -0.775 0)
+			(at -0.775 0 270)
 			(size 0.9 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -11999,7 +12001,7 @@
 			(uuid "64a4653b-0a68-4fe7-8ced-0595693b7176")
 		)
 		(pad "2" smd roundrect
-			(at 0.775 0)
+			(at 0.775 0 270)
 			(size 0.9 0.95)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -22966,7 +22968,7 @@
 	(footprint "Package_TO_SOT_SMD:SOT-23-8"
 		(layer "F.Cu")
 		(uuid "91b8c2d4-1860-459e-bdda-82bfb4df3cc4")
-		(at 59.5 103.75)
+		(at 61 107)
 		(descr "SOT, 8 Pin (JEDEC MO-178 Var BA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178), generated with kicad-footprint-generator ipc_gullwing_generator.py")
 		(tags "SOT TO_SOT_SMD")
 		(property "Reference" "U9"
@@ -44198,6 +44200,14 @@
 		(uuid "20eaec5f-f189-49e7-9fe3-ce1d415992ef")
 	)
 	(segment
+		(start 62.625 106.675)
+		(end 62.138 106.675)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 8)
+		(uuid "291abed5-6c4f-4ad1-a8c1-4f2e14009bf1")
+	)
+	(segment
 		(start 73.8 102.7)
 		(end 73.5 103)
 		(width 0.2)
@@ -44206,12 +44216,20 @@
 		(uuid "2bc7a317-db22-4e6d-a003-751e9e180b32")
 	)
 	(segment
-		(start 61.6 103)
-		(end 60.6375 103.425)
+		(start 62.625 106.025)
+		(end 62.138 106.025)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 8)
-		(uuid "3cc31c5f-4a3a-4268-9943-dd7a535750a2")
+		(uuid "3aa9d76a-066d-4b1e-b47c-42b1638265b8")
+	)
+	(segment
+		(start 63.25 105.4)
+		(end 62.625 106.025)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 8)
+		(uuid "447af791-7c11-45ee-bded-e63a8577743d")
 	)
 	(segment
 		(start 83.48 73.61)
@@ -44262,14 +44280,6 @@
 		(uuid "8be75f02-4e93-45fb-8cbc-992b190c45c7")
 	)
 	(segment
-		(start 61.6 103)
-		(end 60.6375 102.775)
-		(width 0.2)
-		(layer "F.Cu")
-		(net 8)
-		(uuid "8f1fe145-0300-4941-a364-9b48c8736d71")
-	)
-	(segment
 		(start 67.5 76.8)
 		(end 70.8 80.1)
 		(width 0.2)
@@ -44294,12 +44304,12 @@
 		(uuid "9d797509-e378-4669-a2cd-827d1476506f")
 	)
 	(segment
-		(start 63.25 103)
-		(end 61.6 103)
+		(start 62.625 106.025)
+		(end 62.625 106.675)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 8)
-		(uuid "a2b91f6a-6811-48d4-9954-c2c553b32130")
+		(uuid "b0c62e47-1b4c-4c5a-ae9b-3439b57d6138")
 	)
 	(segment
 		(start 67.5 73.83)
@@ -44332,6 +44342,14 @@
 		(layer "F.Cu")
 		(net 8)
 		(uuid "cae43567-5509-46a6-9a28-a056682f0b9b")
+	)
+	(segment
+		(start 63.25 103)
+		(end 63.25 105.4)
+		(width 0.2)
+		(layer "F.Cu")
+		(net 8)
+		(uuid "f40e3aab-9e82-41cd-81b2-d9eba92fe6e4")
 	)
 	(segment
 		(start 67.5 61.3)

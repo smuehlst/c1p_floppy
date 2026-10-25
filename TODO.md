@@ -16,7 +16,9 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       at 4.33 mm. `MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` stays. TI: vias under paste filled,
       plugged or tented.
 - [ ] **U2, U3 — PCB:** connect the exposed pad (pad 9) to the GND plane with the 4–6 thermal vias
-      the LM2832 datasheet recommends.
+      the LM2832 datasheet recommends. The 1.73 × 1.85 mm pad takes 4 vias of 0.45 / 0.2 mm
+      (2 × 2), right under the footprint's 4 paste openings. Decide: JLCPCB via-in-pad filling,
+      vias tented from the bottom, or two of them just outside the pad under the body.
 - [ ] **Cosmetic:** the U2/U3 value "LM2832ZMY" ends just below the "SW" pin name; nudge the field in
       Eeschema.
 
@@ -27,8 +29,10 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       passes ~0.87 V (U12 release + C50 330 pF delay) and be stable well within the T20's 10 ms
       maximum after VCC (T20 DS Fig. 28). Repeat with the slow C1P 5 V supply, not only the bench
       header.
-- [ ] **PCB:** place C49 at U12 VDD and C50 at U12 CT; keep the CT trace short, away from the
-      converter switch nodes (stray capacitance shifts the delay).
+- [x] **PCB:** place C49 at U12 VDD and C50 at U12 CT; keep the CT trace short, away from the
+      converter switch nodes (stray capacitance shifts the delay). Placed 2026-10-25: C49 1.8 mm
+      from U12 pin 6, C50 2.5 mm from pin 4, both below the switch nodes' row; route the CT trace
+      directly.
 
 ## From the M3 fix (T_D0/T_D1 off the internal flash pins)
 
@@ -534,7 +538,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     (67.5, 76.8), clear of the 1 mm VCC trunk on B.Cu; F.Cu down x 70.8 east of the U3 converter
     block (C4/L2/D2/R5/R6 and the future switch-node and feedback tracks stay untouched) and west
     of the U8 group, past C5 on x 73.8, west along y 103.0 under TP5 into TP12, then to U9
-    pins 8 and 7. Keep x 70.8–73.8 free when routing the converter.
+    pins 8 and 7 (since U9 moved down: straight down x 63.25 from TP12). Keep x 70.8–73.8 free
+    when routing the converter.
 - [x] **Placement / routing: U7's EEPROM group** (U8, R8–R11, C65; 2026-10-25, DRC clean, smallest
       clearance 0.225 mm). The EE pins 61–63 can only leave west through the 2.8 mm gap between
       C60 and C64 (C64's VCORE track closes the way south). U8's DI/CLK/CS (pins 3/4/5) run round
@@ -552,6 +557,22 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     vias; U8's VCC pin has a VCCIO via at (75.15, 91.9), so C65 decouples it through the planes
     (vias about 1.7 mm apart). C11 unchanged.
   - Silkscreen references of U8, R8 and R11 hidden.
+- [x] **Placement: converter feedback and supervisors** (2026-10-25, DRC clean). The buck stages
+      themselves stay as placed (see "Placement fixes before routing").
+  - U3's divider now follows U2's: R6 (bottom, FB → GND) right of the FB pin at (61.0, 100.25),
+    R5 (top, VCCIO → FB) vertical below it at (60.9, 102.9). R6 had sat above C46 at
+    (56.75, 93.75), 6 mm from the FB pin, with the FB trace past D2 and the switch node.
+  - U9 moved down to (61.0, 107.0) to make room; `RESET` runs straight down x 63.25 from TP12
+    into U9 pins 8/7. C49 moved next to U12's VDD pin (57.9, 103.6), 1.8 mm away.
+  - Silkscreen references of R6 and C49 hidden.
+- [ ] **Routing: converters.** Still open: SW nodes (pin 8 → D1/D2 cathode → L1/L2, short and
+      wide, FB kept away from them), FB nodes, EN/`VCCIO_EN`, U12's CT, the plane vias, and:
+  - R6's GND via; R5's VCCIO via at x > 60.5 (the VIN zone ends there). U9's VCCIO pin sits over
+    the VIN zone: its via can go between U9's pin rows at x 61.0.
+  - VCC sense: R3, U12 SENSE and U9 VCC need VCC, which has no plane here (In2 is VIN). One
+    B.Cu branch from L1/C2 over the VIN plane reaches all three.
+  - D7's VIN end (51.5, 82) is in the +5V area with TP4 right below: a 1 mm track down to the VIN
+    zone (y > 87.5).
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
       C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
