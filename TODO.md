@@ -744,13 +744,22 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 
 ## PCB layout: finishing (after routing)
 
-- [ ] **Teardrops** on vias and through-hole pads only (J1, TP1–TP9, J4, J5): Board Setup → Design
-      Rules → Teardrops for round pads and vias (rectangular pads and track-to-track off), then
-      Edit → Edit Teardrops…, refill (B), DRC. Not on the 0.5 mm-pitch SMD pads (U1, U7, U6, U11:
-      no gain, the extra copper eats the clearance to the neighbour pin's track) and not on the USB
-      pair. At J1 the 0.3 mm tracks pass between the pins with about 0.09 mm to spare under the
-      0.28 mm PTH-pad-to-track rule: check that no teardrop reaches toward such a track. Add them
-      only at the end; while routing they are regenerated at every refill and get in the way.
+- [x] **Teardrops** on vias and through-hole pads only (J1, TP1–TP9, J4, J5). Not on the 0.5 mm-pitch
+      SMD pads (U1, U7, U6, U11: no gain, the extra copper eats the clearance to the neighbour pin's
+      track) and not on the USB pair. At J1 the 0.3 mm tracks pass between the pins with about
+      0.09 mm to spare under the 0.28 mm PTH-pad-to-track rule: check that no teardrop reaches
+      toward such a track. Done 2026-10-25: 405 teardrops (375 on vias, 22 on J1, 3 on J5,
+      5 on test loops; Pcbnew skips items whose track is too wide for the pad or where there is no
+      room), DRC clean, 0 unconnected.
+  - KiCad 9 enables teardrops per pad / via (the Board Setup page only holds the shape
+    parameters: 50 % / 1 mm length, 100 % / 2 mm width, 90 % track-width limit). Enabled by
+    script on all vias and the round/oval THT pads except J2's shell; off on all SMD pads and the
+    rectangular J4.1 / J5.1. The teardrop zones themselves are only generated in Pcbnew (Fill All
+    Zones, B); the Python API cannot create them.
+  - Removed again on J1 pins 22, 24–27, 32, 35, 36 (pad flag off too, so a refill does not bring
+    them back): their teardrops came 0.151–0.247 mm from a track passing between the pins. The
+    other 22 J1 teardrops keep ≥ 0.28 mm. Elsewhere teardrops go down to the 0.15 mm net-class
+    clearance (they fill like zones).
 
 ## PCB layout: FPGA pin swaps
 
