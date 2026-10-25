@@ -427,8 +427,12 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       PTH-pad-to-track rule + 0.18 mm); with the old 1.8 mm round pads KiCad refused the track.
       Right-row signals go straight right. No vias. Done (checked 2026-10-25: every `C1P_*` net is
       routed and connected; only `VIN_C1P` is open, see the next item).
-- [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
-      not F.Cu.
+- [x] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
+      not F.Cu. Done 2026-10-25: 1.0 mm on B.Cu from pin 11 east to x 37.0, down the inside of the
+      socket (1.085 mm from the left-row pads), below J1 east to a 0.8/0.4 via at F1 pin 1; 37 mm,
+      all over the In2 +5V area. Kept on purpose (decided 2026-10-25): J1 pin 11 also feeds `+5V`
+      for the translators' 5 V side. Wires from the C1P's supply to J4 can be added at
+      installation; D7/D8 diode-OR both inputs.
 - [x] **Routing, USB:** the pair runs straight down from U7 pins 7/8 through U13 to J2 on F.Cu,
       no vias. U13's VBUS pin 5 sits between the two lines: give VBUS a via and cross on B.Cu.
       REF (pin 6) and VPLL (pin 9) next to the pair leave at 45° away from it at once (other
