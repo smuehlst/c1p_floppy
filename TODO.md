@@ -404,8 +404,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       pins 26–31 (in the way of T_A8/T_A9/T_A7/T_A10) to (63.5, 75.0) at 180° below pin 25,
       mirroring C56. C54/C56/C53: GND pad straight to the via of end pin 1/24/25, supply pad to its
       own via; C55: a via left of each pad. U11's supply pins: same pattern (`0870704`).
-- [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are the EEPROM group
-      (U8, R8–R11, about 2–6 mm from U7's EE pins), R55–R57 (8.5–9.6 mm from U1's pins 51/55/56; R56–R59 moved above SW2 with Swap 5),
+- [ ] **Placement, check in KiCad** (by hand, with the ratsnest): still loose are
+      R55–R57 (8.5–9.6 mm from U1's pins 51/55/56; R56–R59 moved above SW2 with Swap 5),
       U10 (10.5 mm from U1 pin 54). All parts stay on F.Cu: one-sided
       assembly keeps JLCPCB's Economic PCBA. Keep the channels free: J1 → U11/U6 (x 51.3–55.6),
       U11 → U1 (x 65.4–68.6, y 37–48.3) and the address band under U1 (y 62.5–70). J3 sits so
@@ -533,8 +533,25 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - U9/TP12: `RESET`'s B.Cu lane (x 67.5) extended below the FT JTAG band's vias to a via at
     (67.5, 76.8), clear of the 1 mm VCC trunk on B.Cu; F.Cu down x 70.8 east of the U3 converter
     block (C4/L2/D2/R5/R6 and the future switch-node and feedback tracks stay untouched) and west
-    of the U8 resistors, past C5 on x 73.8, west along y 103.0 under TP5 into TP12, then to U9
-    pins 8 and 7. Keep x 70.8–73.8 free when routing the converter and U8's resistor vias.
+    of the U8 group, past C5 on x 73.8, west along y 103.0 under TP5 into TP12, then to U9
+    pins 8 and 7. Keep x 70.8–73.8 free when routing the converter.
+- [x] **Placement / routing: U7's EEPROM group** (U8, R8–R11, C65; 2026-10-25, DRC clean, smallest
+      clearance 0.225 mm). The EE pins 61–63 can only leave west through the 2.8 mm gap between
+      C60 and C64 (C64's VCORE track closes the way south). U8's DI/CLK/CS (pins 3/4/5) run round
+      the package in the same sense as U7's DATA/CLK/CS (61/62/63), so one crossing is unavoidable
+      in any rotation: CLK takes it on B.Cu.
+  - U8 at (73.4, 91.0), rotated 270° (DI, GND, DO face up; CLK, CS, VCC face down), in the free
+    block between `RESET` (x 70.8) and C64.
+  - DATA: F.Cu through the gap at y 85.0, west, down x 72.45 into DI, past R9.2.
+  - CS: F.Cu at y 86.1, down x 75.9 east of U8 (through R10.2), under U8 into CS from below.
+  - CLK: F.Cu at y 85.55 to a via at (75.6, 85.55), B.Cu diagonally under U8 to a via below
+    CLK (72.45, 93.35); a B.Cu branch down x 76.0 to a via at R11.2 (3 signal vias).
+  - R9 (DO → DATA) and R8 (DO pull-up) vertical in the pocket above U8, both straight to DO;
+    R8's VCCIO via at (74.15, 86.0), U8's GND via above its GND pin.
+  - R10 (CS), C65 and R11 (CLK) in U8's old spot east of the CS track, each with its own plane
+    vias; U8's VCC pin has a VCCIO via at (75.15, 91.9), so C65 decouples it through the planes
+    (vias about 1.7 mm apart). C11 unchanged.
+  - Silkscreen references of U8, R8 and R11 hidden.
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
       C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
