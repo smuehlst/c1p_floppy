@@ -784,13 +784,25 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - The SMD pads TP10–TP16 were already excluded (no part).
   Without the flags, Fabrication Toolkit would have listed TP1–TP9 with their Keystone `MPN` as
   part number (its fallback when `LCSC` is empty).
-- [ ] **Fabrication outputs:** planned with the KiCad plugin **Fabrication Toolkit** (bennymeg,
-      Plugin and Content Manager): Gerbers, BOM, CPL and a zip for JLCPCB in one step; it reads the
-      `LCSC` field and corrects rotations to JLCPCB's conventions (per-part override: field
-      `FT Rotation Offset`). Check that its zip holds the drill files. After upload, check
-      JLCPCB's placement preview, especially the project footprint `D_SOD-123FL_onsemi` (D1, D2,
-      D7, D8). It writes into `pcb/production/`, ignored by `.gitignore` since 2026-10-25; its
-      `fabrication-toolkit-options.json` can be committed.
+- [x] **Fabrication outputs** with the KiCad plugin **Fabrication Toolkit** (bennymeg, Plugin and
+      Content Manager): Gerbers, BOM, CPL and a zip for JLCPCB in one step; it reads the `LCSC`
+      field and corrects rotations to JLCPCB's conventions (per-part override: field
+      `FT Rotation Offset`). Writes into `pcb/production/` (ignored); its settings
+      `pcb/fabrication-toolkit-options.json` are tracked (auto zone fill and auto rotation on).
+      First run checked 2026-10-25:
+  - Zip: 4 copper layers, masks, paste, silkscreen, outline, PTH/NPTH drill with maps. Geometry
+    identical to a `kicad-cli` export of the committed board, except the silkscreen, from which
+    the plugin subtracts the pad openings. Drill file = the board's holes (303 vias, J1 40 ×
+    1.1 mm, TP1–TP9/J4/J5 16 × 1.0 mm, J2 2 holes + 2 slots); NPTH empty (no unplated holes).
+  - BOM: 155 parts in 40 rows, all with LCSC numbers matching the board; the 12 hand-soldered
+    parts absent, J2/J3 present. C15850 appears in two rows (values "10µF" and "10µF X5R 25V").
+  - CPL: the same 155 parts, all top, at the footprint origins (J2/J3 within 0.2 mm of their pad
+    centre). Rotated by the plugin: SOT-23 family 180° (Q1–Q7, U8, U9, U10, U12–U14), QFP / TSSOP
+    / MSOP 270° (U1, U7, U6, U11, U2, U3).
+- [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
+      not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
+      D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
+      wrong one with an `FT Rotation Offset` field on its symbol and run the plugin again.
 
 ## PCB layout: FPGA pin swaps
 
