@@ -41120,17 +41120,6 @@
 		(layer "Edge.Cuts")
 		(uuid "12d79af9-83f8-433c-9fae-dea5b88f6be8")
 	)
-	(gr_text "JLCJLCJLCJLC"
-		(at 77.2 67.4 0)
-		(layer "F.SilkS")
-		(uuid "1ba9adca-7758-4918-a587-5678aed2e7b4")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "C1P Floppy  Rev ${REVISION}"
 		(at 37.2 111.85 0)
 		(layer "F.SilkS")
