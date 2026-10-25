@@ -35732,6 +35732,15 @@
 				(hide yes)
 			)
 		)
+		(property "FT Rotation Offset" "90"
+			(at 364.49 100.33 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "12"
 			(uuid "2a6e7fdd-e7d8-4ed2-92a9-012867e42b5b")
 		)
@@ -37310,6 +37319,15 @@
 				(hide yes)
 			)
 		)
+		(property "FT Rotation Offset" "90"
+			(at 316.23 74.93 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "95acd3cb-068e-40fe-b635-e524a405ccb3")
 		)
@@ -38525,6 +38543,15 @@
 			)
 		)
 		(property "LCSC" "C111212"
+			(at 133.35 325.12 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "FT Rotation Offset" "90"
 			(at 133.35 325.12 0)
 			(effects
 				(font

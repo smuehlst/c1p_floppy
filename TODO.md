@@ -886,6 +886,19 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
       wrong one with an `FT Rotation Offset` field on its symbol and run the plugin again.
+      First check (2026-10-25, BOM with U1, U6, U11, U10 on "Do not place"): Q1–Q4, Q6, Q7,
+      D1–D8, U2, U3, U8, U9, U12, J2 (opening to the edge, VBUS top left), J3 (slot to the edge)
+      and SW1/SW2 (no polarity) right. **U7, U13 and U14 were 90° off**: U7's pin-1 dot top left
+      instead of bottom left; U13/U14's model leads crossways to their pads, pin-1 dot bottom right
+      instead of top right (U13) and bottom left instead of bottom right (U14). The plugin
+      corrects per footprint name, but JLCPCB's model orientation depends on the LCSC part: U8
+      (C190271) and U13 (C7519) share `SOT-23-6` and CPL rotation 90, only U8 fits. Fixed with
+      `FT Rotation Offset` = 90 (counter-clockwise) on U7, U13 and U14, in the schematic and on
+      the board, so CPL rotations U7 0 → 90, U13 90 → 180, U14 0 → 90.
+      - [x] Run Fabrication Toolkit again, upload the new CPL, check U7, U13, U14 in the preview
+            (2026-10-25: all three right).
+      - [ ] After the pre-order, select U1, U6, U11, U10 again and check them: U7 shows that the
+            generic LQFP correction can be wrong for U1, TSSOP for U6/U11.
 
 ## PCB layout: FPGA pin swaps
 
