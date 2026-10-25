@@ -569,14 +569,24 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - U9 moved down to (61.0, 107.0) to make room; `RESET` runs straight down x 63.25 from TP12
     into U9 pins 8/7. C49 moved next to U12's VDD pin (57.9, 103.6), 1.8 mm away.
   - Silkscreen references of R6 and C49 hidden.
-- [ ] **Routing: converters.** Still open: SW nodes (pin 8 → D1/D2 cathode → L1/L2, short and
-      wide, FB kept away from them), FB nodes, EN/`VCCIO_EN`, U12's CT, the plane vias, and:
-  - R6's GND via; R5's VCCIO via at x > 60.5 (the VIN zone ends there). U9's VCCIO pin sits over
-    the VIN zone: its via can go between U9's pin rows at x 61.0.
-  - VCC sense: R3, U12 SENSE and U9 VCC need VCC, which has no plane here (In2 is VIN). One
-    B.Cu branch from L1/C2 over the VIN plane reaches all three.
-  - D7's VIN end (51.5, 82) is in the +5V area with TP4 right below: a 1 mm track down to the VIN
-    zone (y > 87.5).
+- [x] **Routing: converters** (2026-10-25; DRC clean, every converter, supervisor and power-path
+      net in the bottom-left corner connected; smallest clearance 0.20 mm, SW stub to pin 7).
+      Both bucks routed the same way:
+  - SW: pin 8 east at 0.5 mm (0.2 mm from GND pin 7), 45° up at 0.8 mm into the diode's cathode,
+    1.0 mm on to the inductor. The FB resistor's pad sits 0.35 mm below the 0.5 mm stub.
+  - VIN: pins 1/2 joined, 0.6 mm straight up into the input cap, two 0.6/0.3 VIN vias beside it.
+    Input cap GND and diode anode joined by a 1.2 mm bar with two GND vias on it.
+  - GND pins 3/5/7 run into the exposed pad (its 4 thermal vias reach the GND plane).
+  - FB: pin 6 → bottom resistor (R2 / R6, GND via each) → top resistor (R3 / R5). R5's VCCIO via
+    at (61.6, 104.6).
+  - VCC sense: via at L1.2's bottom end, B.Cu over the VIN plane west along y 105.3 to R3 and east
+    to U12 SENSE (via between U12's pin rows) and U9 VCC.
+  - `VCCIO_EN`: U3 pin 4 → R4, U12 pin 1, TP14. U12 CT → C50 directly (2 mm).
+  - U9: VIN via above pin 1, VCCIO via between the pin rows at x 61.0, GND via below pin 4.
+  - Output side: C4 – L2 – C5 joined at 1.0 mm with two VCCIO vias; C2/C4/C5 GND vias.
+  - D7's VIN end: 1.0 mm east and down x 53.7, past TP4, to two VIN vias at y 88.6 / 89.4.
+    F1/D7/C67 joined on +5V with two +5V vias; J4 → D8 (`VIN_BENCH`) 1.0 mm, D8's VIN end two
+    vias.
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
       C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
