@@ -1,0 +1,71 @@
+(footprint "ToolingHole_JLCPCB_1.152mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "JLCPCB SMT assembly tooling hole: NPTH 1.152 mm, solder mask expansion 0.148 mm (jlcpcb.com/help/article/How-to-add-tooling-holes-for-PCB-assembly-order). Pad clearance 0.5 mm keeps the inner planes clear of the unplated hole. Board only, not in BOM or position files.")
+	(tags "tooling hole JLCPCB NPTH")
+	(property "Reference" "H**"
+		(at 0 -1.5 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Value" "ToolingHole_JLCPCB_1.152mm"
+		(at 0 1.5 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "JLCPCB SMT assembly tooling hole, NPTH 1.152 mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(fp_circle
+		(center 0 0)
+		(end 0.85 0)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 1.152 1.152)
+		(drill 1.152)
+		(layers "*.Cu" "*.Mask")
+		(solder_mask_margin 0.148)
+		(clearance 0.5)
+	)
+	(embedded_fonts no)
+)

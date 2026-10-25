@@ -164,7 +164,10 @@ Functional blocks, by designator:
   PTH-pad-to-track rule) and `D_SOD-123FL_onsemi` (D1/D2/D7/D8, onsemi's recommended 1.34 × 1.80 mm land at
   2.86 mm instead of KiCad's 1.1 × 1.1 mm `D_SOD-123F` pads) and `USB_Micro-B_Molex-105017-0001`
   (J2, a copy of the stock footprint whose two board-edge silkscreen marks are shortened to end
-  0.15 mm inside the edge; the stock ones crossed it and gave 2 DRC warnings). Editing a footprint
+  0.15 mm inside the edge; the stock ones crossed it and gave 2 DRC warnings) and
+  `ToolingHole_JLCPCB_1.152mm` (H1/H2, JLCPCB's SMT tooling hole: NPTH 1.152 mm, mask expansion
+  0.148 mm, pad clearance 0.5 mm so the inner planes stay clear; board-only, excluded from BOM and
+  position files, so no schematic symbol). Editing a footprint
   only on the board gives a `lib_footprint_mismatch` warning, so such changes go into a project
   copy. All other footprints come from stock KiCad libraries. The `footprints` entry in
   `fp-lib-table` points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused

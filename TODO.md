@@ -809,7 +809,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     centre). Rotated by the plugin: SOT-23 family 180° (Q1–Q7, U8, U9, U10, U12–U14), QFP / TSSOP
     / MSOP 270° (U1, U7, U6, U11, U2, U3).
 - [x] **Board identification** (2026-10-25): F.Silkscreen text `C1P Floppy  Rev ${REVISION}`
-      (1.5 / 0.2 mm) along the bottom edge between J4 and J2 (x 37.2–61.3, y 110.6–113.1); the
+      (1.5 / 0.2 mm) along the bottom edge between J4 and J2 (x 39.2–63.3, y 110.6–113.1; moved 2 mm right for H2 on 2026-10-25); the
       revision comes from the board's title block, which now matches the schematic's (title, rev
       1.0, date, company, comment). New revision: change Rev in both title blocks (Pcbnew and
       Eeschema: File → Page Settings), then rerun Fabrication Toolkit. No order-number placeholder:
@@ -845,6 +845,17 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     0.3 mm/(0.4/0.45 mm) by default and no high-precision note; €7.13 for 5 bare boards. JLCPCB's
     engineering review only follows an order ("Confirm Production file: Yes" shows their
     processed files before production).
+- [x] **Tooling holes for SMT assembly** (2026-10-25): JLCPCB's "Added by JLCPCB" puts two
+      1.152 mm holes in opposite corners wherever it finds room, "If there isn't enough room, holes
+      may go in a copper area" (their instruction, jlcpcb.com/help/article/How-to-add-tooling-holes-
+      for-PCB-assembly-order). So the board has its own: project footprint
+      `c1p_floppy:ToolingHole_JLCPCB_1.152mm` (NPTH 1.152 mm, mask expansion 0.148 mm, pad
+      clearance 0.5 mm, board-only, excluded from BOM and position files), H1 top right at
+      (108.48, 26.13) and H2 bottom left at (37.30, 112.40), the only two opposite corners with room
+      (J1 and J3 take the others). Hole edge to outer-layer copper: H1 > 3 mm, H2 2.47 mm (D8); inner
+      planes pulled back 0.5 mm; to the board edge 1.42 / 1.15 mm. The board text moved 2 mm right so
+      H2 clears J4's label. DRC 0. In the quote form: "Tooling holes: Added by Customer" (accepted,
+      no price change); the zip's NPTH drill file holds exactly these two holes.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
