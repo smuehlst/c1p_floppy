@@ -190,7 +190,9 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **PCB:** put the SMD pads TP10–TP16 on F.Cu where a probe tip can reach them with the board
       plugged into the 600.
 - [ ] **BOM:** loops in the BOM with field `MPN` (Keystone 5000 red, 5001 black, 5002 white,
-      5003 orange, 5004 yellow). The pads are not in the BOM.
+      5003 orange, 5004 yellow). The pads are not in the BOM. Since 2026-10-25 the loops are
+      excluded from the BOM and the position files like all hand-soldered parts (see "Ordering:
+      hand-soldered parts"); their `MPN` fields stay for buying them.
 
 ## Before PCB layout (2026-10-21)
 
@@ -760,6 +762,25 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     them back): their teardrops came 0.151–0.247 mm from a track passing between the pins. The
     other 22 J1 teardrops keep ≥ 0.28 mm. Elsewhere teardrops go down to the 0.15 mm net-class
     clearance (they fill like zones).
+- [x] **Ordering: hand-soldered parts out of JLCPCB's BOM and CPL** (2026-10-25). JLCPCB places only
+      SMD parts; the THT parts are soldered by hand and bought separately. Symbols `in_bom no`,
+      footprints "Exclude from BOM" + "Exclude from position files" (netlist and ERC unchanged):
+  - J1 — Mill-Max 126-43-640-41-002000 (C1P bus socket)
+  - J4 — 1×2 pin header 2.54 mm (bench supply)
+  - J5 — 1×5 pin header 2.54 mm (FPGA debug)
+  - TP1, TP2 — Keystone 5001 (black, GND); TP3, TP4 — Keystone 5000 (red, VIN / +5V);
+    TP5 — Keystone 5003 (orange, VCCIO); TP6 — Keystone 5004 (yellow, VCC);
+    TP7–TP9 — Keystone 5002 (white, T_PHI2 / T_OE_N / T_DD)
+  - The SMD pads TP10–TP16 were already excluded (no part).
+  Without the flags, Fabrication Toolkit would have listed TP1–TP9 with their Keystone `MPN` as
+  part number (its fallback when `LCSC` is empty).
+- [ ] **Fabrication outputs:** planned with the KiCad plugin **Fabrication Toolkit** (bennymeg,
+      Plugin and Content Manager): Gerbers, BOM, CPL and a zip for JLCPCB in one step; it reads the
+      `LCSC` field and corrects rotations to JLCPCB's conventions (per-part override: field
+      `FT Rotation Offset`). Check that its zip holds the drill files. After upload, check
+      JLCPCB's placement preview, especially the project footprint `D_SOD-123FL_onsemi` (D1, D2,
+      D7, D8). It writes into `production/` in the project: add that to `.gitignore`; its
+      `fabrication-toolkit-options.json` can be committed.
 
 ## PCB layout: FPGA pin swaps
 
