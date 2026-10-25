@@ -242,7 +242,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [x] **Board Setup:** JLCPCB's 4-layer rules entered (2026-10-21): constraints, via presets
       (0.45/0.2 mm for the LQFP fan-out), stackup JLC04161H-7628, custom rules in
       `pcb/c1p_floppy.kicad_dru` (see `pcb/CLAUDE.md`). Re-check the values against
-      jlcpcb.com/capabilities before ordering.
+      jlcpcb.com/capabilities before ordering. Since 2026-10-25 the vias are 0.45/0.3 mm: 0.2 mm
+      holes cost extra in the quote form (see "Via hole size vs. JLCPCB price").
 - [x] **USB impedance:** nets named `/USB_D+`/`/USB_D-`, net class `USB` (0.22 mm, gap
       0.127 mm, 89.7 Ω differential on F.Cu/B.Cu over In1.Cu with JLC04161H-7628), other nets
       0.3 mm away via `pcb/c1p_floppy.kicad_dru` (2026-10-21).
@@ -816,7 +817,7 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       preselected; optional 2D barcode / serial number at a solid square you place), so a
       `JLCJLCJLCJLC` text would be printed literally; the one added earlier was removed in
       `3b4e828`. Production files must be regenerated after that commit.
-- [ ] **Via hole size vs. JLCPCB price** (quote form, 2026-10-25): via holes below 0.3 mm count as
+- [x] **Via hole size vs. JLCPCB price** (quote form, 2026-10-25): via holes below 0.3 mm count as
       "high precision": for 5 bare boards €7.13 → €40.96 (min via hole 0.2/0.25 mm: via size
       €15.54, forced 4-wire Kelvin test €15.18, forced TG155 €3.11). The board's 285 vias are
       0.45/0.2 mm. Decide: pay, or drill them at 0.3 mm (0.45/0.3 = JLCPCB's standard 0.3 mm
@@ -825,6 +826,25 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       clearances still hold (≥ 0.15 mm copper gap + 0.075 mm ring ≥ the global 0.2 mm). The
       0.6/0.3 and 0.8/0.4 vias are standard already. Also in the form: LeadFree HASL (default is
       with lead), "Specify Stackup: Yes" with JLC04161H-7628, via covering "Plugged".
+  - Decided 2026-10-25: drill at 0.3 mm. Applied to the board and `.kicad_pro` (not committed
+    yet): 285 vias 0.45/0.2 → 0.45/0.3; via annular-ring minimum 0.125 → 0.075 mm; via preset and
+    the Plane / USB net-class vias 0.45/0.3. Two vias moved so their larger holes keep ≥ 0.2 mm
+    hole to hole: U7 pin 11's GND via 0.15 mm up to (87.35, 88.1), U1 pin 75's VCC via 0.2 mm up
+    to (82.22, 44.33); teardrops regenerated in Pcbnew. DRC 0, ERC 0, schematic parity clean.
+    Margins for the 0.45 mm vias: hole to other copper ≥ 0.225 mm (was 0.275), hole to hole
+    ≥ 0.284 mm (was 0.293).
+  - Why a 0.075 mm ring is fine: it is JLCPCB's recommended size for a 0.3 mm via (minimum
+    0.4 mm diameter = 0.05 mm ring); the ring absorbs drill position error, and a breakout would
+    weaken mainly the track-to-via junction, which the teardrops reinforce. The 0.125 mm ring was
+    only a side effect of the 0.2 mm holes.
+  - Why it came up: the 2026-10-21 rules came from jlcpcb.com/capabilities, which lists what can
+    be made (0.2 mm via holes on 4 layers), not what costs extra; `pcb/CLAUDE.md` called them
+    "limits at standard price" without a check against the quote form.
+  - Accepted in JLCPCB's quote form 2026-10-25: the regenerated zip (298 holes of 0.3 mm, no
+    0.2 mm holes) loads as a 4-layer 90 × 80 mm board with "Min via hole size" at
+    0.3 mm/(0.4/0.45 mm) by default and no high-precision note; €7.13 for 5 bare boards. JLCPCB's
+    engineering review only follows an order ("Confirm Production file: Yes" shows their
+    processed files before production).
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a

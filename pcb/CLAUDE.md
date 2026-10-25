@@ -75,7 +75,7 @@ track width:
 |---|---|---|
 | `/C1P_*` | `C1P` | 0.30 mm |
 | `/T_*` | `Default` | 0.20 mm |
-| `GND`, `/VCC`, `/VCCIO` | `Plane` | 0.30 mm, vias 0.45 / 0.2 mm |
+| `GND`, `/VCC`, `/VCCIO` | `Plane` | 0.30 mm, vias 0.45 / 0.3 mm |
 | `+5V`, `/VIN*` | `Power` | 1.00 mm, vias 0.8 / 0.4 mm |
 | `/USB_D*` | `USB` | 0.22 mm, diff pair gap 0.127 mm |
 
@@ -83,7 +83,7 @@ Nets without a matching pattern fall into `Default` (0.20 mm), including the unn
 switch nodes.
 
 `Plane` (since 2026-10-22, split off `Power`) is for the nets that reach their pins through the
-In1/In2 planes: short 0.3 mm stubs from a pin to a 0.45 / 0.2 mm via fit at U1/U7's 0.5 mm pitch.
+In1/In2 planes: short 0.3 mm stubs from a pin to a 0.45 / 0.3 mm via fit at U1/U7's 0.5 mm pitch.
 Where a Plane net needs a real run (VCC from L1/C2 to the U1 island, the converter outputs),
 pick the 1.0 mm preset while routing. `Power` keeps 1.0 mm for the supply runs +5V and VIN*.
 
@@ -99,9 +99,14 @@ the inner layers carry the user names **`GND.Cu`** / **`PWR.Cu`**, which is what
 list shows, while the board file, `kicad-cli --layers` and these docs use `In1.Cu` / `In2.Cu`),
 made and SMD-assembled by **JLCPCB**. Stackup JLC04161H-7628 (1.6 mm; 1 oz outer, 0.5 oz inner,
 0.21 mm 7628 prepreg to the planes), HASL lead-free, solder mask expansion 0. The Board Setup
-constraints are JLCPCB's 4-layer limits at standard price: 0.09 mm track, 0.1 mm clearance,
-vias ≥ 0.45 / 0.2 mm (presets 0.45/0.2, 0.6/0.3, 0.8/0.4), 0.1 mm mask bridge; the copper-to-edge
-clearance stays at the stricter 1.0 mm. Rules the global constraints cannot express (via to track
+constraints come from JLCPCB's 4-layer capabilities page: 0.09 mm track, 0.1 mm clearance,
+0.1 mm mask bridge; the copper-to-edge clearance stays at the stricter 1.0 mm. **Capability is
+not price:** the capabilities page lists what JLCPCB can make, the quote form what costs extra.
+Via holes below 0.3 mm are "high precision" there (for 5 boards €7.13 → €40.96, 2026-10-25), so
+the vias are 0.45 / 0.3 mm (JLCPCB's standard "0.3 mm / (0.4 / 0.45 mm)" via; presets 0.45/0.3,
+0.6/0.3, 0.8/0.4) with a 0.075 mm minimum via annular ring (Board Setup). Until 2026-10-25 they
+were 0.45 / 0.2 mm with a 0.125 mm ring, set up on the wrong assumption that this was the
+standard price. Check any new size limit against the quote form, not only the capabilities page. Rules the global constraints cannot express (via to track
 0.2 mm, PTH pad to track 0.28 mm, SMD pad to pad 0.15 mm, PTH annular ring 0.15 mm, pad
 hole-to-hole 0.45 mm, PTH hole to copper 0.3 mm, NPTH ≥ 0.5 mm) are custom rules in
 `c1p_floppy.kicad_dru`, together with one exception: the edge connectors J2 and J3 may have
