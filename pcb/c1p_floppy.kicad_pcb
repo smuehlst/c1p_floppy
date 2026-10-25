@@ -20763,7 +20763,7 @@
 				)
 			)
 		)
-		(property "MPN" "74ALVC164245DGG"
+		(property "MPN" "74ALVC164245DGG-QJ"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -20776,7 +20776,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5531"
+		(property "LCSC" "C703536"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29277,7 +29277,7 @@
 				)
 			)
 		)
-		(property "MPN" "74ALVC164245DGG"
+		(property "MPN" "74ALVC164245DGG-QJ"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -29290,7 +29290,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5531"
+		(property "LCSC" "C703536"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")

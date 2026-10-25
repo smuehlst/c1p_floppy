@@ -37515,7 +37515,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "74ALVC164245DGG"
+		(property "MPN" "74ALVC164245DGG-QJ"
 			(at 511.81 175.26 0)
 			(effects
 				(font
@@ -37524,7 +37524,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5531"
+		(property "LCSC" "C703536"
 			(at 511.81 175.26 0)
 			(effects
 				(font
@@ -40136,7 +40136,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "74ALVC164245DGG"
+		(property "MPN" "74ALVC164245DGG-QJ"
 			(at 488.95 55.88 0)
 			(effects
 				(font
@@ -40145,7 +40145,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5531"
+		(property "LCSC" "C703536"
 			(at 488.95 55.88 0)
 			(effects
 				(font

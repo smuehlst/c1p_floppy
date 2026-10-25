@@ -370,6 +370,21 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       SWPA4030S1R5NT C42100, 1306 in stock), U2/U3 LM2832ZMY (C2071347, 5 for 2),
       U9 TPS37042A3OFDDFRQ1 (C5218888, 2 for 1). Recheck every LCSC number's stock before
       ordering.
+      Recheck 2026-10-25 (JLCPCB part pages, Mouser/DigiKey prices without VAT):
+      - U6/U11: C5531 (74ALVC164245DGG:11) can no longer be bought at JLCPCB (consign or quote
+        only), DigiKey lists the `,11`/`,112` codes as obsolete. Switched to Nexperia's
+        **74ALVC164245DGG-QJ** (the -Q100 type whose datasheet the symbols already link; IOFF,
+        same TSSOP48 SOT362-1), **C703536**: pre-order, minimum 6, $9.64; Mouser 2 520 and DigiKey
+        2 248 in stock.
+      - U1 T20Q100F3C4 (C27162138): 0, cannot be selected in the BOM step (part page: consign or
+        "Request a Quote", estimated $28.87 each); DigiKey 503 in stock at €9.88, not at Mouser.
+        Ordered instead through JLCPCB's Parts Manager → Global Sourcing Parts from DigiKey
+        (2134-T20Q100F3C4-ND): 3 at €14.50, into the private parts library, no consignment.
+      - U10 SiT2001BI-S1-33E-12.000000 (C789221): pre-order, minimum 7, €8.43; Mouser/DigiKey
+        have only other variants (S2 = ±25 ppm).
+      - [ ] Parts ordered 2026-10-25 (U1 ×3 global sourcing, C703536 ×6, C789221 ×7). Once they are
+            in the private library: upload the BOM again, select U1, U6, U11, U10, check them in
+            the placement preview, then order the PCBA.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
       description (2026-10-21). Give the PCB the same title block once it is laid out.
 
