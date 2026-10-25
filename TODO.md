@@ -15,10 +15,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       thermal land up to 1.88 × 2.0 mm, 0.2 mm vias) matches the footprint's 1.425 × 0.4 mm pads
       at 4.33 mm. `MSOP-8-1EP_3x3mm_P0.65mm_EP1.73x1.85mm` stays. TI: vias under paste filled,
       plugged or tented.
-- [ ] **U2, U3 — PCB:** connect the exposed pad (pad 9) to the GND plane with the 4–6 thermal vias
-      the LM2832 datasheet recommends. The 1.73 × 1.85 mm pad takes 4 vias of 0.45 / 0.2 mm
-      (2 × 2), right under the footprint's 4 paste openings. Decide: JLCPCB via-in-pad filling,
-      vias tented from the bottom, or two of them just outside the pad under the body.
+- [x] **U2, U3 — PCB:** connect the exposed pad (pad 9) to the GND plane with thermal vias.
+      Done 2026-10-25: 4 GND vias (0.45 / 0.2 mm, tented both sides) per IC outside the pad, two
+      above and two below it at x ± 0.45, y ± 1.4 from the IC's centre, each tied into the pad by a
+      0.4 mm neck; 0.82 mm from the nearest pins, clear of the 4 paste openings. Vias inside the
+      pad would sit under the paste (an open 0.2 mm hole holds about as much as one opening's
+      solder), and filled vias cost extra; the loss is small anyway (≤ ~90 mW per IC at 0.5 A,
+      θJA 80 °C/W → ~7 °C), and the data sheet's "4–6 vias" refers to the WSON package. The pad is
+      not a GND return (data sheet): pins 3/5/7 still need their own GND vias.
 - [ ] **Cosmetic:** the U2/U3 value "LM2832ZMY" ends just below the "SW" pin name; nudge the field in
       Eeschema.
 
