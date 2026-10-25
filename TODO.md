@@ -810,11 +810,21 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 - [x] **Board identification** (2026-10-25): F.Silkscreen text `C1P Floppy  Rev ${REVISION}`
       (1.5 / 0.2 mm) along the bottom edge between J4 and J2 (x 37.2–61.3, y 110.6–113.1); the
       revision comes from the board's title block, which now matches the schematic's (title, rev
-      1.0, date, company, comment). `JLCJLCJLCJLC` (1.0 mm) below U1 (x 71.9–82.5, y 67.4) marks
-      where JLCPCB prints its order number: choose "specify a location" for the order number when
-      ordering. New revision: change Rev in both title blocks (Pcbnew and Eeschema: File → Page
-      Settings), then rerun Fabrication Toolkit. Production files must be regenerated after this
-      change.
+      1.0, date, company, comment). New revision: change Rev in both title blocks (Pcbnew and
+      Eeschema: File → Page Settings), then rerun Fabrication Toolkit. No order-number placeholder:
+      JLCPCB's quote form (2026-10-25, "Mark on PCB") adds no mark by default ("Remove Mark"
+      preselected; optional 2D barcode / serial number at a solid square you place), so a
+      `JLCJLCJLCJLC` text would be printed literally; the one added earlier was removed in
+      `3b4e828`. Production files must be regenerated after that commit.
+- [ ] **Via hole size vs. JLCPCB price** (quote form, 2026-10-25): via holes below 0.3 mm count as
+      "high precision": for 5 bare boards €7.13 → €40.96 (min via hole 0.2/0.25 mm: via size
+      €15.54, forced 4-wire Kelvin test €15.18, forced TG155 €3.11). The board's 285 vias are
+      0.45/0.2 mm. Decide: pay, or drill them at 0.3 mm (0.45/0.3 = JLCPCB's standard 0.3 mm
+      via, "0.4/0.45 mm"): copper unchanged, ring 0.125 → 0.075 mm, so the via annular-ring
+      minimum in Board Setup (0.125 mm, `.kicad_pro`, KiCad fully closed) drops to 0.075 mm; hole
+      clearances still hold (≥ 0.15 mm copper gap + 0.075 mm ring ≥ the global 0.2 mm). The
+      0.6/0.3 and 0.8/0.4 vias are standard already. Also in the form: LeadFree HASL (default is
+      with lead), "Specify Stackup: Yes" with JLC04161H-7628, via covering "Plugged".
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a

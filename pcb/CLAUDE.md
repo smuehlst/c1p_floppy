@@ -202,8 +202,9 @@ Functional blocks, by designator:
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
   hidden and only the F.Fab one remains. The board text `C1P Floppy  Rev ${REVISION}` (bottom
   edge) takes the revision from the board's title block; the schematic has its own title block,
-  so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema).
-  `JLCJLCJLCJLC` below U1 is where JLCPCB prints its order number.
+  so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema). No
+  `JLCJLCJLCJLC` placeholder: JLCPCB now adds no order-number mark by default and would print it
+  literally.
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
   by zone priority: `VCCIO` over the whole board (priority 0), `+5V` x 30.48–60.5 / y 24.13–87.5
   (J1, the translators' 5 V pins 7/18, F1/D7; boundary through the middle of U11/U6), `VIN`
