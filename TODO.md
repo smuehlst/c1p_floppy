@@ -412,12 +412,13 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       that the locked card sticks out about 0.8 mm beyond the bottom edge. For finding parts
       whose reference is hidden, use the F.Fab assembly drawing (`kicad-cli pcb export pdf
       --layers F.Fab,Edge.Cuts`).
-- [ ] **Routing:** every left-row signal of J1 (pins 1–7, 12–20) runs on F.Cu under the socket and
+- [x] **Routing:** every left-row signal of J1 (pins 1–7, 12–20) runs on F.Cu under the socket and
       crosses the pin 21–40 row in the gap just below its own row position (pin k passes between
       the pins opposite k and k+1; pin 20 passes below pin 21). One 0.3 mm track per gap: it fits
       only because J1's pads are 1.5 mm tall (gap 1.04 mm = 0.3 mm track + 2 × 0.28 mm JLCPCB
       PTH-pad-to-track rule + 0.18 mm); with the old 1.8 mm round pads KiCad refused the track.
-      Right-row signals go straight right. No vias.
+      Right-row signals go straight right. No vias. Done (checked 2026-10-25: every `C1P_*` net is
+      routed and connected; only `VIN_C1P` is open, see the next item).
 - [ ] **Routing:** VIN_C1P (J1 pin 11) on B.Cu down the inside of the socket, or an In2.Cu area,
       not F.Cu.
 - [x] **Routing, USB:** the pair runs straight down from U7 pins 7/8 through U13 to J2 on F.Cu,
@@ -534,8 +535,14 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     block (C4/L2/D2/R5/R6 and the future switch-node and feedback tracks stay untouched) and west
     of the U8 resistors, past C5 on x 73.8, west along y 103.0 under TP5 into TP12, then to U9
     pins 8 and 7. Keep x 70.8–73.8 free when routing the converter and U8's resistor vias.
-- [ ] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
-      (C47, C51, TP7, C32's GND via).
+- [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
+      (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
+      C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
+      and C51 (over the C51.2 → via GND stub), across `T_PHI2`'s B.Cu diagonal, west at y 53.5
+      between C47 and TP7 into R26.1 from below.
+  - C47's GND via moved from below C47.2 (62.5 / 53.55, it closed the 0.35 mm gap to TP7) to its
+    east side (63.35 / 52.525).
+  - R26.2 tracked (0.3 mm) to C47's VCCIO track at (61.75 / 50.225); it was still open.
 - [x] **Routing:** U1's top-right corner (2026-10-24, after Swap 5; DRC clean, smallest
       clearance 0.154 mm). The top-row pins 77–80 and 85/86 can only leave through the 1.3 mm gap
       between C30 and C37 and through two B.Cu lanes from the pocket under C19's VCC track:
