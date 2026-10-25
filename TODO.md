@@ -138,6 +138,19 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       buffers. Build it combinationally or from a clock fast enough that DD and the data are
       valid well before φ2 falls (6502 data setup ≈ 100 ns at 1 MHz, φ2-high ≈ 500 ns).
       Until the address decode exists, `top.vhd` ties `T_DD` to `'0'`.
+- [ ] **Gateware (`fpga/`): translators with the C1P off** (2026-10-25). On the bench (supply on J4,
+      C1P off) U6/U11 have VCC(B) = `+5V` = 0 V and VCC(A) = `VCCIO` on: Nexperia's
+      suspend mode, which promises no current from the powered to the unpowered side only if
+      "The nAn outputs must be set 3-state and the voltage on the A-bus must be smaller than
+      Vdiode (typical 0.7 V)" (74ALVC164245-Q100 datasheet, section 1). The FPGA has no `+5V`
+      sense, but without the C1P `T_PHI2` does not toggle (U11 half 2 is high-impedance). So:
+      keep `T_OE_N` high (U11 disabled), `T_DD` low and the `T_D*` outputs tri-stated until
+      `T_PHI2` has been seen toggling, and drop back to that state when it stops; give `T_D*`
+      (and `T_A*`, `T_PHI2`, `T_RW`, the A-side inputs from U6/U11) weak pull-downs in the
+      Interface Designer so the A-bus stays below 0.7 V while the 5 V side is off. Power-up
+      order is fine as built: `+5V` first, `VCCIO` about 2.4 ms after `VCC` (VCC(B) ≥ VCC(A), as
+      Nexperia requires). This is also why U6/U11 must stay Nexperia (see "Ordering: JLCPCB
+      stock"): TI's SN74ALVC164245 (SCAS416Q) has no Ioff and asks for VCCA first.
 
 ## J1 (Mill-Max 126-43-640-41-002000, plugs into the 600's J1)
 
@@ -340,7 +353,9 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       Basic/Preferred alternative or were kept on purpose (SS24FL: SOD-123FL footprint).
 - [ ] **Ordering: JLCPCB stock** (checked 2026-10-21; order these through JLCPCB's parts sourcing
       or consign them): U1 T20Q100F3C4 (C27162138, 0), U6/U11 Nexperia 74ALVC164245DGG (C5531, 0;
-      keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245), U10
+      keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245: TI's
+      SCAS416Q has no Ioff, no guaranteed high-impedance outputs with one supply at 0 V and asks
+      for VCCA first, while this board powers `+5V` (VCCB) about 2–3 ms before `VCCIO`), U10
       (C789221, 0), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0), U2/U3 LM2832ZMY (C2071347, 5 for 2),
       U9 TPS37042A3OFDDFRQ1 (C5218888, 2 for 1). Recheck every LCSC number's stock before
       ordering.
