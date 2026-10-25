@@ -591,6 +591,16 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - D7's VIN end: 1.0 mm east and down x 53.7, past TP4, to two VIN vias at y 88.6 / 89.4.
     F1/D7/C67 joined on +5V with two +5V vias; J4 → D8 (`VIN_BENCH`) 1.0 mm, D8's VIN end two
     vias.
+- [x] **Placement / routing: LEDs D3–D6** (2026-10-25; DRC clean, smallest clearance 0.238 mm,
+      cathode track to the resistor's VCCIO pad). One column per LED along the top edge (LED
+      y 26.6, 1K resistor y 29.0, BSS138 y 32.5). D3, D5, D6 and R28, R30, R31 turned 180°
+      (silkscreen references left in place): anode and resistor now on the left (short vertical
+      track), cathode on the right straight down into the drain, the resistor's VCCIO end on the
+      right with a via below. Before, the cathode had to cross under the resistor to the drain, in
+      D3's column through the CDONE track and via. D4 (NSTATUS on its cathode, no transistor)
+      unchanged: anode down to R29, R29's VCCIO via above it. GND vias for the sources of Q4/Q6/Q7
+      (Q4's between T_OE_N and CDONE's B.Cu run) and for R60/R61. D3/D5/D6 now show their cathode
+      mark on the right, D4 on the left.
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
       (C47, C51, TP7, C32's GND via). Done 2026-10-25 (DRC clean, smallest clearance 0.165 mm to
       C51.2), F.Cu only, 10.1 mm: west from pin 23 at y 54.53, up to y 54.13 between C32's GND via
