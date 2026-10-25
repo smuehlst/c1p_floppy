@@ -631,7 +631,12 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - Silkscreen references of U14, R12, R14 and R15 hidden; R46's moved above-left of its pads.
   - Lengths U1 → J3: SD 62–66 mm (DI with 3 vias), well inside SPI timing at 25 MHz.
   - Left free: `FT_RESET_N` from U7 pin 14 along y ≈ 90.9 to TP15/R46.2, and `Net-(R44-Pad2)` from
-    R46.1 down x ≈ 92.6 (between TP15 and R47's via) to R44/R45, both still unrouted.
+    R46.1 down x ≈ 92.6 (between TP15 and R47's via) to R44/R45. Both routed 2026-10-25 on F.Cu,
+    no vias (DRC clean, smallest clearance 0.20 mm, R44 net to TP15):
+    - `FT_RESET_N` (8.2 mm): pin 14 down to y 90.9 under the pin row, east with a stub into
+      TP15, 45° up to y 89.675 and into R46.2.
+    - `Net-(R44-Pad2)` (19.3 mm): R46.1 west, down x 92.55 between TP15 and R47's VCCIO via, a
+      jog to x 92.2 west of R47.1, south to y 105, into R45.1 and on to R44.2.
 - [x] **Routing, U1 right side pins 51–59:** plan them as a group (done 2026-10-25, see "Routing:
       U1's right side and the eastern channel"). Their resistors to the right
       are not in pin order, so several nets must cross:
