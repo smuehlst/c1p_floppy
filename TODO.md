@@ -9,6 +9,16 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Isat 3.3 A max (≥ LM2832's 2.4 A min / 3.25 A typ current limit); DCR 37 / 44.4 mΩ typ / max
       (≈ 0.18 W at 2 A worst case). Footprint `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` matches its land
       pattern.
+- [x] **L1, L2 — now Sunlord SWPA4030S1R5NT (LCSC C42100)** (2026-10-25): JLCPCB had 0 of the
+      LCXND4040 (C5780818). SWPA4030S1R5NT: 1.5 µH ±30 %, Isat 4.84 A, Irms 3.34 A, DCR 26 mΩ,
+      shielded, 4.0 × 4.0 × 3.0 mm (JLCPCB part page; Sunlord SWPA series sheet). More margin than
+      the LCXND (Isat 3.3 A, DCR 37 mΩ) above the LM2832's 3.25 A typical current limit. Sunlord's
+      land pattern for the whole SWPA 40xx family (pads 1.1 × 3.7 mm, 1.9 mm apart; terminals
+      0.95 × 3.3 mm, 2.1 mm apart) sits within the board's `NR-40xx` pads (1.2 × 3.7 mm, 1.6 mm
+      apart, 4.0 mm outside), so the footprint stays. Alternatives in stock then: SWPA4020S1R5NT
+      (C42099, 2.0 mm, Isat 4.45 A, DCR 35 mΩ), SWPA4018S1R5NT (C80662, 1.8 mm, Isat 3.35 A).
+      Schematic and board fields changed (Value, Manufacturer, MPN, LCSC, Datasheet = JLCPCB
+      part page); netlist, ERC and DRC unchanged.
 - [x] **U2, U3 — LM2832ZMY exposed pad** (2026-10-22): TI's current datasheet (ti.com, appendix)
       gives the drawing DGN0008A: exposed pad 1.58–1.88 × 1.7–2.0 mm, nominal 1.73 × 1.85 mm =
       the footprint's EP1.73×1.85; TI's land example (8 × 1.4 × 0.45 mm pads, 4.4 mm row pitch,
@@ -356,7 +366,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245: TI's
       SCAS416Q has no Ioff, no guaranteed high-impedance outputs with one supply at 0 V and asks
       for VCCA first, while this board powers `+5V` (VCCB) about 2–3 ms before `VCCIO`), U10
-      (C789221, 0), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0), U2/U3 LM2832ZMY (C2071347, 5 for 2),
+      (C789221, 0), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0; replaced on 2026-10-25 by Sunlord
+      SWPA4030S1R5NT C42100, 1306 in stock), U2/U3 LM2832ZMY (C2071347, 5 for 2),
       U9 TPS37042A3OFDDFRQ1 (C5218888, 2 for 1). Recheck every LCSC number's stock before
       ordering.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line

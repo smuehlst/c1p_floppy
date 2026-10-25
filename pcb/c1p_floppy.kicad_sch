@@ -25490,7 +25490,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5µH LCXND4040TKL1R5NDG"
+		(property "Value" "1.5µH SWPA4030S1R5NT"
 			(at 199.39 35.56 90)
 			(effects
 				(font
@@ -25507,7 +25507,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
 			(at 199.39 38.1 0)
 			(effects
 				(font
@@ -25525,7 +25525,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Sunlord"
 			(at 199.39 38.1 0)
 			(effects
 				(font
@@ -25534,7 +25534,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "LCXND4040TKL1R5NDG"
+		(property "MPN" "SWPA4030S1R5NT"
 			(at 199.39 38.1 0)
 			(effects
 				(font
@@ -25543,7 +25543,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5780818"
+		(property "LCSC" "C42100"
 			(at 199.39 38.1 0)
 			(effects
 				(font
@@ -28988,7 +28988,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5µH LCXND4040TKL1R5NDG"
+		(property "Value" "1.5µH SWPA4030S1R5NT"
 			(at 86.36 34.29 90)
 			(effects
 				(font
@@ -29005,7 +29005,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
 			(at 86.36 36.83 0)
 			(effects
 				(font
@@ -29023,7 +29023,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Sunlord"
 			(at 86.36 36.83 0)
 			(effects
 				(font
@@ -29032,7 +29032,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "LCXND4040TKL1R5NDG"
+		(property "MPN" "SWPA4030S1R5NT"
 			(at 86.36 36.83 0)
 			(effects
 				(font
@@ -29041,7 +29041,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5780818"
+		(property "LCSC" "C42100"
 			(at 86.36 36.83 0)
 			(effects
 				(font

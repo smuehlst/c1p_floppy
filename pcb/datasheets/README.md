@@ -21,6 +21,7 @@ further files downloaded on 2026-10-18.
 | — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
 | L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
+| L1, L2 (since 2026-10-25) | Sunlord SWPA4030S1R5NT | — (Datasheet field: jlcpcb.com/partdetail/C42100) | Sunlord SWPA series specification (2016 revision found on e2e.ti.com: land pattern and ratings); replaces the LCXND4040 above, which JLCPCB had no stock of | — |
 | J2 | Molex 105017-0001 | `1050170001_sd.pdf` | Molex sales drawing SD-105017-001 (sheet 1: 105017-0001 with recommended PCB pattern; sheet 2: flangeless 105017-1001), downloaded 2026-10-22 | `1050170001_sd.pdf` |
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |

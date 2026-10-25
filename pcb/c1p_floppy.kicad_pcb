@@ -11705,7 +11705,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5µH LCXND4040TKL1R5NDG"
+		(property "Value" "1.5µH SWPA4030S1R5NT"
 			(at 0 3.5 0)
 			(layer "F.Fab")
 			(uuid "9e252142-e4c7-4a5c-ba84-8a558550443c")
@@ -11716,7 +11716,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -11742,7 +11742,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Sunlord"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -11755,7 +11755,7 @@
 				)
 			)
 		)
-		(property "MPN" "LCXND4040TKL1R5NDG"
+		(property "MPN" "SWPA4030S1R5NT"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -11768,7 +11768,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5780818"
+		(property "LCSC" "C42100"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23678,7 +23678,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5µH LCXND4040TKL1R5NDG"
+		(property "Value" "1.5µH SWPA4030S1R5NT"
 			(at 0 3.5 0)
 			(layer "F.Fab")
 			(uuid "f38f22ae-8afd-4763-9f41-cbbf4d99e60f")
@@ -23689,7 +23689,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/LCXND4040TKL1R5NDG.pdf"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23715,7 +23715,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Taiyo Yuden"
+		(property "Manufacturer" "Sunlord"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23728,7 +23728,7 @@
 				)
 			)
 		)
-		(property "MPN" "LCXND4040TKL1R5NDG"
+		(property "MPN" "SWPA4030S1R5NT"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23741,7 +23741,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5780818"
+		(property "LCSC" "C42100"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
