@@ -766,8 +766,14 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       SMD parts; the THT parts are soldered by hand and bought separately. Symbols `in_bom no`,
       footprints "Exclude from BOM" + "Exclude from position files" (netlist and ERC unchanged):
   - J1 — Mill-Max 126-43-640-41-002000 (C1P bus socket)
-  - J4 — 1×2 pin header 2.54 mm (bench supply)
-  - J5 — 1×5 pin header 2.54 mm (FPGA debug)
+  - J4 — Würth Elektronik 61300211121 (WR-PHD 1×2 pin header 2.54 mm, bench supply)
+  - J5 — Würth Elektronik 61300511121 (WR-PHD 1×5 pin header 2.54 mm, FPGA debug)
+  - J1/J4/J5 carry `Manufacturer` / `MPN` fields since 2026-10-25 (the headers: 3 mm tails below
+    the board, 6 mm mating pins). A full BOM including these parts:
+    `kicad-cli sch export bom --include-excluded-from-bom --fields
+    'Reference,Value,Footprint,Manufacturer,MPN,LCSC,${QUANTITY}' --group-by
+    'Value,Footprint,MPN,LCSC' -o <scratch>/bom_full.csv c1p_floppy.kicad_sch` (its TP10–TP16 rows
+    are bare pads, not parts).
   - TP1, TP2 — Keystone 5001 (black, GND); TP3, TP4 — Keystone 5000 (red, VIN / +5V);
     TP5 — Keystone 5003 (orange, VCCIO); TP6 — Keystone 5004 (yellow, VCC);
     TP7–TP9 — Keystone 5002 (white, T_PHI2 / T_OE_N / T_DD)

@@ -24074,6 +24074,24 @@
 				(hide yes)
 			)
 		)
+		(property "Manufacturer" "Mill-Max"
+			(at 568.96 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "126-43-640-41-002000"
+			(at 568.96 91.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(property "Comment" "Pin numbers are those of J1 on the OSI 600 (40-pin DIP expansion socket, OSI_600_schematic.pdf sheet 1). Mill-Max pluggable wrapost socket: the round tips under the board plug into the 600's J1, the receptacles on top take probe pins"
 			(at 568.96 91.44 0)
 			(effects
@@ -40706,6 +40724,24 @@
 				(hide yes)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 26.67 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "61300211121"
+			(at 26.67 119.38 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "2"
 			(uuid "6e29aec6-cbce-423a-81ac-06137a013c6c")
 		)
@@ -46836,6 +46872,24 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x05, script generated"
+			(at 233.68 289.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 233.68 289.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "61300511121"
 			(at 233.68 289.56 0)
 			(effects
 				(font

@@ -16874,6 +16874,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "55e7e8a7-cbd0-42af-a18e-6e75eec1efa8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "61300511121"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6c327a3b-052c-49a4-85bb-849d91763fd8")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/10bf97f2-642e-4a01-a58a-604a16936bb4")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
@@ -26930,6 +26954,30 @@
 				)
 			)
 		)
+		(property "Manufacturer" "Mill-Max"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "364b67ec-c76b-4b07-a58b-3104e0e10d25")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "126-43-640-41-002000"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9a6f49b6-0fc5-433a-917e-35747256630b")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/77637b84-490a-43c3-9d64-c98ec272139e")
 		(sheetname "/")
@@ -35727,6 +35775,30 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "27a46e08-e489-420b-828b-74adf886db93")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "Würth Elektronik"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "43322146-39d7-4e24-9987-b08739f9eac7")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "61300211121"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ae8f8a79-febc-4dec-80d0-3dd6996b83ff")
 			(effects
 				(font
 					(size 1.27 1.27)
