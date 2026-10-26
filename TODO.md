@@ -960,6 +960,16 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
         ask JLCPCB to confirm the placement (if the form offers it) and state in the remark: pin 1
         (OE) = top-right pad, at the corner of the L-shaped silkscreen mark; pin 3 (OUT)
         bottom-left toward R36. If JLCPCB rotates it, add an `FT Rotation Offset` to U10.
+        - No compatible part with a preview model: no SiTime 12 MHz part has an EasyEDA footprint
+          (C830041 and LCSC's alternatives SiT1602BI-…, MSTM MST8011), and the 3225 oscillators that
+          have one fail or do not prove ±30 ppm (YXC OT…-12M and SJK 3N12000G33YC: ±10 ppm at
+          25 °C + ±20 ppm over temperature + aging; JGHC O3212000153350 C437123: "±25 ppm" with no
+          definition on a one-page datasheet, part number ending in 50).
+        - Indirect check (2026-10-26): with C437123 (same SMD3225-4P package and pinout, has a model)
+          temporarily selected for U10 in the BOM step, the preview shows pin 1 top right at
+          rotation 180, as the board needs. Evidence for JLCPCB's convention for this package, not
+          proof for C830041 (U8 and U13 share a footprint but needed different corrections), so the
+          confirmation at order time stays. C830041 must be selected again for the order.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
