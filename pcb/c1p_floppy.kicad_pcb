@@ -323,15 +323,14 @@
 	(net 172 "unconnected-(U7-CDBUS3-Pad41)")
 	(net 173 "unconnected-(U9-NC-Pad6)")
 	(net 174 "unconnected-(U9-NC-Pad5)")
-	(net 175 "unconnected-(U10-NC-Pad2)")
-	(net 176 "unconnected-(U11-2A6-Pad27)")
-	(net 177 "unconnected-(U11-2A4-Pad30)")
-	(net 178 "unconnected-(U11-2A2-Pad33)")
-	(net 179 "unconnected-(U11-2A3-Pad32)")
-	(net 180 "unconnected-(U11-2A5-Pad29)")
-	(net 181 "unconnected-(U11-2A7-Pad26)")
-	(net 182 "unconnected-(U12-~{MR}-Pad3)")
-	(net 183 "unconnected-(U1-GPIOB_CLKP0-Pad51)")
+	(net 175 "unconnected-(U11-2A6-Pad27)")
+	(net 176 "unconnected-(U11-2A4-Pad30)")
+	(net 177 "unconnected-(U11-2A2-Pad33)")
+	(net 178 "unconnected-(U11-2A3-Pad32)")
+	(net 179 "unconnected-(U11-2A5-Pad29)")
+	(net 180 "unconnected-(U11-2A7-Pad26)")
+	(net 181 "unconnected-(U12-~{MR}-Pad3)")
+	(net 182 "unconnected-(U1-GPIOB_CLKP0-Pad51)")
 	(footprint "Package_TO_SOT_SMD:SOT-23"
 		(layer "F.Cu")
 		(uuid "00030038-4535-4fc9-946d-838e67cf8049")
@@ -6157,7 +6156,7 @@
 				)
 			)
 		)
-		(property "Value" "CRST"
+		(property "Value" "RS-282G05A3"
 			(at 0 3 90)
 			(layer "F.Fab")
 			(uuid "ea35cd02-12a5-4d6d-b37f-bca14f766747")
@@ -6226,6 +6225,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "107afdd3-ba24-4797-9da4-8d219976838c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Function" "CRST"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c438bef2-3535-4fd0-aff8-37036e6b51fa")
 			(effects
 				(font
 					(size 1 1)
@@ -6496,7 +6508,7 @@
 				)
 			)
 		)
-		(property "Value" "10µF X5R 25V"
+		(property "Value" "10µF"
 			(at 0 1.68 270)
 			(layer "F.Fab")
 			(uuid "3841de5e-05e3-4db4-9625-30b8e8f9ca9e")
@@ -17070,7 +17082,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/10bf97f2-642e-4a01-a58a-604a16936bb4")
+		(sheetname "/")
+		(sheetfile "c1p_floppy.kicad_sch")
 		(attr through_hole exclude_from_pos_files exclude_from_bom)
 		(fp_line
 			(start -1.38 -1.38)
@@ -17211,6 +17226,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 66 "Net-(J5-Pin_1)")
+			(pinfunction "Pin_1")
+			(pintype "passive")
 			(uuid "acaba204-fda7-431d-9f51-8801831aaae3")
 		)
 		(pad "2" thru_hole circle
@@ -17220,6 +17237,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 64 "Net-(J5-Pin_2)")
+			(pinfunction "Pin_2")
+			(pintype "passive")
 			(teardrops
 				(best_length_ratio 0.5)
 				(max_length 1)
@@ -17240,6 +17259,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 65 "Net-(J5-Pin_3)")
+			(pinfunction "Pin_3")
+			(pintype "passive")
 			(teardrops
 				(best_length_ratio 0.5)
 				(max_length 1)
@@ -17260,6 +17281,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 67 "Net-(J5-Pin_4)")
+			(pinfunction "Pin_4")
+			(pintype "passive")
 			(teardrops
 				(best_length_ratio 0.5)
 				(max_length 1)
@@ -17280,6 +17303,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 2 "GND")
+			(pinfunction "Pin_5")
+			(pintype "passive")
 			(teardrops
 				(best_length_ratio 0.5)
 				(max_length 1)
@@ -17475,6 +17500,215 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+	(footprint "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm"
+		(layer "F.Cu")
+		(uuid "6bc5db67-17dc-4bb9-b17e-80e2aeaabdcf")
+		(at 95.645 59.48 180)
+		(descr "SiTime SiT8008B, MEMS programmable oscillator, 3.2x2.5mm package, SMD, generated with kicad-footprint-generator make_crystal.py, https://www.sitime.com/datasheet/SiT8008 page 11")
+		(property "Reference" "U10"
+			(at -2.755 -1.55 90)
+			(layer "F.SilkS")
+			(uuid "fdc1fd94-1b49-4d88-8bdf-0fca8164214b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "SiT1602AI-22-33E-12.000000"
+			(at -2.4 -0.05 90)
+			(layer "F.Fab")
+			(uuid "347278d9-d372-4974-b73b-083590f795b1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SiT1602.pdf"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e94aaab8-5fba-4297-be6e-d1afc4220d26")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Description" "Low Power, Standard Frequency MEMS Oscillator, 3.2 x 2.5 mm"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "27de3ade-640f-4559-b8e8-1f9b025eccc4")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Manufacturer" "SiTime"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "06889167-1892-417b-a479-6a2135d340ca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "MPN" "SiT1602AI-22-33E-12.000000"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3278b61b-0748-4979-80e5-2bbe9a370b1f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC" "C830041"
+			(at 0 0 90)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "46b0a4c1-3cfc-4303-a629-d6790976648a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(path "/db28e3f4-6c93-43d3-8ff6-779c003b4fc0")
+		(sheetname "/")
+		(sheetfile "c1p_floppy.kicad_sch")
+		(attr smd)
+		(fp_line
+			(start -2.06 1.81)
+			(end 2.06 1.81)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "12860dcd-897f-4551-9447-e31add102244")
+		)
+		(fp_line
+			(start -2.06 -1.81)
+			(end -2.06 1.81)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "52c90035-a746-4668-a640-c547cdec2673")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 0.5 0)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill yes)
+			(layer "F.Adhes")
+			(uuid "edf42123-2719-4db3-968d-e7eb7195887f")
+		)
+		(fp_rect
+			(start -2.1 -1.8)
+			(end 2.1 1.8)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "d22bfb67-09e8-4547-8617-5d88455f6ff2")
+		)
+		(fp_poly
+			(pts
+				(xy 1.6 -1.25) (xy 1.6 1.25) (xy -0.975 1.25) (xy -1.6 0.625) (xy -1.6 -1.25)
+			)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "3c670757-2bcf-4e2b-871a-cdd27e1d0331")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 180)
+			(layer "F.Fab")
+			(uuid "ec2866f7-8f98-42a1-9cce-85880bb02a18")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.12)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -1.1 0.95 180)
+			(size 1.4 1.2)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.208333)
+			(net 3 "/VCCIO")
+			(pinfunction "OE/ST")
+			(pintype "input")
+			(uuid "af7092d1-9e71-4547-8629-a6a83da04155")
+		)
+		(pad "2" smd roundrect
+			(at 1.1 0.95 180)
+			(size 1.4 1.2)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.208333)
+			(net 2 "GND")
+			(pinfunction "GND")
+			(pintype "power_in")
+			(uuid "34031714-7c4a-4e61-8b78-3860c84c009c")
+		)
+		(pad "3" smd roundrect
+			(at 1.1 -0.95 180)
+			(size 1.4 1.2)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.208333)
+			(net 95 "Net-(U10-OUT)")
+			(pinfunction "OUT")
+			(pintype "output")
+			(uuid "c58482c3-3128-487c-866a-16e8a65e1144")
+		)
+		(pad "4" smd roundrect
+			(at -1.1 -0.95 180)
+			(size 1.4 1.2)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.208333)
+			(net 3 "/VCCIO")
+			(pinfunction "VDD")
+			(pintype "power_in")
+			(uuid "b8c04944-2bca-4c47-b15a-213407da9de3")
+		)
+		(embedded_fonts no)
+		(model "${KICAD9_3DMODEL_DIR}/Oscillator.3dshapes/Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18198,429 +18432,6 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz 0 0 0)
-			)
-		)
-	)
-	(footprint "Package_TO_SOT_SMD:SOT-23-5"
-		(layer "F.Cu")
-		(uuid "76606eec-0cb0-4bbd-a428-7bec55a8d3a3")
-		(at 95.645 59.53 90)
-		(descr "SOT, 5 Pin (JEDEC MO-178 Var AA https://www.jedec.org/document_search?search_api_views_fulltext=MO-178), generated with kicad-footprint-generator ipc_gullwing_generator.py")
-		(tags "SOT TO_SOT_SMD")
-		(property "Reference" "U10"
-			(at -1.5 2.575 90)
-			(layer "F.SilkS")
-			(uuid "adc5dff6-f5d1-43c4-9ad6-b338e6006716")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Value" "SiT2001BI-S1-33E-12.000000"
-			(at 0 2.4 90)
-			(layer "F.Fab")
-			(uuid "e5579bc3-1429-46f3-8268-a8ed443ab25f")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/SiT2001B.pdf"
-			(at 0 0 90)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "b833c54a-7a89-4bb1-8a61-1a1816b80b59")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Description" "Single-Chip, SOT23 Oscillator"
-			(at 0 0 90)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "d11f971a-121b-4996-a8e3-d2f2c807bcc4")
-			(effects
-				(font
-					(size 1.27 1.27)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "Manufacturer" "SiTime"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "9e18b5fc-daf8-47bd-b741-19fe33ba4e2f")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "MPN" "SiT2001BI-S1-33E-12.000000"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "516f1211-382d-4bb5-ab51-af849f8984b3")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(property "LCSC" "C789221"
-			(at 0 0 90)
-			(unlocked yes)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "6b2e7306-d2a6-4875-a8ff-0e394fc6c821")
-			(effects
-				(font
-					(size 1 1)
-					(thickness 0.15)
-				)
-			)
-		)
-		(path "/db28e3f4-6c93-43d3-8ff6-779c003b4fc0")
-		(sheetname "/")
-		(sheetfile "c1p_floppy.kicad_sch")
-		(attr smd)
-		(fp_line
-			(start 0.91 -1.56)
-			(end 0.91 -1.51)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "10659118-e098-44a5-b906-a144482fa1c5")
-		)
-		(fp_line
-			(start -0.91 -1.56)
-			(end 0.91 -1.56)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8e96349b-3a2c-4b16-9629-fefba1eee800")
-		)
-		(fp_line
-			(start -0.91 -1.51)
-			(end -0.91 -1.56)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "962382c7-700a-4f90-aa5d-692d79641e17")
-		)
-		(fp_line
-			(start 0.91 -0.39)
-			(end 0.91 0.39)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e660a0d1-304f-4d3e-860a-c26c2b184a1c")
-		)
-		(fp_line
-			(start 0.91 1.51)
-			(end 0.91 1.56)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d1a61b59-c191-499d-bf64-81e6a9d360fd")
-		)
-		(fp_line
-			(start 0.91 1.56)
-			(end -0.91 1.56)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e93a1554-7eb0-4d7f-a2f2-3ed4f142d16e")
-		)
-		(fp_line
-			(start -0.91 1.56)
-			(end -0.91 1.51)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2358f249-cb2e-4b0b-8484-533af73a44b0")
-		)
-		(fp_poly
-			(pts
-				(xy -1.45 -1.51) (xy -1.69 -1.84) (xy -1.21 -1.84)
-			)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(fill yes)
-			(layer "F.SilkS")
-			(uuid "73efd201-fcd7-4676-b68e-35c8002655a6")
-		)
-		(fp_line
-			(start 1.05 -1.7)
-			(end 1.05 -1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "9371abd5-ca8a-4b3d-aae0-989174501393")
-		)
-		(fp_line
-			(start -1.05 -1.7)
-			(end 1.05 -1.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c7b3ce98-a1ec-4ace-a089-252de3a52abe")
-		)
-		(fp_line
-			(start 2.05 -1.5)
-			(end 2.05 -0.39)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f07226c4-ece9-438d-b3a9-69fd38de84a0")
-		)
-		(fp_line
-			(start 1.05 -1.5)
-			(end 2.05 -1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "665134be-89a8-4c27-951b-6edf57daa2ae")
-		)
-		(fp_line
-			(start -1.05 -1.5)
-			(end -1.05 -1.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "11585e32-259d-4962-9917-96e62b7e9c69")
-		)
-		(fp_line
-			(start -2.05 -1.5)
-			(end -1.05 -1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "bb427680-cee2-4392-9b49-6d74492dc2e3")
-		)
-		(fp_line
-			(start 2.05 -0.39)
-			(end 1.05 -0.39)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "1ea21816-90b1-4d80-85b4-c54955f51d80")
-		)
-		(fp_line
-			(start 1.05 -0.39)
-			(end 1.05 0.39)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "f7d359f5-c520-417d-b66c-355531b33a5c")
-		)
-		(fp_line
-			(start 2.05 0.39)
-			(end 2.05 1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "d147109e-7d5f-4193-be71-cce5bfcac495")
-		)
-		(fp_line
-			(start 1.05 0.39)
-			(end 2.05 0.39)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "52b55d0d-3dff-468d-b8ee-c1e419d3b77e")
-		)
-		(fp_line
-			(start 2.05 1.5)
-			(end 1.05 1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "8e3c591a-069d-46c6-b228-1b7a832b9200")
-		)
-		(fp_line
-			(start 1.05 1.5)
-			(end 1.05 1.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "aeb62ec3-2cda-43ae-8a60-13091c69374a")
-		)
-		(fp_line
-			(start -1.05 1.5)
-			(end -2.05 1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "20ec9553-8235-4532-9d9b-f211657d5016")
-		)
-		(fp_line
-			(start -2.05 1.5)
-			(end -2.05 -1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "ba6da2bf-4671-4c45-b1df-defadb990ab8")
-		)
-		(fp_line
-			(start 1.05 1.7)
-			(end -1.05 1.7)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "2c72d7ce-7eaa-463b-a9a0-5d020e011325")
-		)
-		(fp_line
-			(start -1.05 1.7)
-			(end -1.05 1.5)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "565752be-caa0-4941-9add-e2d00a19dcf9")
-		)
-		(fp_poly
-			(pts
-				(xy -0.4 -1.45) (xy 0.8 -1.45) (xy 0.8 1.45) (xy -0.8 1.45) (xy -0.8 -1.05)
-			)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill no)
-			(layer "F.Fab")
-			(uuid "b875a56e-5e21-40b6-a5e4-39f6ead85bff")
-		)
-		(fp_text user "${REFERENCE}"
-			(at 0 0 180)
-			(layer "F.Fab")
-			(uuid "8c8ea9f9-91a5-4cdd-9596-64af6b7ade9f")
-			(effects
-				(font
-					(size 0.72 0.72)
-					(thickness 0.11)
-				)
-			)
-		)
-		(pad "1" smd roundrect
-			(at -1.1375 -0.95 90)
-			(size 1.325 0.6)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net 2 "GND")
-			(pinfunction "GND")
-			(pintype "power_in")
-			(uuid "82e11fe8-11ce-47d2-bd6b-568be0308ad7")
-		)
-		(pad "2" smd roundrect
-			(at -1.1375 0 90)
-			(size 1.325 0.6)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net 175 "unconnected-(U10-NC-Pad2)")
-			(pinfunction "NC")
-			(pintype "no_connect")
-			(uuid "e4b6e7c6-f712-4750-8032-116f9860c97b")
-		)
-		(pad "3" smd roundrect
-			(at -1.1375 0.95 90)
-			(size 1.325 0.6)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net 3 "/VCCIO")
-			(pinfunction "OE/ST/NC")
-			(pintype "input")
-			(uuid "294830fe-e90e-460f-a2ba-54b1c08b171b")
-		)
-		(pad "4" smd roundrect
-			(at 1.1375 0.95 90)
-			(size 1.325 0.6)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net 3 "/VCCIO")
-			(pinfunction "VDD")
-			(pintype "power_in")
-			(uuid "c4cf5410-adaa-415b-a0be-f42766f4408b")
-		)
-		(pad "5" smd roundrect
-			(at 1.1375 -0.95 90)
-			(size 1.325 0.6)
-			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.25)
-			(net 95 "Net-(U10-OUT)")
-			(pinfunction "OUT")
-			(pintype "output")
-			(uuid "2aa4fddb-4c3b-4ce2-8d7f-b6cf1d889ec8")
-		)
-		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21263,7 +21074,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 181 "unconnected-(U11-2A7-Pad26)")
+			(net 180 "unconnected-(U11-2A7-Pad26)")
 			(pinfunction "2A7")
 			(pintype "bidirectional+no_connect")
 			(uuid "e651f48f-72ed-40b9-8d94-fdb09174732f")
@@ -21273,7 +21084,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 176 "unconnected-(U11-2A6-Pad27)")
+			(net 175 "unconnected-(U11-2A6-Pad27)")
 			(pinfunction "2A6")
 			(pintype "bidirectional+no_connect")
 			(uuid "48d69938-b6c4-47cd-8d72-c3b415d058c4")
@@ -21293,7 +21104,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 180 "unconnected-(U11-2A5-Pad29)")
+			(net 179 "unconnected-(U11-2A5-Pad29)")
 			(pinfunction "2A5")
 			(pintype "bidirectional+no_connect")
 			(uuid "c18ec6fc-f9fb-4a30-8b26-4de3de71964c")
@@ -21303,7 +21114,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 177 "unconnected-(U11-2A4-Pad30)")
+			(net 176 "unconnected-(U11-2A4-Pad30)")
 			(pinfunction "2A4")
 			(pintype "bidirectional+no_connect")
 			(uuid "752933ef-507e-497c-92fc-290c2239d44c")
@@ -21323,7 +21134,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 179 "unconnected-(U11-2A3-Pad32)")
+			(net 178 "unconnected-(U11-2A3-Pad32)")
 			(pinfunction "2A3")
 			(pintype "bidirectional+no_connect")
 			(uuid "aa25e357-3da5-45c0-929f-6a1b3e66849e")
@@ -21333,7 +21144,7 @@
 			(size 1.475 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 178 "unconnected-(U11-2A2-Pad33)")
+			(net 177 "unconnected-(U11-2A2-Pad33)")
 			(pinfunction "2A2")
 			(pintype "bidirectional+no_connect")
 			(uuid "9836421a-5520-4278-b1ef-146f29d52b2f")
@@ -25676,9 +25487,9 @@
 			(size 1.6 0.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 183 "unconnected-(U1-GPIOB_CLKP0-Pad51)")
+			(net 182 "unconnected-(U1-GPIOB_CLKP0-Pad51)")
 			(pinfunction "GPIOB_CLKP0")
-			(pintype "bidirectional")
+			(pintype "bidirectional+no_connect")
 			(uuid "1dfbfc21-0687-4ade-88ec-ad1a02563c95")
 		)
 		(pad "52" smd roundrect
@@ -32181,7 +31992,7 @@
 			(size 1.325 0.6)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 182 "unconnected-(U12-~{MR}-Pad3)")
+			(net 181 "unconnected-(U12-~{MR}-Pad3)")
 			(pinfunction "~{MR}")
 			(pintype "input+no_connect")
 			(uuid "54e552c5-be97-4a59-81b3-7568c2e71bb3")
@@ -36566,7 +36377,7 @@
 				)
 			)
 		)
-		(property "Value" "10µF X5R 25V"
+		(property "Value" "10µF"
 			(at 0 1.68 90)
 			(layer "F.Fab")
 			(uuid "d92f4eb7-2ce0-4055-9065-21799eec7a38")
@@ -40227,7 +40038,7 @@
 				)
 			)
 		)
-		(property "Value" "SW_Push"
+		(property "Value" "RS-282G05A3"
 			(at 0 3 90)
 			(layer "F.Fab")
 			(uuid "d681c8b1-b030-4b91-910e-83f6b89bb3ff")
@@ -42676,14 +42487,6 @@
 		(uuid "4d4633a2-ce22-4f4c-a704-91b990545520")
 	)
 	(segment
-		(start 94.695 60.9)
-		(end 93.85 60.9)
-		(width 0.3)
-		(layer "F.Cu")
-		(net 2)
-		(uuid "4d80f6d2-e77b-4407-a00e-3e7abddab6ed")
-	)
-	(segment
 		(start 58.163 100.975)
 		(end 56.5 100.975)
 		(width 0.3)
@@ -43524,6 +43327,14 @@
 		(uuid "ee8b12fa-b94b-4ee1-a407-b527921856f2")
 	)
 	(segment
+		(start 94.545 58.53)
+		(end 94.545 57.35)
+		(width 0.3)
+		(layer "F.Cu")
+		(net 2)
+		(uuid "eec71d38-9f4c-441f-84b8-7fab4133d863")
+	)
+	(segment
 		(start 56.475 51)
 		(end 56.475 49.25)
 		(width 0.3)
@@ -44149,25 +43960,6 @@
 		(uuid "2e245117-9c95-4a05-8f99-2cb3a97b0bfb")
 	)
 	(via
-		(at 93.85 60.9)
-		(size 0.45)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(teardrops
-			(best_length_ratio 0.5)
-			(max_length 1)
-			(best_width_ratio 1)
-			(max_width 2)
-			(curved_edges no)
-			(filter_ratio 0.9)
-			(enabled yes)
-			(allow_two_segments yes)
-			(prefer_zone_connections yes)
-		)
-		(net 2)
-		(uuid "30cd5a69-94b2-48b9-ac54-c3b9b93bc251")
-	)
-	(via
 		(at 99.4 42.2)
 		(size 0.45)
 		(drill 0.3)
@@ -44280,6 +44072,25 @@
 		)
 		(net 2)
 		(uuid "40d5c24e-f16f-4b50-bf6e-7924223f4ae6")
+	)
+	(via
+		(at 94.545 57.35)
+		(size 0.45)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(teardrops
+			(best_length_ratio 0.5)
+			(max_length 1)
+			(best_width_ratio 1)
+			(max_width 2)
+			(curved_edges no)
+			(filter_ratio 0.9)
+			(enabled yes)
+			(allow_two_segments yes)
+			(prefer_zone_connections yes)
+		)
+		(net 2)
+		(uuid "46611dab-0919-4804-aea3-9690cab609cb")
 	)
 	(via
 		(at 40.45 101.4)
@@ -46594,6 +46405,14 @@
 		(uuid "5d6a5591-edcf-4be7-8aee-3a3c31c37d02")
 	)
 	(segment
+		(start 96.745 58.53)
+		(end 96.745 60.43)
+		(width 0.3)
+		(layer "F.Cu")
+		(net 3)
+		(uuid "5ece3b5b-9954-4e47-a60a-720b84531d6f")
+	)
+	(segment
 		(start 66.441999 96.705)
 		(end 68.525 96.75)
 		(width 1)
@@ -46704,14 +46523,6 @@
 		(layer "F.Cu")
 		(net 3)
 		(uuid "7c16ae41-0cf7-486f-9272-ff07310062ce")
-	)
-	(segment
-		(start 96.595 60.667)
-		(end 96.595 58.392)
-		(width 0.3)
-		(layer "F.Cu")
-		(net 3)
-		(uuid "84007763-3c12-440e-a708-efe98bb2e684")
 	)
 	(segment
 		(start 81.675 80.75)
@@ -46842,6 +46653,14 @@
 		(uuid "a8c56d17-69bc-4008-9867-c3883713256c")
 	)
 	(segment
+		(start 98.445 58.53)
+		(end 96.745 58.53)
+		(width 0.3)
+		(layer "F.Cu")
+		(net 3)
+		(uuid "ae63c445-2656-4307-8586-787214743b05")
+	)
+	(segment
 		(start 91.85 80.75)
 		(end 90.925 80.75)
 		(width 0.3)
@@ -46888,14 +46707,6 @@
 		(layer "F.Cu")
 		(net 3)
 		(uuid "d1277dab-5520-46fe-9883-78f061d5c9a6")
-	)
-	(segment
-		(start 96.595 59.55)
-		(end 97.4 59.55)
-		(width 0.3)
-		(layer "F.Cu")
-		(net 3)
-		(uuid "d2719e2d-2777-48a4-944f-2d0b0639bd4a")
 	)
 	(segment
 		(start 78.275 83.75)
@@ -46962,12 +46773,12 @@
 		(uuid "dc5b97dd-050c-4890-9881-c3f5c392acc6")
 	)
 	(segment
-		(start 98.445 58.53)
-		(end 96.7325 58.53)
+		(start 96.745 59.55)
+		(end 97.4 59.55)
 		(width 0.3)
 		(layer "F.Cu")
 		(net 3)
-		(uuid "df0d5b67-9bc2-4a0e-9c51-96423aea5619")
+		(uuid "dcbf626e-7af9-4ece-81ab-9135dbeeabec")
 	)
 	(segment
 		(start 64.25 60.025)
@@ -47016,14 +46827,6 @@
 		(layer "F.Cu")
 		(net 3)
 		(uuid "edd8684b-1749-4044-b902-76f3932f0212")
-	)
-	(segment
-		(start 96.7325 58.53)
-		(end 96.595 58.3925)
-		(width 0.3)
-		(layer "F.Cu")
-		(net 3)
-		(uuid "ee8a35ff-a5b0-4a64-ae14-c5d615249126")
 	)
 	(segment
 		(start 79.85 35.6)
@@ -54295,28 +54098,20 @@
 		(uuid "c84bdcd7-137b-47cb-a68f-75555b4552c9")
 	)
 	(segment
-		(start 94.125 59.825)
+		(start 93.355 60.43)
 		(end 92.75 59.825)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 95)
-		(uuid "58ef2d25-9db5-42c5-bf61-afddda0ec88a")
+		(uuid "4196cd13-f509-488d-aa5c-030fd4d9be88")
 	)
 	(segment
-		(start 94.695 59.255)
-		(end 94.125 59.825)
+		(start 94.545 60.43)
+		(end 93.355 60.43)
 		(width 0.2)
 		(layer "F.Cu")
 		(net 95)
-		(uuid "5b4a5f6a-8dcc-4ac7-bf62-697c8f80f45e")
-	)
-	(segment
-		(start 94.695 58.3925)
-		(end 94.695 59.255)
-		(width 0.2)
-		(layer "F.Cu")
-		(net 95)
-		(uuid "8c77ef79-0ac2-4d8f-a888-d36a2d82a6fb")
+		(uuid "f0503985-c24f-4448-a2cb-5ed678df6d79")
 	)
 	(segment
 		(start 74.35 37.3)
@@ -57263,7 +57058,7 @@
 		(uuid "01f19246-51f9-0230-3c14-4cc55d3e0837")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30050)
+		(priority 30047)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57303,7 +57098,7 @@
 		(uuid "0256bd66-19ff-0ca4-1d35-910bf5da6323")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30159)
+		(priority 30125)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57342,7 +57137,7 @@
 		(uuid "039e5794-a4cf-07e0-3e92-b4e652692349")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30023)
+		(priority 30024)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57421,7 +57216,7 @@
 		(uuid "04a86dc2-4f31-09ee-025a-24cd3852a79a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30123)
+		(priority 30089)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57460,7 +57255,7 @@
 		(uuid "04d222fa-8ab9-0f62-1ce5-a94e136d5ee8")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30097)
+		(priority 30157)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57499,7 +57294,7 @@
 		(uuid "05a073bc-c831-0896-3081-a9f2290424c0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30053)
+		(priority 30121)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57740,7 +57535,7 @@
 		(uuid "0b5301e7-2d01-0a5c-2fc0-3230b355ab52")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30038)
+		(priority 30035)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57779,7 +57574,7 @@
 		(uuid "0b7d8563-2d4e-08e4-3c6e-2b19db2af579")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30125)
+		(priority 30162)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57857,7 +57652,7 @@
 		(uuid "0e5f06ba-872e-0ad7-2d19-2c44a57b975f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30184)
+		(priority 30161)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57896,7 +57691,7 @@
 		(uuid "1042085f-1fb9-0b36-2c2f-335654b5ea19")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30185)
+		(priority 30167)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57935,7 +57730,7 @@
 		(uuid "10d13895-981f-01f1-20b8-8d7149a4696d")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30049)
+		(priority 30046)
 		(attr
 			(teardrop
 				(type padvia)
@@ -57974,7 +57769,7 @@
 		(uuid "15fa36be-198d-0439-162d-06a7dc18fb6d")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30095)
+		(priority 30056)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58013,7 +57808,7 @@
 		(uuid "1633d127-bfe2-0905-2252-c034fbe84e3d")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30036)
+		(priority 30040)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58092,7 +57887,7 @@
 		(uuid "187db1b2-1801-0a04-06a8-4c3b861954bf")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30183)
+		(priority 30172)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58131,7 +57926,7 @@
 		(uuid "18b5c397-3af9-0054-0eb7-05b138a94d20")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30060)
+		(priority 30108)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58170,7 +57965,7 @@
 		(uuid "1b8cea5b-a8a7-0596-1a27-9dc5b067893c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30018)
+		(priority 30021)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58209,7 +58004,7 @@
 		(uuid "1c7cad26-2b54-0210-27af-4b9e393a19fc")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30133)
+		(priority 30147)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58248,7 +58043,7 @@
 		(uuid "1c8406e2-43a3-0391-0637-0a9d09dfa846")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30210)
+		(priority 30209)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58288,7 +58083,7 @@
 		(uuid "1ca0f0dc-7ddf-0e4f-349b-1effa17f7523")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30135)
+		(priority 30127)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58328,7 +58123,7 @@
 		(uuid "1cd893ac-fc5d-0e3d-1ce3-4e91c258038b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30146)
+		(priority 30203)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58406,7 +58201,7 @@
 		(uuid "2006ae7e-751b-0837-3d4d-8a520cefa2a9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30046)
+		(priority 30050)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58484,7 +58279,7 @@
 		(uuid "21829ff4-3c67-0322-02cc-342dc0e01ddb")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30009)
+		(priority 30006)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58524,7 +58319,7 @@
 		(uuid "2199fe96-5883-0873-38c7-0e5e9f52883c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30103)
+		(priority 30159)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58563,7 +58358,7 @@
 		(uuid "21f63188-b498-0c1f-0ac7-76100d5f228a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30051)
+		(priority 30049)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58644,7 +58439,7 @@
 		(uuid "24059c1f-1176-0099-19e1-0bcf5223c07e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30013)
+		(priority 30019)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58677,13 +58472,52 @@
 		)
 	)
 	(zone
+		(net 3)
+		(net_name "/VCCIO")
+		(layer "F.Cu")
+		(uuid "24283f69-dc6c-0d1f-349e-b6f25c3d8d9c")
+		(name "$teardrop_padvia$")
+		(hatch none 0.1)
+		(priority 30101)
+		(attr
+			(teardrop
+				(type padvia)
+			)
+		)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0.0254)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 1)
+			(island_area_min 10)
+		)
+		(polygon
+			(pts
+				(xy 96.954323 59.4) (xy 96.954323 59.7) (xy 97.356105 59.770677) (xy 97.401 59.55) (xy 97.356105 59.329323)
+			)
+		)
+		(filled_polygon
+			(layer "F.Cu")
+			(pts
+				(xy 97.353626 59.333238) (xy 97.358376 59.340487) (xy 97.400525 59.547668) (xy 97.400525 59.552332)
+				(xy 97.358376 59.759512) (xy 97.353369 59.766936) (xy 97.344884 59.768703) (xy 96.963996 59.701701)
+				(xy 96.956442 59.696893) (xy 96.954323 59.690178) (xy 96.954323 59.409821) (xy 96.95775 59.401548)
+				(xy 96.963994 59.398298) (xy 97.344886 59.331296)
+			)
+		)
+	)
+	(zone
 		(net 2)
 		(net_name "GND")
 		(layer "F.Cu")
 		(uuid "2514b022-d8d0-086c-17ba-3dd0bbf5203c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30226)
+		(priority 30228)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58722,7 +58556,7 @@
 		(uuid "2943d0de-c631-0252-1e4b-7823c39a2a2b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30202)
+		(priority 30180)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58751,45 +58585,6 @@
 				(xy 88.571894 105.693558) (xy 88.565179 105.695677) (xy 88.284821 105.695677) (xy 88.276548 105.69225)
 				(xy 88.273298 105.686004) (xy 88.206296 105.305113) (xy 88.208238 105.296373) (xy 88.215485 105.291624)
 				(xy 88.42267 105.249474) (xy 88.42733 105.249474)
-			)
-		)
-	)
-	(zone
-		(net 3)
-		(net_name "/VCCIO")
-		(layer "F.Cu")
-		(uuid "2ae6c32a-81e2-0b75-217a-0acc81ea9b3a")
-		(name "$teardrop_padvia$")
-		(hatch none 0.1)
-		(priority 30099)
-		(attr
-			(teardrop
-				(type padvia)
-			)
-		)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0.0254)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 1)
-			(island_area_min 10)
-		)
-		(polygon
-			(pts
-				(xy 96.954323 59.4) (xy 96.954323 59.7) (xy 97.356105 59.770677) (xy 97.401 59.55) (xy 97.356105 59.329323)
-			)
-		)
-		(filled_polygon
-			(layer "F.Cu")
-			(pts
-				(xy 97.353626 59.333238) (xy 97.358376 59.340487) (xy 97.400525 59.547668) (xy 97.400525 59.552332)
-				(xy 97.358376 59.759512) (xy 97.353369 59.766936) (xy 97.344884 59.768703) (xy 96.963996 59.701701)
-				(xy 96.956442 59.696893) (xy 96.954323 59.690178) (xy 96.954323 59.409821) (xy 96.95775 59.401548)
-				(xy 96.963994 59.398298) (xy 97.344886 59.331296)
 			)
 		)
 	)
@@ -58919,7 +58714,7 @@
 		(uuid "3019bb5b-eb5a-019e-2f07-a8d14fdd1335")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30066)
+		(priority 30115)
 		(attr
 			(teardrop
 				(type padvia)
@@ -58997,7 +58792,7 @@
 		(uuid "31af28f7-6c2f-091a-1ee1-460b55140467")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30074)
+		(priority 30079)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59036,7 +58831,7 @@
 		(uuid "31d5405c-47cc-01f0-209a-78f275258cfd")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30180)
+		(priority 30191)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59075,7 +58870,7 @@
 		(uuid "326614f5-a180-0e90-3ce8-eda517dea20e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30139)
+		(priority 30196)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59154,7 +58949,7 @@
 		(uuid "329fa6de-1eab-00cd-0d5a-38e5b62f47e2")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30208)
+		(priority 30185)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59193,7 +58988,7 @@
 		(uuid "32d03db6-e49b-0e36-3945-61db6c77210c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30205)
+		(priority 30169)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59272,7 +59067,7 @@
 		(uuid "34d0c5b3-7fc1-0458-253e-1896e2c3c692")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30087)
+		(priority 30058)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59311,7 +59106,7 @@
 		(uuid "352e1771-d7fd-0722-0851-354c04f2d414")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30008)
+		(priority 30009)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59351,7 +59146,7 @@
 		(uuid "36593070-5d2f-06fe-1614-ad0daf8bfcff")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30136)
+		(priority 30126)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59390,7 +59185,7 @@
 		(uuid "3870d9f8-63f5-02cb-2b0f-2ee68b5eaf81")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30055)
+		(priority 30066)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59548,7 +59343,7 @@
 		(uuid "3cc6fd69-3089-07aa-18fb-cdb3e7706f2e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30110)
+		(priority 30120)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59626,7 +59421,7 @@
 		(uuid "3ccb53f4-eded-08fc-3d86-8fcb89c5d9b5")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30138)
+		(priority 30195)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59665,7 +59460,7 @@
 		(uuid "3e72b202-1b00-04fd-14d9-ff157a87d0b8")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30096)
+		(priority 30149)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59704,7 +59499,7 @@
 		(uuid "3eb4fa4d-dc15-0dd9-3463-1c57aa46a4aa")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30091)
+		(priority 30052)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59743,7 +59538,7 @@
 		(uuid "4098da52-a808-0ad9-05e9-898076172331")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30182)
+		(priority 30186)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59900,7 +59695,7 @@
 		(uuid "436f207b-5c2d-081c-0a18-095d42f4e45e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30118)
+		(priority 30091)
 		(attr
 			(teardrop
 				(type padvia)
@@ -59939,7 +59734,7 @@
 		(uuid "43f42a8b-2aa4-06a3-084b-422ff6658306")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30199)
+		(priority 30187)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60017,7 +59812,7 @@
 		(uuid "46298348-8d53-0902-0a4b-3c26caf38931")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30077)
+		(priority 30081)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60056,7 +59851,7 @@
 		(uuid "466e3cf7-c2c1-00fb-1462-7ed26dcc4f3a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30102)
+		(priority 30156)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60175,7 +59970,7 @@
 		(uuid "4818ce35-2b7a-06a5-0191-79e2d83bbe89")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30169)
+		(priority 30144)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60254,7 +60049,7 @@
 		(uuid "4ab2ac32-d915-0e9a-3b5e-e5161a8e3c77")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30037)
+		(priority 30033)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60333,7 +60128,7 @@
 		(uuid "4beca4ed-bbf3-0435-3137-ff0d18568c40")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30063)
+		(priority 30112)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60372,7 +60167,7 @@
 		(uuid "4c108e5d-da0f-08f2-10a2-a3e72bc64b6a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30047)
+		(priority 30051)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60411,7 +60206,7 @@
 		(uuid "4c89dcf3-2086-0f3f-0020-c88391e5872a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30154)
+		(priority 30135)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60489,7 +60284,7 @@
 		(uuid "4d631315-7dd9-08f5-049f-32f272779b5f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30119)
+		(priority 30092)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60528,7 +60323,7 @@
 		(uuid "5419d4a1-2a81-0e96-1754-61addc1f0a80")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30112)
+		(priority 30097)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60647,7 +60442,7 @@
 		(uuid "5586ad19-7183-090f-1bdb-cba448ed0267")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30120)
+		(priority 30094)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60725,7 +60520,7 @@
 		(uuid "56296d0e-2c53-076e-3ed8-b59b394d98c4")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30080)
+		(priority 30085)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60804,7 +60599,7 @@
 		(uuid "57b6ac6d-eade-004f-350d-c23ac504a5cc")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30145)
+		(priority 30202)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60843,7 +60638,7 @@
 		(uuid "57cb7bf1-38c2-052f-0d3e-1a20df41f140")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30192)
+		(priority 30207)
 		(attr
 			(teardrop
 				(type padvia)
@@ -60921,7 +60716,7 @@
 		(uuid "5906f78e-72a7-039b-3060-a2c19d846568")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30171)
+		(priority 30188)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61001,7 +60796,7 @@
 		(uuid "59fa4fd3-2310-0eaa-1a74-537943a49d95")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30153)
+		(priority 30133)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61079,7 +60874,7 @@
 		(uuid "5c343c13-fef5-0842-12a2-b9b28197c249")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30141)
+		(priority 30145)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61118,7 +60913,7 @@
 		(uuid "5cb6cb25-fbd1-0847-37ac-d9098505daee")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30121)
+		(priority 30095)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61197,7 +60992,7 @@
 		(uuid "5d9d2ff6-57ae-098a-2603-949fa0e35853")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30075)
+		(priority 30071)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61236,7 +61031,7 @@
 		(uuid "603adf5d-1712-043d-0397-f4dc13508195")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30179)
+		(priority 30183)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61314,7 +61109,7 @@
 		(uuid "61973dfb-9566-09a1-2fd9-a50cbd2ee492")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30020)
+		(priority 30016)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61353,7 +61148,7 @@
 		(uuid "624ab4d2-d562-088c-194b-7b5608c18d74")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30019)
+		(priority 30017)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61432,7 +61227,7 @@
 		(uuid "62fa0355-87bc-0f1c-1dd5-6ff2b1ebea7c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30093)
+		(priority 30119)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61471,7 +61266,7 @@
 		(uuid "6384c284-ccc5-0b13-3486-2eade7d2c1ef")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30189)
+		(priority 30075)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61510,7 +61305,7 @@
 		(uuid "671add68-4ec0-0dc1-18b3-2772a7d6054b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30204)
+		(priority 30182)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61748,7 +61543,7 @@
 		(uuid "6d4caf5a-e31c-0449-084a-cc67fabc75a3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30109)
+		(priority 30124)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61787,7 +61582,7 @@
 		(uuid "6d609caf-0572-0273-36a2-06270c78719e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30168)
+		(priority 30143)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61826,7 +61621,7 @@
 		(uuid "6eac520d-54ca-0386-1e11-7645b2dd6447")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30144)
+		(priority 30137)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61865,7 +61660,7 @@
 		(uuid "6fff5213-388e-05aa-382f-5176a3cd3f4f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30127)
+		(priority 30104)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61904,7 +61699,7 @@
 		(uuid "7003fd71-8d42-0832-1378-435e4f4c437e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30181)
+		(priority 30208)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61943,7 +61738,7 @@
 		(uuid "71b4829f-aaa2-014c-1468-e43ab68f8889")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30122)
+		(priority 30152)
 		(attr
 			(teardrop
 				(type padvia)
@@ -61982,7 +61777,7 @@
 		(uuid "723b5eee-d290-036f-15dc-d6dfbdb6835c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30113)
+		(priority 30122)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62061,7 +61856,7 @@
 		(uuid "737f87cf-3d38-09d6-11ed-30374edc0160")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30094)
+		(priority 30111)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62100,7 +61895,7 @@
 		(uuid "741250c8-ee03-0a61-2b08-9043bbeb3fa2")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30137)
+		(priority 30178)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62139,7 +61934,7 @@
 		(uuid "746f3dfd-a4e3-0a99-267e-2726b0526d07")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30016)
+		(priority 30018)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62178,7 +61973,7 @@
 		(uuid "74a14336-f788-0614-07a5-eee516807cc5")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30186)
+		(priority 30177)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62337,7 +62132,7 @@
 		(uuid "77a724d5-8969-0ba2-24e8-88a4d522b937")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30088)
+		(priority 30059)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62376,7 +62171,7 @@
 		(uuid "77a76534-1d03-0981-232c-f808204f63b4")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30129)
+		(priority 30103)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62455,7 +62250,7 @@
 		(uuid "78358717-2ca7-0505-02ff-532484f97d47")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30101)
+		(priority 30160)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62494,7 +62289,7 @@
 		(uuid "783b5276-0581-0ba3-299b-1fd7db24cb71")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30061)
+		(priority 30109)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62533,7 +62328,7 @@
 		(uuid "79984f9c-a627-0d3b-2d8c-a9fcbb99d18e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30092)
+		(priority 30106)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62572,7 +62367,7 @@
 		(uuid "7c8850ee-4288-0989-1bf5-3a9d418705a0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30124)
+		(priority 30099)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62611,7 +62406,7 @@
 		(uuid "7c888577-15dd-02f4-2aeb-dc9294f51376")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30028)
+		(priority 30026)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62687,49 +62482,10 @@
 		(net 2)
 		(net_name "GND")
 		(layer "F.Cu")
-		(uuid "7d4dacbb-73c9-0cbe-0c5a-fdc304e174bc")
-		(name "$teardrop_padvia$")
-		(hatch none 0.1)
-		(priority 30170)
-		(attr
-			(teardrop
-				(type padvia)
-			)
-		)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0.0254)
-		(filled_areas_thickness no)
-		(fill yes
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 1)
-			(island_area_min 10)
-		)
-		(polygon
-			(pts
-				(xy 94.295677 61.05) (xy 94.295677 60.75) (xy 93.893895 60.679323) (xy 93.849 60.9) (xy 93.893895 61.120677)
-			)
-		)
-		(filled_polygon
-			(layer "F.Cu")
-			(pts
-				(xy 94.286004 60.748298) (xy 94.293558 60.753106) (xy 94.295677 60.759821) (xy 94.295677 61.040178)
-				(xy 94.29225 61.048451) (xy 94.286004 61.051701) (xy 93.905115 61.118703) (xy 93.896373 61.116761)
-				(xy 93.891623 61.109513) (xy 93.849474 60.902329) (xy 93.849474 60.897668) (xy 93.879516 60.75)
-				(xy 93.891624 60.690485) (xy 93.89663 60.683063) (xy 93.905113 60.681296)
-			)
-		)
-	)
-	(zone
-		(net 2)
-		(net_name "GND")
-		(layer "F.Cu")
 		(uuid "7d76b057-902d-0e3a-24c3-6db0e4057e89")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30190)
+		(priority 30076)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62846,7 +62602,7 @@
 		(uuid "7ebbde2d-2f67-0f8f-2880-50306f92135c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30083)
+		(priority 30088)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62885,7 +62641,7 @@
 		(uuid "7eeccf82-edf3-0d7c-2317-8b22220c1355")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30156)
+		(priority 30131)
 		(attr
 			(teardrop
 				(type padvia)
@@ -62964,7 +62720,7 @@
 		(uuid "7f883f2d-db92-0702-29bf-3d8fa9d8c7be")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30191)
+		(priority 30084)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63003,7 +62759,7 @@
 		(uuid "802251ca-e15d-0f38-2ba6-78c023b7a436")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30167)
+		(priority 30072)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63081,7 +62837,7 @@
 		(uuid "82b41981-56a6-0bac-126c-3ea9244128c4")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30054)
+		(priority 30064)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63120,7 +62876,7 @@
 		(uuid "82cb3345-f230-0179-3749-a1dac44bbccf")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30140)
+		(priority 30197)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63198,7 +62954,7 @@
 		(uuid "8871d248-a0ed-02f4-321a-5b142718586b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30175)
+		(priority 30086)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63237,7 +62993,7 @@
 		(uuid "88ec6eb0-e716-06c9-387b-8fddc90db6db")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30040)
+		(priority 30034)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63276,7 +63032,7 @@
 		(uuid "89d30635-06d2-060f-3124-3cd64080d387")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30193)
+		(priority 30170)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63395,7 +63151,7 @@
 		(uuid "8d38b998-864b-08fc-30c8-6dc528fea144")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30105)
+		(priority 30096)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63514,7 +63270,7 @@
 		(uuid "8ed7e8e7-b3e8-030c-02b7-c42695422986")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30162)
+		(priority 30129)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63553,7 +63309,7 @@
 		(uuid "9020fffa-7b79-071f-0f90-c1565db7bd22")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30117)
+		(priority 30154)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63592,7 +63348,7 @@
 		(uuid "9179a67b-1664-0a6b-0026-337ba841d652")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30069)
+		(priority 30117)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63631,7 +63387,7 @@
 		(uuid "9182d8ea-40a6-0a24-1851-b62491162d05")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30089)
+		(priority 30060)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63710,7 +63466,7 @@
 		(uuid "92146059-c646-0adc-2193-b357d05e52f0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30203)
+		(priority 30181)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63749,7 +63505,7 @@
 		(uuid "9299849e-82a0-076e-1333-fdb1de48c77e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30160)
+		(priority 30138)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63788,7 +63544,7 @@
 		(uuid "92be8dab-8ba0-0dd9-333b-44f1d468298b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30196)
+		(priority 30174)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63827,7 +63583,7 @@
 		(uuid "93a453ad-e3df-027c-3981-3a4e6238c6d9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30201)
+		(priority 30179)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63866,7 +63622,7 @@
 		(uuid "93f74e9b-f5df-0faf-33c7-afc947262d75")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30068)
+		(priority 30151)
 		(attr
 			(teardrop
 				(type padvia)
@@ -63944,7 +63700,7 @@
 		(uuid "96c6506c-3ff1-0f70-2a3a-b7689a27e6e3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30111)
+		(priority 30113)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64064,7 +63820,7 @@
 		(uuid "9772b12d-bcb8-08e7-119a-42e8c38021e4")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30161)
+		(priority 30206)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64103,7 +63859,7 @@
 		(uuid "97b9daa1-bdb4-0a3c-1fc1-bb500fde11ac")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30178)
+		(priority 30062)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64142,7 +63898,7 @@
 		(uuid "99323cff-5237-0aea-3291-f81c54b355f5")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30143)
+		(priority 30201)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64181,7 +63937,7 @@
 		(uuid "9adf6c40-8ec8-0d0c-0723-b55120d98240")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30021)
+		(priority 30015)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64260,7 +64016,7 @@
 		(uuid "9cea190c-31c9-0d22-3206-1661c76c73b3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30059)
+		(priority 30070)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64378,7 +64134,7 @@
 		(uuid "9f99f2eb-9ebe-0e36-3cc2-19e70a5e3240")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30209)
+		(priority 30210)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64580,7 +64336,7 @@
 		(uuid "a3e9ce38-0481-092a-059e-596744f7e06c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30065)
+		(priority 30114)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64619,7 +64375,7 @@
 		(uuid "a45fe0ba-ad52-0a76-3e54-768b7123078d")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30166)
+		(priority 30142)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64699,7 +64455,7 @@
 		(uuid "a541211c-fbf6-037d-0480-0198faed72a9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30187)
+		(priority 30166)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64738,7 +64494,7 @@
 		(uuid "a57335c6-4316-05fd-1263-745913de0579")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30158)
+		(priority 30130)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64777,7 +64533,7 @@
 		(uuid "a5767d0e-c557-0618-0e7a-a213684b7912")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30052)
+		(priority 30150)
 		(attr
 			(teardrop
 				(type padvia)
@@ -64856,7 +64612,7 @@
 		(uuid "a71f5a15-1a99-0115-2c7d-64f9cddccc41")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30149)
+		(priority 30205)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65009,10 +64765,49 @@
 		(net 2)
 		(net_name "GND")
 		(layer "F.Cu")
+		(uuid "a8a60093-9655-0c1b-2a1b-e93b8b85d1a8")
+		(name "$teardrop_padvia$")
+		(hatch none 0.1)
+		(priority 30055)
+		(attr
+			(teardrop
+				(type padvia)
+			)
+		)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0.0254)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 1)
+			(island_area_min 10)
+		)
+		(polygon
+			(pts
+				(xy 94.395 57.795677) (xy 94.695 57.795677) (xy 94.765677 57.393895) (xy 94.545 57.349) (xy 94.324323 57.393895)
+			)
+		)
+		(filled_polygon
+			(layer "F.Cu")
+			(pts
+				(xy 94.754513 57.391623) (xy 94.761936 57.39663) (xy 94.763703 57.405115) (xy 94.696702 57.786004)
+				(xy 94.691894 57.793558) (xy 94.685179 57.795677) (xy 94.404821 57.795677) (xy 94.396548 57.79225)
+				(xy 94.393298 57.786004) (xy 94.326296 57.405113) (xy 94.328238 57.396373) (xy 94.335485 57.391624)
+				(xy 94.54267 57.349474) (xy 94.54733 57.349474)
+			)
+		)
+	)
+	(zone
+		(net 2)
+		(net_name "GND")
+		(layer "F.Cu")
 		(uuid "a996b872-be0d-0499-1b76-6f973a147ecd")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30176)
+		(priority 30193)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65051,7 +64846,7 @@
 		(uuid "aa6cbfc2-1b17-0885-2857-9afc3b1c35a7")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30017)
+		(priority 30013)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65130,7 +64925,7 @@
 		(uuid "ad8ae9d3-5a46-0565-069f-288db115303f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30174)
+		(priority 30192)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65208,7 +65003,7 @@
 		(uuid "aeda081c-8397-0e77-0fad-4ccc67c9061c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30039)
+		(priority 30036)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65247,7 +65042,7 @@
 		(uuid "afcef125-b4e7-0a2d-31af-515c7f1d855b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30134)
+		(priority 30148)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65286,7 +65081,7 @@
 		(uuid "b1a9ab28-87ac-05a7-087d-075e5369417b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30151)
+		(priority 30139)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65442,7 +65237,7 @@
 		(uuid "b3655535-f940-0076-03dd-874bf01feff3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30128)
+		(priority 30105)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65600,7 +65395,7 @@
 		(uuid "b59abcea-3824-08b1-1173-ef45750413f7")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30165)
+		(priority 30128)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65718,7 +65513,7 @@
 		(uuid "b721be72-5191-0a14-00d9-0bfa801aa95e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30006)
+		(priority 30007)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65797,7 +65592,7 @@
 		(uuid "bda5b977-537e-08fd-2ede-19b222a951e3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30034)
+		(priority 30039)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65836,7 +65631,7 @@
 		(uuid "bdd41b59-3f68-08af-1903-510c15bfbcfc")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30116)
+		(priority 30098)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65994,7 +65789,7 @@
 		(uuid "bfc1a892-8a6b-0130-1add-f761be6caaeb")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30142)
+		(priority 30200)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66033,7 +65828,7 @@
 		(uuid "c0d34e96-d01e-0cd2-2c29-41e655a3f6d8")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30126)
+		(priority 30155)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66149,7 +65944,7 @@
 		(uuid "c15a59d6-9eaa-0e17-1890-ed9bd53e4388")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30106)
+		(priority 30158)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66228,7 +66023,7 @@
 		(uuid "c2600cd9-8073-04e6-0f6f-ce23a667e418")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30079)
+		(priority 30080)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66308,7 +66103,7 @@
 		(uuid "c4e39228-d43f-0f9f-329f-beb73f76dfe4")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30200)
+		(priority 30073)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66347,7 +66142,7 @@
 		(uuid "c58dd416-b2f9-070d-38f3-a2713b26ede9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30150)
+		(priority 30077)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66466,7 +66261,7 @@
 		(uuid "c6c163fd-cfc7-0702-31b9-1d2f3c63f114")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30100)
+		(priority 30116)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66544,7 +66339,7 @@
 		(uuid "c8c7549d-a5f8-01bf-2e37-ad2001ef34a2")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30147)
+		(priority 30204)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66583,7 +66378,7 @@
 		(uuid "c8e09859-bd1e-0e08-12d7-a19196f153a7")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30084)
+		(priority 30054)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66622,7 +66417,7 @@
 		(uuid "c8f026cc-f898-036c-1157-3941c045d042")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30163)
+		(priority 30140)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66661,7 +66456,7 @@
 		(uuid "ca8431d9-8c7d-0d2f-1edc-8f50dcac22c6")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30067)
+		(priority 30107)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66739,7 +66534,7 @@
 		(uuid "cb986f93-bf4d-0fd0-229c-f6676c688580")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30086)
+		(priority 30057)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66778,7 +66573,7 @@
 		(uuid "cbef5f6f-7aba-09fc-2e5d-92a515075f1e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30225)
+		(priority 30226)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66817,7 +66612,7 @@
 		(uuid "cc6dd926-9e71-07fa-0cb5-5cc741e63999")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30071)
+		(priority 30078)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66856,7 +66651,7 @@
 		(uuid "ccea30ee-02cd-0d5d-0f1b-facfd52c5d97")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30081)
+		(priority 30165)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66935,7 +66730,7 @@
 		(uuid "cf31af54-85da-02c6-3667-9bf4824a9fd0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30098)
+		(priority 30082)
 		(attr
 			(teardrop
 				(type padvia)
@@ -66974,7 +66769,7 @@
 		(uuid "d10aa96b-8fa1-05af-1495-7cc6e101bda1")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30177)
+		(priority 30199)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67091,7 +66886,7 @@
 		(uuid "d38f29a3-9661-0a19-332e-fd1fd79a234c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30148)
+		(priority 30171)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67130,7 +66925,7 @@
 		(uuid "d56d311e-f367-0956-0b3c-bc7d2835f67e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30188)
+		(priority 30074)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67169,7 +66964,7 @@
 		(uuid "d5db72b2-0f27-0918-121a-cddf0b8889d8")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30085)
+		(priority 30164)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67208,7 +67003,7 @@
 		(uuid "d63aa8d4-0d8b-0d62-3eb8-9f4dd5f0f3fd")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30026)
+		(priority 30028)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67247,7 +67042,7 @@
 		(uuid "d6411aac-8b85-078d-391b-3c20c258ba82")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30078)
+		(priority 30083)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67286,7 +67081,7 @@
 		(uuid "d6429e25-684e-0aa0-3808-29c7969c3481")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30007)
+		(priority 30010)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67326,7 +67121,7 @@
 		(uuid "d6e9bb44-a01a-0837-135b-56af211dc7ea")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30076)
+		(priority 30065)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67365,7 +67160,7 @@
 		(uuid "d80378f9-00c1-0c5b-029e-3e2dee1569da")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30197)
+		(priority 30175)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67404,7 +67199,7 @@
 		(uuid "d819d7bc-e509-0d84-038c-176fdcf13c10")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30164)
+		(priority 30141)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67443,7 +67238,7 @@
 		(uuid "d8f12050-054f-0595-0f57-e8242b527524")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30155)
+		(priority 30132)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67482,7 +67277,7 @@
 		(uuid "d9ac8491-2269-0967-1ad1-2c815f21a5df")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30070)
+		(priority 30118)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67680,7 +67475,7 @@
 		(uuid "dd2cc901-5acd-0103-278a-85d8849be471")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30056)
+		(priority 30067)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67719,7 +67514,7 @@
 		(uuid "dd6db24f-e5de-06b4-0a49-c358401147a2")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30207)
+		(priority 30184)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67758,7 +67553,7 @@
 		(uuid "df912e31-1d61-083b-3048-e4d89a713fb1")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30033)
+		(priority 30038)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67877,7 +67672,7 @@
 		(uuid "e16ab888-908d-0af2-0cc2-6e4be67df122")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30035)
+		(priority 30037)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67916,7 +67711,7 @@
 		(uuid "e18080be-9b97-0710-2b92-5e8feee8d7b2")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30107)
+		(priority 30093)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67955,7 +67750,7 @@
 		(uuid "e1c5f26a-a6a5-0c41-1b19-5632e7fe7987")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30108)
+		(priority 30090)
 		(attr
 			(teardrop
 				(type padvia)
@@ -67994,7 +67789,7 @@
 		(uuid "e1e814a3-5e26-0ccb-298d-1fbfe2e2cd05")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30206)
+		(priority 30168)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68033,7 +67828,7 @@
 		(uuid "e35c38ea-008e-06d2-179f-f8434d525fa9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30090)
+		(priority 30061)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68113,7 +67908,7 @@
 		(uuid "e4a46abe-3a95-00be-03f8-df44b0143a7a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30024)
+		(priority 30023)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68153,7 +67948,7 @@
 		(uuid "e58162eb-3fed-0d42-1897-5b5e6a47c1d3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30064)
+		(priority 30163)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68192,7 +67987,7 @@
 		(uuid "e7da9cf7-3c49-03a6-3d1b-dac4e5ae9936")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30104)
+		(priority 30102)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68231,7 +68026,7 @@
 		(uuid "e7dac00d-a03b-04b1-227e-3564b35241aa")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30131)
+		(priority 30198)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68310,7 +68105,7 @@
 		(uuid "e8c6b539-de4d-09cd-3503-2adbbac5b7ac")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30015)
+		(priority 30020)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68468,7 +68263,7 @@
 		(uuid "ec0cc0d9-bbb8-042e-105a-c43a8a1c4b73")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30228)
+		(priority 30225)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68548,7 +68343,7 @@
 		(uuid "ed79d5b0-c717-0005-22d5-adfcaae8a21e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30073)
+		(priority 30053)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68587,7 +68382,7 @@
 		(uuid "ee1e401a-f2f3-0e69-1666-ca124b9e15c3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30010)
+		(priority 30008)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68627,7 +68422,7 @@
 		(uuid "ee6c2509-baf4-07a0-1a0b-051f1a4e9b9e")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30157)
+		(priority 30136)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68666,7 +68461,7 @@
 		(uuid "efd86b24-8e0b-082b-1fe1-36c5ef675324")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30130)
+		(priority 30100)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68745,7 +68540,7 @@
 		(uuid "f1e68aa2-d9b6-0411-01eb-5dd59b31fc0a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30057)
+		(priority 30068)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68784,7 +68579,7 @@
 		(uuid "f21ce997-08fc-0fcc-2b68-02e2027947fd")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30152)
+		(priority 30134)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68862,7 +68657,7 @@
 		(uuid "f26d7159-337d-0875-3ab6-bd1348d44e3f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30195)
+		(priority 30173)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68901,7 +68696,7 @@
 		(uuid "f2dd7f40-aa95-014a-166c-b5757eb83243")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30058)
+		(priority 30069)
 		(attr
 			(teardrop
 				(type padvia)
@@ -68940,7 +68735,7 @@
 		(uuid "f2f659b5-a57e-016e-26d7-91bce8902014")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30114)
+		(priority 30123)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69019,7 +68814,7 @@
 		(uuid "f448819c-f1eb-0e44-2b99-0c9c7522eb61")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30172)
+		(priority 30189)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69257,7 +69052,7 @@
 		(uuid "f7d80723-82d3-0a70-11d1-cf5564784933")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30132)
+		(priority 30146)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69296,7 +69091,7 @@
 		(uuid "f7f3ecea-b9a3-091f-1c62-eb3cb457f570")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30173)
+		(priority 30190)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69413,7 +69208,7 @@
 		(uuid "fa73ba44-4693-037c-3536-b912b11d5f49")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30198)
+		(priority 30176)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69452,7 +69247,7 @@
 		(uuid "fa96fe63-1881-07d8-17a1-3c210371aa72")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30115)
+		(priority 30153)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69610,7 +69405,7 @@
 		(uuid "fb973edf-b74b-074f-2a0b-a44ad01e8eb9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30072)
+		(priority 30087)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69729,7 +69524,7 @@
 		(uuid "fe313b49-0cdc-047e-18de-4fca556a66a3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30062)
+		(priority 30110)
 		(attr
 			(teardrop
 				(type padvia)
@@ -69768,7 +69563,7 @@
 		(uuid "fe87c530-2e17-0199-180b-46fa0b30ee6b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30082)
+		(priority 30063)
 		(attr
 			(teardrop
 				(type padvia)
@@ -70639,7 +70434,7 @@
 		(uuid "3c07f21a-98db-0b91-3d1b-a9d224c80621")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30026)
+		(priority 30025)
 		(attr
 			(teardrop
 				(type padvia)
@@ -71389,7 +71184,7 @@
 		(uuid "67ec9c61-1018-0226-12b7-45c42fb9dd8f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30015)
+		(priority 30032)
 		(attr
 			(teardrop
 				(type padvia)
@@ -71628,7 +71423,7 @@
 		(uuid "74004537-f566-0ed2-36d4-638df5ce67c6")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30032)
+		(priority 30015)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72299,7 +72094,7 @@
 		(uuid "af517696-ace1-01de-35b4-e04ee985b6b3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30025)
+		(priority 30026)
 		(attr
 			(teardrop
 				(type padvia)
@@ -77852,75 +77647,75 @@
 				(xy 67.569181 61.8255) (xy 67.569183 61.8255) (xy 67.702836 61.789688) (xy 67.822665 61.720505)
 				(xy 67.920505 61.622665) (xy 67.989688 61.502836) (xy 68.0255 61.369183) (xy 68.0255 61.230817)
 				(xy 67.989688 61.097164) (xy 67.920505 60.977335) (xy 67.822665 60.879495) (xy 67.822664 60.879494)
-				(xy 67.822661 60.879492) (xy 67.738352 60.830817) (xy 93.3245 60.830817) (xy 93.3245 60.969183)
-				(xy 93.358792 61.097161) (xy 93.360312 61.102835) (xy 93.360313 61.102838) (xy 93.429492 61.222661)
-				(xy 93.429494 61.222664) (xy 93.429495 61.222665) (xy 93.527335 61.320505) (xy 93.527336 61.320506)
-				(xy 93.527338 61.320507) (xy 93.542901 61.329492) (xy 93.647164 61.389688) (xy 93.780817 61.4255)
-				(xy 93.780819 61.4255) (xy 93.919181 61.4255) (xy 93.919183 61.4255) (xy 94.052836 61.389688) (xy 94.172665 61.320505)
-				(xy 94.270505 61.222665) (xy 94.339688 61.102836) (xy 94.3755 60.969183) (xy 94.3755 60.830817)
-				(xy 94.339688 60.697164) (xy 94.270505 60.577335) (xy 94.172665 60.479495) (xy 94.172664 60.479494)
-				(xy 94.172661 60.479492) (xy 94.052838 60.410313) (xy 94.052837 60.410312) (xy 94.052836 60.410312)
-				(xy 93.919183 60.3745) (xy 93.780817 60.3745) (xy 93.647164 60.410312) (xy 93.647161 60.410313)
-				(xy 93.527338 60.479492) (xy 93.527333 60.479496) (xy 93.429496 60.577333) (xy 93.429492 60.577338)
-				(xy 93.360313 60.697161) (xy 93.360312 60.697164) (xy 93.3245 60.830817) (xy 67.738352 60.830817)
-				(xy 67.702838 60.810313) (xy 67.702837 60.810312) (xy 67.702836 60.810312) (xy 67.569183 60.7745)
-				(xy 67.430817 60.7745) (xy 67.297164 60.810312) (xy 67.297161 60.810313) (xy 67.177338 60.879492)
-				(xy 67.177333 60.879496) (xy 67.079496 60.977333) (xy 67.079492 60.977338) (xy 67.010313 61.097161)
-				(xy 67.010312 61.097164) (xy 66.9745 61.230817) (xy 62.817759 61.230817) (xy 62.794183 61.2245)
-				(xy 62.655817 61.2245) (xy 62.522164 61.260312) (xy 62.522161 61.260313) (xy 62.402338 61.329492)
-				(xy 62.402333 61.329496) (xy 62.304496 61.427333) (xy 62.304492 61.427338) (xy 62.235313 61.547161)
-				(xy 62.235312 61.547164) (xy 62.1995 61.680817) (xy 60.8055 61.680817) (xy 60.8055 59.710817) (xy 87.6945 59.710817)
-				(xy 87.6945 59.849182) (xy 87.730312 59.982835) (xy 87.730313 59.982838) (xy 87.799492 60.102661)
-				(xy 87.799494 60.102664) (xy 87.799495 60.102665) (xy 87.897335 60.200505) (xy 88.017164 60.269688)
-				(xy 88.150817 60.3055) (xy 88.150819 60.3055) (xy 88.289181 60.3055) (xy 88.289183 60.3055) (xy 88.422836 60.269688)
-				(xy 88.542665 60.200505) (xy 88.640505 60.102665) (xy 88.709688 59.982836) (xy 88.7455 59.849183)
-				(xy 88.7455 59.710817) (xy 88.709688 59.577164) (xy 88.640505 59.457335) (xy 88.542665 59.359495)
-				(xy 88.542664 59.359494) (xy 88.542661 59.359492) (xy 88.422838 59.290313) (xy 88.422837 59.290312)
-				(xy 88.422836 59.290312) (xy 88.289183 59.2545) (xy 88.150817 59.2545) (xy 88.017164 59.290312)
-				(xy 88.017161 59.290313) (xy 87.897338 59.359492) (xy 87.897333 59.359496) (xy 87.799496 59.457333)
-				(xy 87.799492 59.457338) (xy 87.730313 59.577161) (xy 87.730312 59.577164) (xy 87.6945 59.710817)
-				(xy 60.8055 59.710817) (xy 60.8055 58.405817) (xy 62.6745 58.405817) (xy 62.6745 58.544183) (xy 62.696289 58.625499)
-				(xy 62.710312 58.677835) (xy 62.710313 58.677838) (xy 62.779492 58.797661) (xy 62.779494 58.797664)
-				(xy 62.779495 58.797665) (xy 62.877335 58.895505) (xy 62.997164 58.964688) (xy 63.130817 59.0005)
-				(xy 63.130819 59.0005) (xy 63.269181 59.0005) (xy 63.269183 59.0005) (xy 63.402836 58.964688) (xy 63.522665 58.895505)
-				(xy 63.620505 58.797665) (xy 63.670646 58.710817) (xy 86.6945 58.710817) (xy 86.6945 58.849183)
-				(xy 86.72545 58.964688) (xy 86.730312 58.982835) (xy 86.730313 58.982838) (xy 86.799492 59.102661)
-				(xy 86.799494 59.102664) (xy 86.799495 59.102665) (xy 86.897335 59.200505) (xy 87.017164 59.269688)
-				(xy 87.150817 59.3055) (xy 87.150819 59.3055) (xy 87.289181 59.3055) (xy 87.289183 59.3055) (xy 87.422836 59.269688)
-				(xy 87.542665 59.200505) (xy 87.640505 59.102665) (xy 87.709688 58.982836) (xy 87.7455 58.849183)
-				(xy 87.7455 58.710817) (xy 87.709688 58.577164) (xy 87.640505 58.457335) (xy 87.542665 58.359495)
-				(xy 87.542664 58.359494) (xy 87.542661 58.359492) (xy 87.422838 58.290313) (xy 87.422837 58.290312)
-				(xy 87.422836 58.290312) (xy 87.289183 58.2545) (xy 87.150817 58.2545) (xy 87.017164 58.290312)
-				(xy 87.017161 58.290313) (xy 86.897338 58.359492) (xy 86.897333 58.359496) (xy 86.799496 58.457333)
-				(xy 86.799492 58.457338) (xy 86.730313 58.577161) (xy 86.730312 58.577164) (xy 86.6945 58.710817)
-				(xy 63.670646 58.710817) (xy 63.689688 58.677836) (xy 63.7255 58.544183) (xy 63.7255 58.405817)
-				(xy 63.689688 58.272164) (xy 63.620505 58.152335) (xy 63.522665 58.054495) (xy 63.522664 58.054494)
-				(xy 63.522661 58.054492) (xy 63.481654 58.030817) (xy 69.7745 58.030817) (xy 69.7745 58.169183)
-				(xy 69.806957 58.290313) (xy 69.810312 58.302835) (xy 69.810313 58.302838) (xy 69.879492 58.422661)
-				(xy 69.879494 58.422664) (xy 69.879495 58.422665) (xy 69.977335 58.520505) (xy 70.097164 58.589688)
-				(xy 70.230817 58.6255) (xy 70.230819 58.6255) (xy 70.369181 58.6255) (xy 70.369183 58.6255) (xy 70.502836 58.589688)
-				(xy 70.622665 58.520505) (xy 70.720505 58.422665) (xy 70.789688 58.302836) (xy 70.8255 58.169183)
-				(xy 70.8255 58.147648) (xy 88.6995 58.147648) (xy 88.6995 58.352351) (xy 88.731522 58.554534) (xy 88.794781 58.749223)
-				(xy 88.887715 58.931613) (xy 89.008028 59.097213) (xy 89.152786 59.241971) (xy 89.307749 59.354556)
-				(xy 89.31839 59.362287) (xy 89.434607 59.421503) (xy 89.500776 59.455218) (xy 89.500778 59.455218)
-				(xy 89.500781 59.45522) (xy 89.605137 59.489127) (xy 89.695465 59.518477) (xy 89.796557 59.534488)
-				(xy 89.897648 59.5505) (xy 89.897649 59.5505) (xy 90.102351 59.5505) (xy 90.102352 59.5505) (xy 90.304534 59.518477)
-				(xy 90.499219 59.45522) (xy 90.68161 59.362287) (xy 90.809064 59.269687) (xy 90.847213 59.241971)
-				(xy 90.847215 59.241968) (xy 90.847219 59.241966) (xy 90.991966 59.097219) (xy 90.991968 59.097215)
-				(xy 90.991971 59.097213) (xy 91.062236 59.0005) (xy 91.112287 58.93161) (xy 91.20522 58.749219)
-				(xy 91.268477 58.554534) (xy 91.3005 58.352352) (xy 91.3005 58.147648) (xy 91.281996 58.030819)
-				(xy 91.268477 57.945465) (xy 91.205218 57.750776) (xy 91.117685 57.578985) (xy 91.117684 57.578983)
-				(xy 91.112284 57.568385) (xy 91.08499 57.530817) (xy 99.4745 57.530817) (xy 99.4745 57.669183) (xy 99.477264 57.679496)
-				(xy 99.510312 57.802835) (xy 99.510313 57.802838) (xy 99.579492 57.922661) (xy 99.579494 57.922664)
-				(xy 99.579495 57.922665) (xy 99.677335 58.020505) (xy 99.797164 58.089688) (xy 99.930817 58.1255)
-				(xy 99.930819 58.1255) (xy 100.069181 58.1255) (xy 100.069183 58.1255) (xy 100.202836 58.089688)
-				(xy 100.322665 58.020505) (xy 100.420505 57.922665) (xy 100.489688 57.802836) (xy 100.5255 57.669183)
-				(xy 100.5255 57.530817) (xy 100.489688 57.397164) (xy 100.420505 57.277335) (xy 100.322665 57.179495)
-				(xy 100.322664 57.179494) (xy 100.322661 57.179492) (xy 100.202838 57.110313) (xy 100.202837 57.110312)
-				(xy 100.202836 57.110312) (xy 100.069183 57.0745) (xy 99.930817 57.0745) (xy 99.797164 57.110312)
-				(xy 99.797161 57.110313) (xy 99.677338 57.179492) (xy 99.677333 57.179496) (xy 99.579496 57.277333)
-				(xy 99.579492 57.277338) (xy 99.510313 57.397161) (xy 99.510312 57.397164) (xy 99.4745 57.530817)
-				(xy 91.08499 57.530817) (xy 90.991971 57.402786) (xy 90.847213 57.258028) (xy 90.681613 57.137715)
+				(xy 67.822661 60.879492) (xy 67.702838 60.810313) (xy 67.702837 60.810312) (xy 67.702836 60.810312)
+				(xy 67.569183 60.7745) (xy 67.430817 60.7745) (xy 67.297164 60.810312) (xy 67.297161 60.810313)
+				(xy 67.177338 60.879492) (xy 67.177333 60.879496) (xy 67.079496 60.977333) (xy 67.079492 60.977338)
+				(xy 67.010313 61.097161) (xy 67.010312 61.097164) (xy 66.9745 61.230817) (xy 62.817759 61.230817)
+				(xy 62.794183 61.2245) (xy 62.655817 61.2245) (xy 62.522164 61.260312) (xy 62.522161 61.260313)
+				(xy 62.402338 61.329492) (xy 62.402333 61.329496) (xy 62.304496 61.427333) (xy 62.304492 61.427338)
+				(xy 62.235313 61.547161) (xy 62.235312 61.547164) (xy 62.1995 61.680817) (xy 60.8055 61.680817)
+				(xy 60.8055 59.710817) (xy 87.6945 59.710817) (xy 87.6945 59.849182) (xy 87.730312 59.982835) (xy 87.730313 59.982838)
+				(xy 87.799492 60.102661) (xy 87.799494 60.102664) (xy 87.799495 60.102665) (xy 87.897335 60.200505)
+				(xy 88.017164 60.269688) (xy 88.150817 60.3055) (xy 88.150819 60.3055) (xy 88.289181 60.3055) (xy 88.289183 60.3055)
+				(xy 88.422836 60.269688) (xy 88.542665 60.200505) (xy 88.640505 60.102665) (xy 88.709688 59.982836)
+				(xy 88.7455 59.849183) (xy 88.7455 59.710817) (xy 88.709688 59.577164) (xy 88.640505 59.457335)
+				(xy 88.542665 59.359495) (xy 88.542664 59.359494) (xy 88.542661 59.359492) (xy 88.422838 59.290313)
+				(xy 88.422837 59.290312) (xy 88.422836 59.290312) (xy 88.289183 59.2545) (xy 88.150817 59.2545)
+				(xy 88.017164 59.290312) (xy 88.017161 59.290313) (xy 87.897338 59.359492) (xy 87.897333 59.359496)
+				(xy 87.799496 59.457333) (xy 87.799492 59.457338) (xy 87.730313 59.577161) (xy 87.730312 59.577164)
+				(xy 87.6945 59.710817) (xy 60.8055 59.710817) (xy 60.8055 58.405817) (xy 62.6745 58.405817) (xy 62.6745 58.544183)
+				(xy 62.696289 58.625499) (xy 62.710312 58.677835) (xy 62.710313 58.677838) (xy 62.779492 58.797661)
+				(xy 62.779494 58.797664) (xy 62.779495 58.797665) (xy 62.877335 58.895505) (xy 62.997164 58.964688)
+				(xy 63.130817 59.0005) (xy 63.130819 59.0005) (xy 63.269181 59.0005) (xy 63.269183 59.0005) (xy 63.402836 58.964688)
+				(xy 63.522665 58.895505) (xy 63.620505 58.797665) (xy 63.670646 58.710817) (xy 86.6945 58.710817)
+				(xy 86.6945 58.849183) (xy 86.72545 58.964688) (xy 86.730312 58.982835) (xy 86.730313 58.982838)
+				(xy 86.799492 59.102661) (xy 86.799494 59.102664) (xy 86.799495 59.102665) (xy 86.897335 59.200505)
+				(xy 87.017164 59.269688) (xy 87.150817 59.3055) (xy 87.150819 59.3055) (xy 87.289181 59.3055) (xy 87.289183 59.3055)
+				(xy 87.422836 59.269688) (xy 87.542665 59.200505) (xy 87.640505 59.102665) (xy 87.709688 58.982836)
+				(xy 87.7455 58.849183) (xy 87.7455 58.710817) (xy 87.709688 58.577164) (xy 87.640505 58.457335)
+				(xy 87.542665 58.359495) (xy 87.542664 58.359494) (xy 87.542661 58.359492) (xy 87.422838 58.290313)
+				(xy 87.422837 58.290312) (xy 87.422836 58.290312) (xy 87.289183 58.2545) (xy 87.150817 58.2545)
+				(xy 87.017164 58.290312) (xy 87.017161 58.290313) (xy 86.897338 58.359492) (xy 86.897333 58.359496)
+				(xy 86.799496 58.457333) (xy 86.799492 58.457338) (xy 86.730313 58.577161) (xy 86.730312 58.577164)
+				(xy 86.6945 58.710817) (xy 63.670646 58.710817) (xy 63.689688 58.677836) (xy 63.7255 58.544183)
+				(xy 63.7255 58.405817) (xy 63.689688 58.272164) (xy 63.620505 58.152335) (xy 63.522665 58.054495)
+				(xy 63.522664 58.054494) (xy 63.522661 58.054492) (xy 63.481654 58.030817) (xy 69.7745 58.030817)
+				(xy 69.7745 58.169183) (xy 69.806957 58.290313) (xy 69.810312 58.302835) (xy 69.810313 58.302838)
+				(xy 69.879492 58.422661) (xy 69.879494 58.422664) (xy 69.879495 58.422665) (xy 69.977335 58.520505)
+				(xy 70.097164 58.589688) (xy 70.230817 58.6255) (xy 70.230819 58.6255) (xy 70.369181 58.6255) (xy 70.369183 58.6255)
+				(xy 70.502836 58.589688) (xy 70.622665 58.520505) (xy 70.720505 58.422665) (xy 70.789688 58.302836)
+				(xy 70.8255 58.169183) (xy 70.8255 58.147648) (xy 88.6995 58.147648) (xy 88.6995 58.352351) (xy 88.731522 58.554534)
+				(xy 88.794781 58.749223) (xy 88.887715 58.931613) (xy 89.008028 59.097213) (xy 89.152786 59.241971)
+				(xy 89.307749 59.354556) (xy 89.31839 59.362287) (xy 89.434607 59.421503) (xy 89.500776 59.455218)
+				(xy 89.500778 59.455218) (xy 89.500781 59.45522) (xy 89.605137 59.489127) (xy 89.695465 59.518477)
+				(xy 89.796557 59.534488) (xy 89.897648 59.5505) (xy 89.897649 59.5505) (xy 90.102351 59.5505) (xy 90.102352 59.5505)
+				(xy 90.304534 59.518477) (xy 90.499219 59.45522) (xy 90.68161 59.362287) (xy 90.809064 59.269687)
+				(xy 90.847213 59.241971) (xy 90.847215 59.241968) (xy 90.847219 59.241966) (xy 90.991966 59.097219)
+				(xy 90.991968 59.097215) (xy 90.991971 59.097213) (xy 91.062236 59.0005) (xy 91.112287 58.93161)
+				(xy 91.20522 58.749219) (xy 91.268477 58.554534) (xy 91.3005 58.352352) (xy 91.3005 58.147648) (xy 91.281996 58.030819)
+				(xy 91.268477 57.945465) (xy 91.211629 57.770507) (xy 91.20522 57.750781) (xy 91.205218 57.750778)
+				(xy 91.205218 57.750776) (xy 91.163643 57.669181) (xy 91.112287 57.56839) (xy 91.100986 57.552835)
+				(xy 90.991971 57.402786) (xy 90.870002 57.280817) (xy 94.0195 57.280817) (xy 94.0195 57.419182)
+				(xy 94.055312 57.552835) (xy 94.055313 57.552838) (xy 94.124492 57.672661) (xy 94.124494 57.672664)
+				(xy 94.124495 57.672665) (xy 94.222335 57.770505) (xy 94.342164 57.839688) (xy 94.475817 57.8755)
+				(xy 94.475819 57.8755) (xy 94.614181 57.8755) (xy 94.614183 57.8755) (xy 94.747836 57.839688) (xy 94.867665 57.770505)
+				(xy 94.965505 57.672665) (xy 95.034688 57.552836) (xy 95.040588 57.530817) (xy 99.4745 57.530817)
+				(xy 99.4745 57.669183) (xy 99.501649 57.770503) (xy 99.510312 57.802835) (xy 99.510313 57.802838)
+				(xy 99.579492 57.922661) (xy 99.579494 57.922664) (xy 99.579495 57.922665) (xy 99.677335 58.020505)
+				(xy 99.797164 58.089688) (xy 99.930817 58.1255) (xy 99.930819 58.1255) (xy 100.069181 58.1255) (xy 100.069183 58.1255)
+				(xy 100.202836 58.089688) (xy 100.322665 58.020505) (xy 100.420505 57.922665) (xy 100.489688 57.802836)
+				(xy 100.5255 57.669183) (xy 100.5255 57.530817) (xy 100.489688 57.397164) (xy 100.455096 57.337249)
+				(xy 100.420507 57.277338) (xy 100.420503 57.277333) (xy 100.322666 57.179496) (xy 100.322661 57.179492)
+				(xy 100.202838 57.110313) (xy 100.202837 57.110312) (xy 100.202836 57.110312) (xy 100.069183 57.0745)
+				(xy 99.930817 57.0745) (xy 99.797164 57.110312) (xy 99.797161 57.110313) (xy 99.677338 57.179492)
+				(xy 99.677333 57.179496) (xy 99.579496 57.277333) (xy 99.579492 57.277338) (xy 99.510313 57.397161)
+				(xy 99.510312 57.397164) (xy 99.4745 57.530817) (xy 95.040588 57.530817) (xy 95.0705 57.419183)
+				(xy 95.0705 57.280817) (xy 95.034688 57.147164) (xy 94.992736 57.0745) (xy 94.965507 57.027338)
+				(xy 94.965503 57.027333) (xy 94.867666 56.929496) (xy 94.867661 56.929492) (xy 94.747838 56.860313)
+				(xy 94.747837 56.860312) (xy 94.747836 56.860312) (xy 94.614183 56.8245) (xy 94.475817 56.8245)
+				(xy 94.342164 56.860312) (xy 94.342161 56.860313) (xy 94.222338 56.929492) (xy 94.222333 56.929496)
+				(xy 94.124496 57.027333) (xy 94.124492 57.027338) (xy 94.055313 57.147161) (xy 94.055312 57.147164)
+				(xy 94.0195 57.280817) (xy 90.870002 57.280817) (xy 90.847213 57.258028) (xy 90.681613 57.137715)
 				(xy 90.681612 57.137714) (xy 90.68161 57.137713) (xy 90.624653 57.108691) (xy 90.499223 57.044781)
 				(xy 90.304534 56.981522) (xy 90.129995 56.953878) (xy 90.102352 56.9495) (xy 89.897648 56.9495)
 				(xy 89.873329 56.953351) (xy 89.695465 56.981522) (xy 89.500776 57.044781) (xy 89.318386 57.137715)

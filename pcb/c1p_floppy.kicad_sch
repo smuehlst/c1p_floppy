@@ -5305,7 +5305,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Efinix:SiT2001B"
+		(symbol "Efinix:SiT1602"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -5317,7 +5317,7 @@
 					)
 				)
 			)
-			(property "Value" "SiT2001B 12 MHz"
+			(property "Value" "SiT1602 12 MHz"
 				(at -0.254 -3.302 0)
 				(effects
 					(font
@@ -5325,7 +5325,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(property "Footprint" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm"
 				(at -0.762 -23.876 0)
 				(effects
 					(font
@@ -5334,7 +5334,7 @@
 					(hide yes)
 				)
 			)
-			(property "Datasheet" "${KIPRJMOD}/datasheets/SiT2001B.pdf"
+			(property "Datasheet" "${KIPRJMOD}/datasheets/SiT1602.pdf"
 				(at 0 -27.686 0)
 				(effects
 					(font
@@ -5343,7 +5343,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Single-Chip, SOT23 Oscillator"
+			(property "Description" "Low Power, Standard Frequency MEMS Oscillator, 3.2 x 2.5 mm"
 				(at 0.254 -20.32 0)
 				(effects
 					(font
@@ -5361,7 +5361,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "SiT2001B_1_1"
+			(symbol "SiT1602_1_1"
 				(rectangle
 					(start -8.89 8.89)
 					(end 8.89 -10.16)
@@ -5376,32 +5376,14 @@
 				(pin input line
 					(at -11.43 2.54 0)
 					(length 2.54)
-					(name "OE/ST/NC"
+					(name "OE/ST"
 						(effects
 							(font
 								(size 1.27 1.27)
 							)
 						)
 					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin no_connect line
-					(at -11.43 -5.08 0)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5437,7 +5419,7 @@
 							)
 						)
 					)
-					(number "1"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5455,7 +5437,7 @@
 							)
 						)
 					)
-					(number "5"
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -17430,6 +17412,16 @@
 	)
 	(wire
 		(pts
+			(xy 252.73 151.13) (xy 264.16 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3d8af5f-5327-439b-afb9-6d05b7cf02fb")
+	)
+	(wire
+		(pts
 			(xy 264.16 151.13) (xy 278.13 151.13)
 		)
 		(stroke
@@ -17437,6 +17429,12 @@
 			(type default)
 		)
 		(uuid "d9620d1c-7c62-41dc-95df-2eb80cd7ab46")
+	)
+	(junction
+		(at 264.16 151.13)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4e87e6ec-ec98-481e-adf7-5032b4be2848")
 	)
 	(junction
 		(at 278.13 151.13)
@@ -20158,7 +20156,7 @@
 	)
 	(wire
 		(pts
-			(xy 252.73 156.21) (xy 252.73 158.75)
+			(xy 252.73 151.13) (xy 252.73 158.75)
 		)
 		(stroke
 			(width 0)
@@ -23855,16 +23853,6 @@
 			(justify left bottom)
 		)
 		(uuid "feca264d-1f60-45c7-ac04-ec74ff2b51aa")
-	)
-	(label "VCCIO"
-		(at 252.73 156.21 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "ff752839-80d7-4c20-8465-a197610a6e71")
 	)
 	(label "T_A13"
 		(at 35.56 270.51 0)
@@ -31837,7 +31825,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SW_Push"
+		(property "Value" "RS-282G05A3"
 			(at 391.16 378.4599 90)
 			(effects
 				(font
@@ -35409,7 +35397,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "CRST"
+		(property "Value" "RS-282G05A3"
 			(at 213.36 130.8099 90)
 			(effects
 				(font
@@ -35470,6 +35458,15 @@
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(property "Function" "CRST"
+			(at 213.36 133.3499 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(pin "2"
@@ -37066,7 +37063,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF X5R 25V"
+		(property "Value" "10µF"
 			(at 237.49 184.15 0)
 			(effects
 				(font
@@ -39446,7 +39443,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10µF X5R 25V"
+		(property "Value" "10µF"
 			(at 34.29 336.55 0)
 			(effects
 				(font
@@ -42572,7 +42569,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Efinix:SiT2001B")
+		(lib_id "Efinix:SiT1602")
 		(at 278.13 165.1 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -42589,7 +42586,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SiT2001BI-S1-33E-12.000000"
+		(property "Value" "SiT1602AI-22-33E-12.000000"
 			(at 288.29 171.45 0)
 			(effects
 				(font
@@ -42598,7 +42595,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+		(property "Footprint" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm"
 			(at 277.368 188.976 0)
 			(effects
 				(font
@@ -42607,7 +42604,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/SiT2001B.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/SiT1602.pdf"
 			(at 278.13 192.786 0)
 			(effects
 				(font
@@ -42616,7 +42613,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single-Chip, SOT23 Oscillator"
+		(property "Description" "Low Power, Standard Frequency MEMS Oscillator, 3.2 x 2.5 mm"
 			(at 278.384 185.42 0)
 			(effects
 				(font
@@ -42634,7 +42631,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SiT2001BI-S1-33E-12.000000"
+		(property "MPN" "SiT1602AI-22-33E-12.000000"
 			(at 278.13 165.1 0)
 			(effects
 				(font
@@ -42643,7 +42640,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C789221"
+		(property "LCSC" "C830041"
 			(at 278.13 165.1 0)
 			(effects
 				(font
@@ -42652,20 +42649,17 @@
 				(hide yes)
 			)
 		)
-		(pin "1"
+		(pin "2"
 			(uuid "98dd165b-2a4b-4b72-83b8-b0ffebc5f662")
 		)
 		(pin "4"
 			(uuid "3ba6a0de-08a9-438e-96b1-86953ec3134a")
 		)
-		(pin "3"
+		(pin "1"
 			(uuid "51adca3e-cf0f-45a6-aa7b-64c6cdd8880d")
 		)
-		(pin "5"
+		(pin "3"
 			(uuid "88018ba1-8fa8-4f24-b7f9-b6ac50c11019")
-		)
-		(pin "2"
-			(uuid "38e567ef-7611-4feb-b377-504a2d24db2c")
 		)
 		(instances
 			(project "c1p_floppy"

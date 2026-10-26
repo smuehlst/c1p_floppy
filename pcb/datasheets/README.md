@@ -12,7 +12,8 @@ further files downloaded on 2026-10-18.
 | U7 | FT4232H | `FT4232H.pdf` | FTDI DS_FT4232H | `DS_FT4232H.pdf` |
 | U8 | 93LC56BT | `93LC56.pdf` | Microchip DS21794G | `21794G.pdf` |
 | U9 | TPS37042A3OFDDFRQ1 | `TPS3704-Q1.pdf` | TI TPS3704-Q1 | `tps3704-q1.pdf` |
-| U10 | SiT2001B | `SiT2001B.pdf` | SiTime SiT2001B | `12MHz Oscillator.pdf` |
+| U10 | SiT1602AI-22-33E-12.000000 | `SiT1602.pdf` | SiTime SiT1602 Rev 1.2 (March 2015): ordering code, ±25 ppm all-inclusive stability, 3.2 × 2.5 mm land pattern; JLCPCB part C830041, downloaded 2026-10-26 | `C830041.pdf` |
+| — | SiT2001B | `SiT2001B.pdf` | SiTime SiT2001B (former U10 part, SOT-23-5, kept for reference) | `12MHz Oscillator.pdf` |
 | U12 | TPS3808G09DBVR | `TPS3808.pdf` | TI TPS3808 (SBVS050N, rev. August 2026) | `tps3808.pdf` |
 | U13 | USBLC6-2SC6 | `USBLC6-2.pdf` | ST USBLC6-2 (DS4260 Rev 7, December 2021) | `usblc6-2.pdf` |
 | U14 | USBLC6-4SC6 | `USBLC6-4.pdf` | ST USBLC6-4 (DocID11068 Rev 7, November 2015) | `USBLC6-4.pdf` |

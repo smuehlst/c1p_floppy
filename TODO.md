@@ -61,7 +61,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       C53/C55 for U6 VCCA pins 31/42 (C53 below pin 25, C55 above pin 48, since the T_A lines leave
       U6's right side; for U6/U11 see "PCB layout: J1 fan-out" below), C57–C60 at U7 VCCIO pins 20/31/42/56, C61 at U7 VREGIN pin 50,
       C62–C64 at U7 VCORE pins 12/37/64, C65 at U8 VCC, C66 at U10 VDD (required by the SiT2001B
-      datasheet).
+      datasheet, and by the SiT1602's that replaced it).
 - [ ] **PCB:** place C67 (10 µF, `+5V`) between F1 and D7; C68 (10 µF, `/VCCIO`) next to J3 with C14.
 - [ ] **Parts:** pick the 10 µF X5R 0805 part (C67, C68; also C11, C15, C16) and check its DC-bias
       curve, especially C67 at 5 V. They moved from 0603 to 0805 for that reason (2026-10-21).
@@ -118,10 +118,23 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## From the L3 fix (U10 oscillator)
 
-- [ ] **BOM / ordering:** U10 is now `SiT2001BI-S1-33E-12.000000` (LCSC C789221, ±20 ppm, 3.3 V):
-      the S1-33N variant is not in JLCPCB's library, and with pin 3 tied to VCCIO the E (output
-      enable) variant behaves the same. Never a stability code 3 (±50 ppm): the FT4232H needs
-      12 MHz ±30 ppm at OSCI.
+- [ ] **BOM / ordering:** U10 is now `SiT1602AI-22-33E-12.000000` (LCSC C830041; 2026-10-26: 926 in
+      stock, $0.81 from 10), a SiTime MEMS oscillator in a 3.2 × 2.5 mm leadless (PQFN) package,
+      3.3 V, output enable on pin 1 tied to VCCIO. Its ±25 ppm includes initial tolerance,
+      temperature, supply, load and first-year aging (datasheet Rev 1.2), so it meets the FT4232H's
+      12 MHz ±30 ppm at OSCI. Never a ±50 ppm part.
+      - It replaces the SOT-23-5 `SiT2001BI-S1-33E-12.000000` (C789221, the fix's first choice),
+        which JLCPCB only had as a pre-order. On 2026-10-26 no 12 MHz SOT-23-5 SiTime part was in
+        stock there (SiT2001B S1/S2/S3, SiT2018, SiT2024: all 0), so there is no drop-in.
+      - Not the cheaper YXC OT2EL89CJI-111YLC-12M (C5280582, 16 638 in stock): ±10 ppm at 25 °C plus
+        ±20 ppm over temperature plus 3 ppm/year aging does not stay within ±30 ppm.
+      - Symbol `Efinix:SiT1602` (1 OE/ST, 2 GND, 3 OUT, 4 VDD), footprint
+        `Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` (= the datasheet's land pattern: 1.4 × 1.2 mm
+        pads at 2.2 × 1.9 mm). Not KiCad's stock `Oscillator:SiT8008xx-2x-xxE`: same pins and
+        footprint, but its pin names crowd the waveform in a 10 × 10 mm body. C66 is wired to U10's VCCIO rail in the schematic instead of having a
+        `VCCIO` label of its own.
+- [ ] **First power-up:** 12 MHz at TP16. The leadless U10's solder joints cannot be inspected
+      from above, and replacing it needs hot air, not a soldering iron.
 
 ## From L4 (PLL supply, no schematic change)
 
@@ -278,7 +291,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Optional:** confirm 0.22/0.127 mm in JLCPCB's impedance calculator before ordering.
 - [x] **Footprints** (2026-10-22) checked against the data sheets: U1 LQFP-100 (Efinix
       packaging guide), U2/U3 (TI DGN0008A), U6/U11 TSSOP-48 (Nexperia SOT362-1), U7 LQFP-64
-      (FTDI), U10 SOT-23-5 (SiTime land pattern), U12 SOT-23-6 (TI DBV0006A land), U13/U14
+      (FTDI), U10 SOT-23-5 (SiTime land pattern; since 2026-10-26 the SiT1602's
+      3.2 × 2.5 mm PQFN, KiCad's `Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm` = SiTime's land pattern), U12 SOT-23-6 (TI DBV0006A land), U13/U14
       SOT-23-6 (ST SOT23-6L footprint), U8 SOT-23-6 (standard JEDEC, the local Microchip PDF has no
       package pages), U9 SOT-23-8 (TI DDF land), Q1–Q4 BSS138 / Q6–Q7 MMUN2211 SOT-23 (onsemi case
       318 styles 21 / 6 match the symbol pins), SW1/SW2 (Comax: 2 × 1.5 × 1.5 mm at 7.8 mm, exact),
@@ -366,7 +380,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245: TI's
       SCAS416Q has no Ioff, no guaranteed high-impedance outputs with one supply at 0 V and asks
       for VCCA first, while this board powers `+5V` (VCCB) about 2–3 ms before `VCCIO`), U10
-      (C789221, 0), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0; replaced on 2026-10-25 by Sunlord
+      (C789221, 0; replaced on 2026-10-26 by SiT1602AI-22-33E-12.000000 C830041, 926 in stock), L1/L2 LCXND4040TKL1R5NDG (C5780818, 0; replaced on 2026-10-25 by Sunlord
       SWPA4030S1R5NT C42100, 1306 in stock), U2/U3 LM2832ZMY (C2071347, 5 for 2),
       U9 TPS37042A3OFDDFRQ1 (C5218888, 2 for 1). Recheck every LCSC number's stock before
       ordering.
@@ -381,10 +395,12 @@ Decisions that set the outline, the placement sides or footprints; settle them b
         Ordered instead through JLCPCB's Parts Manager → Global Sourcing Parts from DigiKey
         (2134-T20Q100F3C4-ND): 3 at €14.50, into the private parts library, no consignment.
       - U10 SiT2001BI-S1-33E-12.000000 (C789221): pre-order, minimum 7, €8.43; Mouser/DigiKey
-        have only other variants (S2 = ±25 ppm).
-      - [ ] Parts ordered 2026-10-25 (U1 ×3 global sourcing, C703536 ×6, C789221 ×7). Once they are
-            in the private library: upload the BOM again, select U1, U6, U11, U10, check them in
-            the placement preview, then order the PCBA.
+        have only other variants (S2 = ±25 ppm). Replaced on 2026-10-26 by the stocked SiT1602
+        (C830041, see "From the L3 fix").
+      - [ ] Parts ordered 2026-10-25 (U1 ×3 global sourcing, C703536 ×6, C789221 ×7). Cancel the
+            C789221 pre-order (U10 is a stock part now). Once U1 and C703536 are in the private
+            library: upload the BOM again, select U1, U6, U11, check them and U10 in the placement
+            preview, then order the PCBA.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
       description (2026-10-21). Give the PCB the same title block once it is laid out.
 
@@ -657,7 +673,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
   - C41's GND (over the B.Cu JTAG lanes): a track to C55's GND via instead of a via of its own.
   - J2: GND pin 5 tracked to the shell's THT tab; the inner SMD shell pads (x 85.0 / 87.0) tied
     to the outer ones (83.1 / 88.9), whose THT tabs reach the GND plane.
-  - U10: GND via left of pin 1; VCCIO pins 3/4 joined, one via; all above y 61.9.
+  - U10: GND via left of pin 1; VCCIO pins 3/4 joined, one via; all above y 61.9 (the SOT-23-5;
+    re-routed for the SiT1602 on 2026-10-26, see "U10 → SiT1602" under "PCB layout: finishing").
   - SW1/SW2 GND vias east of the pads; R40, R25, R24 VCCIO vias (R24's between the B.Cu lanes
     x 78.75 and 80.35).
 - [x] **Routing:** `CSI` (U1 pin 23 → R26 at U11's bottom) through the crowded corner below U11
@@ -846,6 +863,14 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     1.1 mm, TP1–TP9/J4/J5 16 × 1.0 mm, J2 2 holes + 2 slots); NPTH empty (no unplated holes).
   - BOM: 155 parts in 40 rows, all with LCSC numbers matching the board; the 12 hand-soldered
     parts absent, J2/J3 present. C15850 appears in two rows (values "10µF" and "10µF X5R 25V").
+  - Fixed 2026-10-26: JLCPCB's BOM step flags parts that are matched on several lines ("Multiple
+    lines in the BOM have been matched to the same part") and leaves them unticked. The plugin
+    groups by footprint + Value + LCSC (`process.py`), so one LCSC part needs one Value:
+    C67/C68 → `10µF` like C11/C15/C16 (the longer `10µF X5R 25V` does not fit between C15 and C16;
+    X5R 25V is in MPN/LCSC), SW1 `CRST` / SW2 `SW_Push` → `RS-282G05A3`, SW1's function kept in a
+    visible `Function` field (`CRST`; on the board hidden on F.Fab). The plugin's CLI on a scratch
+    copy: 38 rows, 155 parts, no LCSC number on two rows, positions unchanged. Keep it that way
+    for new parts: give every part of one LCSC number the same Value.
   - CPL: the same 155 parts, all top, at the footprint origins (J2/J3 within 0.2 mm of their pad
     centre). Rotated by the plugin: SOT-23 family 180° (Q1–Q7, U8, U9, U10, U12–U14), QFP / TSSOP
     / MSOP 270° (U1, U7, U6, U11, U2, U3).
@@ -897,6 +922,43 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       planes pulled back 0.5 mm; to the board edge 1.42 / 1.15 mm. The board text moved 2 mm right so
       H2 clears J4's label. DRC 0. In the quote form: "Tooling holes: Added by Customer" (accepted,
       no price change); the zip's NPTH drill file holds exactly these two holes.
+- [x] **JLCPCB quote settings** (reference, collected 2026-10-26 from the items above): a new Gerber
+      upload resets the form to its defaults, even on an existing quote, so set these again each time.
+      Expect about €7.13 for 5 bare boards; much more means a wrong setting (usually the via hole).
+
+      | Field | Setting |
+      |---|---|
+      | Layers / dimensions | 4, 80 × 90 mm (detected from the zip) |
+      | PCB thickness | 1.6 mm |
+      | Specify stackup | Yes, JLC04161H-7628 (1 oz outer, 0.5 oz inner; the USB pair's 90 Ω) |
+      | Surface finish | LeadFree HASL (the default is HASL with lead) |
+      | Via covering | Plugged ("Tented" is not offered) |
+      | Min via hole size | 0.3 mm / (0.4/0.45 mm), the default; smaller is "high precision" |
+      | Mark on PCB | Remove Mark (preselected; the board has no `JLCJLCJLCJLC`) |
+      | Tooling holes | Added by Customer (H1/H2) |
+      | Confirm production file | Yes |
+
+      Not recorded yet: solder mask and silkscreen colour, impedance control. Add them here after
+      the next quote. Assembly: upload `bom.csv` and `positions.csv` from `pcb/production/`.
+- [x] **U10 → SiT1602 (3.2 × 2.5 mm)** (2026-10-26; DRC 0, 0 unconnected, parity clean): new
+      footprint in the old place, at (95.645, 59.48) turned 180°, so OE (pad 1, top right) and VDD
+      (pad 4, bottom right) face C66 and GND (pad 2) and OUT (pad 3) face R36. Pads 1/4 joined at
+      x 96.745 and tracked to C66.1 (y 58.53) and the existing VCCIO via (97.4, 59.55), 0.9 mm from
+      VDD. C66 reaches VDD through pad 1 (3.6 mm instead of 1.9 mm); C66 next to pad 4 would collide
+      with the track bundle at x ≈ 100.2. GND: new via (94.545, 57.35) above pad 2; the old via
+      (93.85, 60.9) and its teardrop are gone. OUT: pad 3 west at y 60.43, then 45° into R36.1.
+      Silkscreen reference moved to x 98.4, clear of the new outline.
+  - [x] Pcbnew: add the missing teardrop on the new GND via (scripts cannot generate teardrops),
+        then DRC. Done 2026-10-26 by hand (via properties); DRC 0.
+  - [x] Fabrication Toolkit run again (2026-10-26): U10 in `bom.csv` as C830041, in
+        `positions.csv` at (95.645, 59.48) with rotation 180 (no plugin rule for this footprint,
+        nor for any oscillator or crystal).
+  - [ ] **U10 orientation at JLCPCB:** the placement preview (2026-10-26) shows only a placeholder
+        for C830041 (no 3D model) at the right position, so it cannot confirm the rotation. A
+        wrong one is fatal: turned 180°, GND (pin 2) lands on a VCCIO pad. When ordering the PCBA,
+        ask JLCPCB to confirm the placement (if the form offers it) and state in the remark: pin 1
+        (OE) = top-right pad, at the corner of the L-shaped silkscreen mark; pin 3 (OUT)
+        bottom-left toward R36. If JLCPCB rotates it, add an `FT Rotation Offset` to U10.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
@@ -912,7 +974,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       the board, so CPL rotations U7 0 → 90, U13 90 → 180, U14 0 → 90.
       - [x] Run Fabrication Toolkit again, upload the new CPL, check U7, U13, U14 in the preview
             (2026-10-25: all three right).
-      - [ ] After the pre-order, select U1, U6, U11, U10 again and check them: U7 shows that the
+      - [ ] After the pre-order, select U1, U6, U11 again and check them and U10 (SiT1602 since
+            2026-10-26): U7 shows that the
             generic LQFP correction can be wrong for U1, TSSOP for U6/U11.
 
 ## PCB layout: FPGA pin swaps

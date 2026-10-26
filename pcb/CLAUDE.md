@@ -135,8 +135,9 @@ Functional blocks, by designator:
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
   debug path (`T_RV_JTAG_*`); both JTAG links are intentional. **U8** (93LC56BT) is its
   configuration EEPROM. **U13** (USBLC6-2) is the ESD protection on J2's data lines.
-- **U10** — SiT2001B 12 MHz MEMS oscillator (`T_CLK12M`), the FPGA PLL reference and the
-  FT4232H clock.
+- **U10** — SiT1602 12 MHz MEMS oscillator (`T_CLK12M`, 3.2 × 2.5 mm leadless; until 2026-10-26
+  the SOT-23-5 SiT2001B, which JLCPCB did not stock), the FPGA PLL reference and the FT4232H clock.
+  C66 is its 100 nF.
 - **U6, U11, Q1–Q3** — bus translators and open-drain drivers (see above).
 - **J1** — C1P expansion bus: Mill-Max 126-43-640-41-002000 pluggable wrapost DIP-40 socket
   (2-level posts, so the board clears the 600's chips by about 4.3 mm). Its pins plug into J1
@@ -155,7 +156,7 @@ Functional blocks, by designator:
 
 - `Efinix.kicad_sym` is a **project-local** symbol library (`${KIPRJMOD}`) holding the parts KiCad
   does not ship: `T20Q100F3C4`, `LM2832Z`, `74ALVC164245`, `93LC56BT`, `TPS37042A3OFDDFRQ1`,
-  `SiT2001B` (plus the no longer used `MMUN2211LT1G`, `74LVCH8T245`, `74LVCH2T45`). New non-stock
+  `SiT1602` (plus the no longer used `SiT2001B`, `MMUN2211LT1G`, `74LVCH8T245`, `74LVCH2T45`). New non-stock
   parts belong here. The schematic embeds a copy of each symbol; when you edit the library, keep
   the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
 - `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
@@ -256,6 +257,16 @@ Functional blocks, by designator:
   then `pdftoppm`). Before copying back, make sure no Pcbnew has the board open
   (`~c1p_floppy.kicad_pcb.lck`) and the board is unchanged since the copy (`git diff --quiet`);
   the KiCad project manager alone does not touch the board.
+  For DRC on a scratch copy, also copy `c1p_floppy.kicad_dru`, or J2/J3 report board-edge errors.
+  After a scripted footprint swap or field change, reload the saved board and list every field
+  of the part: custom fields (`Manufacturer`, `MPN`, `LCSC`, …) belong hidden on F.Fab at
+  1.0 / 0.15 mm. An empty field left visible on F.SilkS passes DRC and parity, and the next
+  "Update PCB from Schematic" fills it in on the silkscreen (U10, 2026-10-26).
+- **BOM lines:** Fabrication Toolkit puts parts in one BOM line only if footprint, Value and
+  `LCSC` all match (`process.py` of the plugin). Give every part with the same LCSC number the
+  same Value. Otherwise JLCPCB's BOM step reports "Multiple lines in the BOM have been matched to
+  the same part" and leaves those lines unticked. Put a function name in a visible custom field
+  instead (SW1's `Function` = `CRST`).
 - `t20_pinout-c1p_floppy.ods` is a working copy of the Efinix T20 pinout table with a bank-colour
   legend. It covers the **FBGA169** package, while this board uses the **Q100** package, so it is
   a bank-planning reference, not an authoritative pin map for this design.
