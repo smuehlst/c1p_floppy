@@ -397,8 +397,9 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       - U10 SiT2001BI-S1-33E-12.000000 (C789221): pre-order, minimum 7, €8.43; Mouser/DigiKey
         have only other variants (S2 = ±25 ppm). Replaced on 2026-10-26 by the stocked SiT1602
         (C830041, see "From the L3 fix").
-      - [ ] Parts ordered 2026-10-25 (U1 ×3 global sourcing, C703536 ×6, C789221 ×7). Cancel the
-            C789221 pre-order (U10 is a stock part now). Once U1 and C703536 are in the private
+      - [ ] Parts ordered 2026-10-25 (U1 ×3 global sourcing, C703536 ×6, C789221 ×7). JLCPCB
+            cancelled the C789221 pre-order itself (part unavailable, 2026-10-26); U10 is the
+            stocked C830041 now. Once U1 and C703536 are in the private
             library: upload the BOM again, select U1, U6, U11, check them and U10 in the placement
             preview, then order the PCBA.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
