@@ -402,6 +402,24 @@ Decisions that set the outline, the placement sides or footprints; settle them b
             stocked C830041 now. Once U1 and C703536 are in the private
             library: upload the BOM again, select U1, U6, U11, check them and U10 in the placement
             preview, then order the PCBA.
+        - Status 2026-10-26: U1 (order DOB202610260556394, 3 × $14.50 via DigiKey
+          2134-T20Q100F3C4-ND) "Purchasing", estimated lead time 2026-11-12. The time goes into
+          freight to China, import customs and JLCPCB's check-in, not DigiKey's stock (users
+          report about two weeks after arrival in China). C703536 ×6 still "Awaiting Quote",
+          so U6/U11 has no date yet and now sets the PCBA date.
+        - [ ] Fallback for U6/U11 if the quote stalls (as C789221 did): order
+              74ALVC164245DGG-QJ through Global Sourcing from DigiKey or Mouser like U1 (stock
+              2026-10-25: DigiKey 2 248, Mouser 2 520) and cancel C703536 if JLCPCB allows it.
+              JLCPCB confirms a pre-order's price "within 48 hours after the initial payment"
+              (help article "What is JLCPCB Parts Pre-order Service?") and emails price and lead
+              time; ordered 2026-10-25 22:56, so due by the evening of 2026-10-27. No quote by
+              2026-10-28: ask support, then switch. A quote with a lead time clearly after
+              mid-November (Global Sourcing ordered 2026-10-28 ≈ 18 days ≈ 2026-11-15) or none:
+              switch; around that date or earlier: keep it. U1 arrives ≈ 2026-11-12 either way.
+        - For future parts: prefer what LCSC stocks (no extra lead time). Global Sourcing has no
+          known China-based partner; the distributors compiled in 2024 (DigiKey, Mouser, TTI,
+          Chip1stop, Arrow, Element14 UK, Avnet) all ship from abroad, about 2–3 weeks. Compare
+          the lead time each offer shows in JLCPCB's Global Sourcing search.
 - [x] **Title block:** the schematic now has title, date, revision 1.0, company and a one-line
       description (2026-10-21). Give the PCB the same title block once it is laid out.
 
