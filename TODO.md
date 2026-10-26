@@ -376,6 +376,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       active high). Preferred parts are fee-free only in Economic assembly. The remaining 18
       Extended types (ICs, connectors, switches, L1/L2, F1, SS24FL, 0.1 % resistors) have no
       Basic/Preferred alternative or were kept on purpose (SS24FL: SOD-123FL footprint).
+      19 since 2026-10-26: U15 (C23654), no 74LVC1G125 is Basic or Preferred.
 - [ ] **Ordering: JLCPCB stock** (checked 2026-10-21; order these through JLCPCB's parts sourcing
       or consign them): U1 T20Q100F3C4 (C27162138, 0), U6/U11 Nexperia 74ALVC164245DGG (C5531, 0;
       keep Nexperia for its power-off protection, not the stocked TI SN74ALVC164245: TI's
@@ -993,8 +994,9 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
           confirmation at order time stays. C830041 must be selected again for the order.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
       not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
-      D6 turned 180° on the board), J2, J3, SW1, SW2, and of the corrected U1, U7, U6, U11. Fix a
-      wrong one with an `FT Rotation Offset` field on its symbol and run the plugin again.
+      D6 turned 180° on the board), J2, J3, SW1, SW2, U15 (C23654, added 2026-10-26), and of the
+      corrected U1, U7, U6, U11. Fix a wrong one with an `FT Rotation Offset` field on its symbol
+      and run the plugin again.
       First check (2026-10-25, BOM with U1, U6, U11, U10 on "Do not place"): Q1–Q4, Q6, Q7,
       D1–D8, U2, U3, U8, U9, U12, J2 (opening to the edge, VBUS top left), J3 (slot to the edge)
       and SW1/SW2 (no polarity) right. **U7, U13 and U14 were 90° off**: U7's pin-1 dot top left
@@ -1096,6 +1098,25 @@ fine within these rules:
       segments, no part moved; netlist diff exactly the three pins, ERC unchanged, DRC 0 with
       parity. `fpga/c1p_floppy_ft4232h.json`: `"CRESET_N": "FTDI_BDBUS5"`, `"SS": "FTDI_BDBUS6"`
       (the Programmer's parser `FTDI_([ABC])DBUS(\d)` takes any bit).
+- [x] **FT4232H channel A: RV JTAG TDO through a tri-state buffer** (2026-10-26). In UART mode
+      (the FT4232H's state after every reset; the EEPROM cannot change it, DS 4.6) ADBUS2 is RTS#,
+      an output, and the soft TAP drives `T_RV_JTAG_TDO` as a plain output: both drove the line
+      whenever USB was plugged in and OpenOCD was not running. MPSSE reads TDO only on ADBUS2, so
+      no pin swap helps. Same scheme as the Xyloni's SN74LV244A (enable on an input-in-UART-mode
+      pin with a pull-up): **U15** SN74LVC1G125DBVR (C23654, Extended), A = `T_RV_JTAG_TDO`
+      (U1 pin 56), Y = `FT_RV_JTAG_TDO` (U7 pin 18), /OE = `FT_RV_JTAG_OE_N` from U7 pin 22
+      (ADBUS5, DSR#) with **R62** 10K to VCCIO, so the buffer is off until OpenOCD drives ADBUS5
+      low; **C71** 100 nF. ADBUS7 avoided: Efinity's programmer drives it in SPI mode (Xyloni
+      fix). Board: U15 (106.5, 85.5), R62/C71 above it, east of the RV/SD channel; TDO row cut by
+      vias at (97.4, 87.3) (FTDI side) and (98.9, 87.3) (FPGA side), B.Cu east under the channel;
+      /OE from pin 22 between C58/C57 to a via (97.6, 85.25), then B.Cu. TDO's FTDI-side row
+      87.25 → 87.3 and TDI 87.75 → 87.85 for the via clearance (0.225 mm). Netlist diff exact,
+      ERC unchanged, DRC 0 with parity. Considered instead: a 1K series resistor in TDO (only
+      limits the current) or a tri-state TDO in the gateware (every bitstream must carry it).
+  - [x] Pcbnew: generate the teardrops of the 10 new vias (Fill All Zones, B; the teardrop flag
+        is set by script, which cannot create the teardrop zones), then DRC. Closest spot: the
+        TDO vias (97.4, 87.3) / (98.9, 87.3), 0.225 mm from the TMS and TDI rows. Done
+        2026-10-26: 405 → 421 teardrops, DRC 0, schematic parity clean.
 
 ## Gateware: first compileable design (fpga/, 2026-10-20)
 
@@ -1109,9 +1130,11 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
       FT4232H channel A (ADBUS0–3). The IDE's launch `c1p_floppy_softTap.launch` uses the
       generated `external.cfg`, which targets an FT232H (`0x0403 0x6014`, no channel): add a
       board adapter config in `fpga/firmware/` (`ftdi vid_pid 0x0403 0x6011`, `ftdi channel 0`,
-      `ftdi layout_init 0x0008 0x000b`, device description per U8) and point the launch's
+      `ftdi layout_init 0x0008 0x002b`, device description per U8) and point the launch's
       OpenOCD options at it instead of `external.cfg`. TCK (pin 63 since Swap 5, pin 79 before) is not a
       GCLK pin; Efinity routes it as a fabric clock, timing is met at the 10 MHz constraint.
+      `layout_init` direction 0x002b includes ADBUS5 as an output driven low: it enables U15, the
+      TDO buffer (2026-10-26); without it OpenOCD reads TDO as constant high.
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.

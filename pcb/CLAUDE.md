@@ -135,6 +135,9 @@ Functional blocks, by designator:
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
   debug path (`T_RV_JTAG_*`); both JTAG links are intentional. **U8** (93LC56BT) is its
   configuration EEPROM. **U13** (USBLC6-2) is the ESD protection on J2's data lines.
+  **U15** (SN74LVC1G125) passes the soft TAP's TDO to ADBUS2 only when ADBUS5 enables it
+  (`FT_RV_JTAG_OE_N`, R62 pull-up): in UART mode, the FT4232H's state after reset, ADBUS2 is
+  the RTS# output.
 - **U10** — SiT1602 12 MHz MEMS oscillator (`T_CLK12M`, 3.2 × 2.5 mm leadless; until 2026-10-26
   the SOT-23-5 SiT2001B, which JLCPCB did not stock), the FPGA PLL reference and the FT4232H clock.
   C66 is its 100 nF.
