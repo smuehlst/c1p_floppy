@@ -131,7 +131,7 @@ Functional blocks, by designator:
 - **U2, U3** — LM2832Z buck converters from `VIN`: U2 → `VCC` (1.2 V core), U3 → `VCCIO` (3.3 V).
   **U12** (TPS3808) holds U3's enable (`VCCIO_EN`) until `VCC` is up, so VCC comes before VCCIO.
 - **U9** — TPS37042A open-drain supervisor on `VCC`/`VCCIO`, drives `RESET` (CRESET_N) together
-  with **SW1** (`CRST`) and the FT4232H (BDBUS4). It must stay an open-drain variant.
+  with **SW1** (`CRST`) and the FT4232H (BDBUS5 via R42). It must stay an open-drain variant.
 - **U7** — FT4232H (LQFP-64): USB to JTAG + UART, giving both FPGA configuration and the RISC-V
   debug path (`T_RV_JTAG_*`); both JTAG links are intentional. **U8** (93LC56BT) is its
   configuration EEPROM. **U13** (USBLC6-2) is the ESD protection on J2's data lines.

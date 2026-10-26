@@ -12969,7 +12969,7 @@
 		(uuid "c6c2b3dd-b9f0-4823-b513-8c9142537776")
 	)
 	(no_connect
-		(at 397.51 90.17)
+		(at 397.51 85.09)
 		(uuid "da29fc8a-bd26-4196-9379-96a78d751842")
 	)
 	(no_connect
@@ -13912,7 +13912,7 @@
 	)
 	(wire
 		(pts
-			(xy 394.97 90.17) (xy 397.51 90.17)
+			(xy 394.97 90.17) (xy 410.21 90.17)
 		)
 		(stroke
 			(width 0)
@@ -16692,7 +16692,7 @@
 	)
 	(wire
 		(pts
-			(xy 417.83 85.09) (xy 420.37 85.09)
+			(xy 417.83 87.63) (xy 420.37 87.63)
 		)
 		(stroke
 			(width 0)
@@ -16972,7 +16972,7 @@
 	)
 	(wire
 		(pts
-			(xy 394.97 85.09) (xy 410.21 85.09)
+			(xy 394.97 85.09) (xy 397.51 85.09)
 		)
 		(stroke
 			(width 0)
@@ -18436,7 +18436,7 @@
 	)
 	(wire
 		(pts
-			(xy 417.83 87.63) (xy 420.37 87.63)
+			(xy 417.83 90.17) (xy 420.37 90.17)
 		)
 		(stroke
 			(width 0)
@@ -22205,7 +22205,7 @@
 		(uuid "3ff96f69-eeab-4af9-bbed-ee6642eb8d9d")
 	)
 	(label "SS_N"
-		(at 420.37 87.63 0)
+		(at 420.37 90.17 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -22485,7 +22485,7 @@
 		(uuid "63ff23f3-a411-430b-9bf9-38b376892d7f")
 	)
 	(label "RESET"
-		(at 420.37 85.09 0)
+		(at 420.37 87.63 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40537,7 +40537,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 414.02 87.63 90)
+		(at 414.02 90.17 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -40545,14 +40545,6 @@
 		(dnp no)
 		(uuid "c553e76f-77d1-45ff-a480-56e261597b70")
 		(property "Reference" "R43"
-			(at 414.02 91.44 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1K"
 			(at 414.02 93.98 90)
 			(effects
 				(font
@@ -40560,8 +40552,16 @@
 				)
 			)
 		)
+		(property "Value" "1K"
+			(at 414.02 96.52 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 414.02 89.408 90)
+			(at 414.02 91.948 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40570,7 +40570,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 414.02 87.63 0)
+			(at 414.02 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40579,7 +40579,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 414.02 87.63 0)
+			(at 414.02 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40588,7 +40588,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 414.02 87.63 0)
+			(at 414.02 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40597,7 +40597,7 @@
 			)
 		)
 		(property "MPN" "0603WAF1001T5E"
-			(at 414.02 87.63 0)
+			(at 414.02 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -40606,7 +40606,7 @@
 			)
 		)
 		(property "LCSC" "C21190"
-			(at 414.02 87.63 0)
+			(at 414.02 90.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43359,7 +43359,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 414.02 85.09 90)
+		(at 414.02 87.63 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -43368,14 +43368,6 @@
 		(fields_autoplaced yes)
 		(uuid "e61fbf9e-a2f1-43b3-af58-6cc1a29e2541")
 		(property "Reference" "R42"
-			(at 414.02 78.74 90)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "1K"
 			(at 414.02 81.28 90)
 			(effects
 				(font
@@ -43383,8 +43375,16 @@
 				)
 			)
 		)
+		(property "Value" "1K"
+			(at 414.02 83.82 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 414.02 86.868 90)
+			(at 414.02 89.408 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43393,7 +43393,7 @@
 			)
 		)
 		(property "Datasheet" "~"
-			(at 414.02 85.09 0)
+			(at 414.02 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43402,7 +43402,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 414.02 85.09 0)
+			(at 414.02 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43411,7 +43411,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 414.02 85.09 0)
+			(at 414.02 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43420,7 +43420,7 @@
 			)
 		)
 		(property "MPN" "0603WAF1001T5E"
-			(at 414.02 85.09 0)
+			(at 414.02 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -43429,7 +43429,7 @@
 			)
 		)
 		(property "LCSC" "C21190"
-			(at 414.02 85.09 0)
+			(at 414.02 87.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)

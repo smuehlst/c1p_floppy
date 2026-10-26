@@ -146,9 +146,10 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 ## From L5 (SW1 on CRESET_N, no schematic change)
 
 - [ ] **BOM:** U9 must stay an open-drain variant (TPS37042A3**O**F, "O" in the ordering code).
-      SW1 and the FT4232H (BDBUS4 via R42) pull `/RESET` low directly; a push-pull "L"/"H"
-      variant would be shorted to GND by SW1. AN006 Fig. 34 wants triggers on the supervisor's
-      MR pin, which the TPS3704 lacks; tCRESET_N (320 ns, T20 DS) is met by a wide margin anyway.
+      SW1 and the FT4232H (BDBUS5 via R42; BDBUS4 until 2026-10-26) pull `/RESET` low directly;
+      a push-pull "L"/"H" variant would be shorted to GND by SW1. AN006 Fig. 34 wants triggers on
+      the supervisor's MR pin, which the TPS3704 lacks; tCRESET_N (320 ns, T20 DS) is met by a
+      wide margin anyway.
 
 ## From L6 (J5/J6 pinout verified, no schematic change)
 
@@ -609,6 +610,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     column) and reach R43.2 / R42.2 from above. TP13 sits on `SS_N`'s run at (85.8, 71.0).
   - R42/R43 swapped (pin 32 BDBUS5 → R43 left, pin 30 BDBUS4 → R42 right; before, the two lines
     crossed) and moved right of U7's courtyard; BDBUS4/5 run straight up from U7.
+    Superseded 2026-10-26: pin 32 BDBUS5 → R42 (`RESET`), pin 33 BDBUS6 → R43 (`SS_N`), pin 30
+    free (item "FT4232H channel B: CRESET_N off DTR#").
   - JTAG rises between C63 and R43 (x 89.4–90.9), runs east at y 69.25–70.9 and descends at
     x 96.5–98.9. The pin orders at U1 (TDO, TCK, TMS, TDI) and U7 (TMS, TDO, TDI, TCK) force
     three crossings: TMS hops over TCK and TDO, TDI over TCK (B.Cu), then all four enter U7
@@ -1082,7 +1085,17 @@ fine within these rules:
       e.g. M = 50, N = 1, O = 2, C = 15 for 20 MHz; turn off `is_bypass_lock` so the SoC waits for PLL
       lock (C1). Drive `T_DD`, `T_IRQ`, `T_NMI`, `T_OE_N` actively, never as floating inputs (C3).
 - [ ] **Programming tools on FT4232H channel B:** any non-Efinity tool (e.g. OpenOCD for the FPGA
-      JTAG) must leave BDBUS4/BDBUS5 (CRESET_N, SS_N) as inputs (H5).
+      JTAG) must leave BDBUS5/BDBUS6 (CRESET_N, SS_N) as inputs (H5).
+- [x] **FT4232H channel B: CRESET_N off DTR#** (2026-10-26). After reset the FT4232H is in UART
+      mode, where BDBUS4 is DTR#, an output: any program that opened channel B's serial port
+      (`ttyUSB1`; ModemManager, IDE port scans, a wrong port number) asserted DTR and held the FPGA
+      in reset through R42. CRESET_N moved to BDBUS5 (pin 32, R42) and SS_N to BDBUS6 (pin 33,
+      R43); DSR# and DCD# are inputs in UART mode, so no channel B mode drives either line.
+      BDBUS4 is unconnected. BDBUS6 alone for CRESET_N would have needed two vias: pin 33 is the
+      corner pin of U7's top row, and R43 with its track sat between it and R42. Board: 7 F.Cu
+      segments, no part moved; netlist diff exactly the three pins, ERC unchanged, DRC 0 with
+      parity. `fpga/c1p_floppy_ft4232h.json`: `"CRESET_N": "FTDI_BDBUS5"`, `"SS": "FTDI_BDBUS6"`
+      (the Programmer's parser `FTDI_([ABC])DBUS(\d)` takes any bit).
 
 ## Gateware: first compileable design (fpga/, 2026-10-20)
 

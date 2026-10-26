@@ -30,7 +30,8 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   project (see "Firmware" below). `build/` is ignored by git.
 - `firmware/bootloader/` — the project's SPI flash bootloader (makefile project, see "Firmware").
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
-  (JTAG on BDBUS0–3, CRESET_N = BDBUS4, SS = BDBUS5). It is used from
+  (JTAG on BDBUS0–3, CRESET_N = BDBUS5, SS = BDBUS6; both are inputs in the FT4232H's
+  UART mode, so opening channel B's serial port cannot reset the FPGA). It is used from
   `$EFINITY_USER_DIR/pgm/boards/`, not from here (see `../TODO.md`).
 
 ## Toolchain
