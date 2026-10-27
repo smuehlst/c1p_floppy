@@ -114,7 +114,8 @@ The C1P disk bootstrap at `$FC00`: `$FC00` = boot (`JSR $FC0C`, then `JMP ($00FD
 code), `$FC06` = the same returning to the 65V monitor at `$FE00`, `$FC0C` = the loader. The
 loader sets up the PIA, steps to track 0 (PA1), loads the head, waits for an index pulse (PA7 low,
 then high), resets the ACIA (`$03`) and sets 8E1 ÷1 (`$58`), reads the load address and page
-count from the track and loads that many pages. The C2 reset block at `$F800` contains the same
+count from the track and loads that many pages. Commented listing with the requirements it puts
+on the emulator: `c1p_disk_bootstrap.md`. The C2 reset block at `$F800` contains the same
 loader for the C2's 505 board.
 
 `c2_cwmhigh.rom` and `c2_hdmhigh.rom` are C2 monitors (the two prompts in swapped halves);
