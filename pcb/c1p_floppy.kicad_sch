@@ -47752,7 +47752,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/sn74lvc1g125.pdf"
 			(at 431.8 69.85 0)
 			(effects
 				(font
