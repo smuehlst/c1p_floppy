@@ -43,32 +43,36 @@ architecture rtl of c1p_bus_monitor is
     -- PHI2 & RW & D & A, the LIVE/LAST register layout
     subtype bus_word_t is std_logic_vector(25 downto 0);
 
-    signal bus_s1   : bus_word_t := (others => '0');
-    signal bus_s2   : bus_word_t := (others => '0');
-    signal bus_s3   : bus_word_t := (others => '0');
-    signal bus_last : bus_word_t := (others => '0');
-    signal count    : unsigned(31 downto 0) := (others => '0');
+    signal bus_s1   : bus_word_t;
+    signal bus_s2   : bus_word_t;
+    signal bus_s3   : bus_word_t;
+    signal bus_last : bus_word_t;
+    signal count    : unsigned(31 downto 0);
 
     attribute async_reg : boolean;
     attribute async_reg of bus_s1 : signal is true;
     attribute async_reg of bus_s2 : signal is true;
 begin
-    sample : process (clk)
+    sample : process (clk, reset)
     begin
-        if rising_edge(clk) then
+        if reset = '1' then
+            bus_s1 <= (others => '0');
+            bus_s2 <= (others => '0');
+            bus_s3 <= (others => '0');
+        elsif rising_edge(clk) then
             bus_s1 <= t_phi2 & t_rw & t_d & t_a;
             bus_s2 <= bus_s1;
             bus_s3 <= bus_s2;
         end if;
     end process sample;
 
-    capture : process (clk)
+    capture : process (clk, reset)
     begin
-        if rising_edge(clk) then
-            if reset = '1' then
-                bus_last <= (others => '0');
-                count    <= (others => '0');
-            elsif bus_s2(25) = '0' and bus_s3(25) = '1' then
+        if reset = '1' then
+            bus_last <= (others => '0');
+            count    <= (others => '0');
+        elsif rising_edge(clk) then
+            if bus_s2(25) = '0' and bus_s3(25) = '1' then
                 bus_last <= bus_s3;
                 count    <= count + 1;
             end if;
