@@ -13211,7 +13211,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/97327-CL31A476MPHNNNE/C96123"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/CL31A476MPHNNNE.pdf"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)

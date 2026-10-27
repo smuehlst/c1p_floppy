@@ -22,6 +22,7 @@ further files downloaded on 2026-10-18.
 | — | onsemi BSS138 | `BSS138.pdf` | onsemi BSS138/D (former Q1–Q4 part, kept for reference) | `BSS138-D.PDF` |
 | — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
+| C2 | Samsung CL31A476MPHNNNE | `CL31A476MPHNNNE.pdf` | Samsung specification (reference sheet), issued 2025-05-20: 47 µF ±20 %, 10 V, X5R, 1206, T 1.60 ± 0.20 mm, plus Samsung's MLCC application notes (no DC-bias curve for this part); "Specsheet" download from product.samsungsem.com, JLCPCB part C96123, downloaded 2026-10-27 | `SpecSheet_CL31A476MPHNNN_20261028.pdf` |
 | F1 | Jinrui JK-nSMD075/6V | `JK-nSMD.pdf` | ShenZhen JinRui JK-nSMD series (1206 PTC fuses; JK-nSMD075: 6.0 V, Ihold 0.75 A, Itrip 1.50 A, R 0.090 Ω min, 0.500 Ω max after trip), JLCPCB part C2830242, downloaded 2026-10-27 | — (LCSC download) |
 | L1, L2 | Sunlord SWPA4030S1R5NT | `Sunlord_SWPA.pdf` | Sunlord SWPA series catalog, revised 2023/06/01, scanned (no text layer): SWPA4030S1R5NT on PDF p. 8 (1.5 µH ±30 %, DCR 20 / 26 mΩ typ / max, Isat 4.84 A, Irms 3.34 A), dimensions and land pattern on p. 2; JLCPCB part C42100, downloaded 2026-10-27; since 2026-10-25 replaces the LCXND4040 below, which JLCPCB had no stock of | — (LCSC download) |
 | — | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max (former L1/L2 part, kept for reference) | `LCXND4040TKL1R5NDG.PDF` |
@@ -42,16 +43,17 @@ LCXN land pattern. Sunlord recommends 1.1 × 3.7 mm pads with a 1.9 mm gap for t
 
 ## Missing
 
-The ICs, the connectors J1–J3, the switches, transistors, diodes, L1/L2 and F1 have their
-datasheets here. The generic JLCPCB parts chosen on 2026-10-21 (resistors, capacitors, LEDs,
-ferrites L3/L4; see the `Manufacturer`/`MPN`/`LCSC` fields), the pin headers J4/J5 (Würth
+The ICs, the connectors J1–J3, the switches, transistors, diodes, L1/L2, F1 and C2 have their
+datasheets here. The generic JLCPCB parts chosen on 2026-10-21 (resistors, the other capacitors,
+LEDs, ferrites L3/L4; see the `Manufacturer`/`MPN`/`LCSC` fields), the pin headers J4/J5 (Würth
 61300211121 / 61300511121) and the test points TP1–TP9 (Keystone 5000–5004) do not; JLCPCB/LCSC
-download links are signed and expire, so look them up by LCSC number or MPN. One part's
-Datasheet field links the JLCPCB part page:
+download links are signed and expire, so look them up by LCSC number or MPN. No Datasheet field
+links a JLCPCB part page any more.
 
-- C2 Samsung CL31A476MPHNNNE (LCSC C96123, since 2026-10-22; before that the Yageo
-  CC1206MKX5R6BB476, C513711, which had replaced the Murata GRM31CR60J476KE19 without JLCPCB
-  stock)
+C2 has been the Samsung CL31A476MPHNNNE since 2026-10-22. Before that it was the Yageo
+CC1206MKX5R6BB476 (C513711), which had replaced the Murata GRM31CR60J476KE19 without JLCPCB
+stock. LCSC's datasheet for C2 is Samsung's general MLCC catalog (November 2015), which lists
+only the ±10 % CL31A476KPHNNN, so the part's own spec sheet from Samsung is kept instead.
 
 No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
 `GRM31CR60J476KE19.pdf` (old C2) and the table rows with `—` as Refs (former parts SiT2001B,
