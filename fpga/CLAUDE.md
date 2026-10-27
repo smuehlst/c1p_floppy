@@ -16,6 +16,8 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 - `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance, safe idle
   values on the C1P bus outputs, UART/SPI/GPIO/JTAG wiring.
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
+- `floppy_emulator.md` — design plan for the 610 floppy interface (6820 PIA, 6850 ACIA, drive
+  model, firmware split); not implemented yet.
 - `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups, the
   internal SPI flash block. It was generated once with the Interface Designer Python API; edit
   it in the GUI from now on (or load, change and save it through the API with the GUI closed).

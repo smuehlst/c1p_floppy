@@ -1138,6 +1138,10 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
+- [ ] **Floppy emulator** (plan: `fpga/floppy_emulator.md`, 2026-10-27): decide the drive types
+      (5.25″ / 8″), the first image formats and whether the PIA/ACIA IRQs reach `T_IRQ`; check
+      the plan's **(verify)** items (610 address decode, PIA port bits, ACIA clocking, DCD/CTS)
+      against the 610 schematic and the OS65D source.
 
 ## Internal SPI flash in user mode (scratchpad test, 2026-10-21)
 
