@@ -4,9 +4,48 @@ Plan for emulating the OSI 610 floppy disk interface (6820 PIA + 6850 ACIA) and 
 on the c1p_floppy board. The 610's memory expansion is out of scope here. Status: design only,
 nothing of this is implemented yet (2026-10-27).
 
-Facts marked **(verify)** are from memory of the OSI 610/470 documentation and OS65D and must be
-checked against the 610 schematic or the OS65D source before the design relies on them. The
-reference documents and emulators are catalogued in `../docs/osi/README.md`.
+Facts marked **(verify)** still have to be checked before the design relies on them. The 610 facts
+were checked on 2026-10-27 against `../pcb/datasheets/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
+the Sams servicing data and `DiskDriverRoutines.txt`; the boot requirements come from the
+commented bootstrap `../docs/osi/c1p_disk_bootstrap.md`. The reference documents and emulators
+are catalogued in `../docs/osi/README.md`.
+
+## 0. How the 610 drives the disk
+
+The 610 controls neither rotation nor head position directly. The drive spins on its own and
+steps its head on request; the PIA only drives and reads the drive's control lines, the ACIA
+turns bytes into a serial bit stream, and two one-shot circuits convert between that stream and
+the FM flux pulses on the disk.
+
+```
+6502 ─ PIA U72 ─ port B ─ 7417 drivers ─────────────► J3 ─► drive: head load, step,
+       │                                                    direction, write/erase
+       └─ port A ◄─ terminators ◄───────────────────── J3 ◄─ drive: index, track 0,
+                                                             ready, write protect
+6502 ─ ACIA U71 ─ TxDATA ─ FM encoder (U68) ─ 7417 ─► J3-9 write data
+         ▲ TxCLK = φ2 ÷ 8 = 125 kHz (U12, sheet 6)
+         └ RxCLK / RxDATA ◄─ data separator (U70) ◄── J3-10 / J3-11 read pulses
+```
+
+- **Head:** software only. The drive moves one track per step pulse; the only feedback is the
+  track 0 sensor, so software keeps the track number in RAM. Step rate and head settle time are
+  6502 delay loops; the 610 adds no timing.
+- **Rotation:** the computer sees one index pulse per revolution (PA7) and nothing else. A track
+  position is time since index. There are no hardware sectors: a track is one stream of ACIA
+  frames, idle (1) between frames, and sector boundaries are bytes OS-65D recognizes.
+- **Writing:** TxCLK = φ2 ÷ 8 (125 kHz, 8 µs cells; 250 kHz is a jumper option). U68 makes a
+  400 ns clock pulse at every TxCLK falling edge (where the ACIA shifts out the next bit) and a
+  400 ns data pulse at the rising edge (mid-cell) when TxDATA = 0 (gates as drawn): FM with the
+  data sense inverted, an idle line is clock pulses only. Out on J3-9 (write data); PB0/PB1
+  enable writing and erasing in the drive.
+- **Reading:** J3-10 triggers a 1 µs one-shot (U70a) = RxCLK; J3-11 triggers a 6 µs retriggerable
+  one-shot (U70b) whose /Q = RxDATA. At each RxCLK the ACIA (÷1) samples RxDATA: low = a data pulse
+  in the last 6 µs, i.e. mid-cell 4 µs earlier = 0; high = only the clock pulse 8 µs earlier = 1.
+  This only works if J3-10 carries the clock pulses alone and J3-11 all pulses, so the drive side
+  must supply separated clock (inferred; not shown on the 610 schematic).
+- **Consequence:** the read side is clocked by the disk, the write side by the CPU. For the
+  emulator the FM encoding, the one-shots and J3 disappear; what remains is one RxCLK per bit
+  cell with the decoded bit on RxDATA, and TxDATA sampled once per cell while writing.
 
 ## 1. Partitioning: logic versus firmware
 
@@ -61,9 +100,11 @@ Grows out of `c1p_bus_monitor.vhd`, which already has the sampling scheme.
 
 - **Synchronization:** A, D, RW and PHI2 through two-flop synchronizers plus a third stage, as in
   the monitor. Latency at 50 MHz is about 40–60 ns, small against the φ2-high window.
-- **Decode:** the 610 puts the PIA at `$C000–$C003` and the ACIA at `$C010/$C011`. Whether the
-  610 decodes partially, and so mirrors them elsewhere in `$C0xx`, is **(verify)**. The C1P has no
-  device of its own at `$Cxxx`.
+- **Decode** (sheets 7/8): both chips sit in the `$C0xx` page (`C0XX` from the 610's decoder).
+  PIA: CS1 = /A5, /CS2 = A4, RS1/RS0 = A1/A0, so `$C000–$C00F` with the four registers mirrored
+  four times. ACIA: CS0 = /A5, CS1 = A4, RS = A0, so `$C010–$C01F` with its two registers
+  mirrored eight times. `$C020–$C0FF` is not decoded by these chips. The C1P has no device of its
+  own at `$Cxxx`.
 - **Read cycle:** `T_DD = T_PHI2 and T_RW and board_selected` (the 610's equation, `../TODO.md`),
   low at all other times. While `T_DD` is high, drive `T_D` with the register selected by the
   synchronized address.
@@ -76,9 +117,10 @@ Grows out of `c1p_bus_monitor.vhd`, which already has the sampling scheme.
 - **Safe states** (`../TODO.md`, L6 items): `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
   PHI2 has been seen toggling; back to that state when it stops. `T_DD`, `T_IRQ`, `T_NMI` and
   `T_OE_N` are always driven.
-- **Interrupts:** `T_IRQ` = OR of the PIA IRQA/IRQB and ACIA IRQ outputs, behind an enable bit
-  (the firmware sets it). OS65D polls the disk interface; whether the 610 connects the chips'
-  IRQs at all (jumper?) is **(verify)**.
+- **Interrupts:** on the 610, the PIA's IRQA and IRQB are tied together and reach the bus only
+  through an optional jumper, to IRQ or to NMI (sheet 7, dashed). The ACIA's IRQ pin is not
+  connected (pin 7 not drawn on sheet 8). OS-65D polls. So: the PIA IRQ drives `T_IRQ` or `T_NMI`
+  only when the firmware enables it (CTRL register, off by default); the ACIA IRQ goes nowhere.
 
 ## 4. 6820 PIA (`pia6820`)
 
@@ -91,7 +133,7 @@ Register-level implementation of the datasheet:
 | 2 | DDRB | Port B (output register) |
 | 3 | CRB | CRB |
 
-RS1/RS0 = A1/A0 **(verify** on the 610 schematic).
+RS1/RS0 = A1/A0 (610 sheet 7).
 
 - CRx bits 1:0 — CA1/CB1 edge and IRQ enable; bit 7 — CA1/CB1 flag.
 - CRx bits 5:3 — CA2/CB2 input (edge, IRQ enable) or output (handshake, pulse, manual); bit 6 —
@@ -101,21 +143,29 @@ RS1/RS0 = A1/A0 **(verify** on the 610 schematic).
 - Reading port A returns the pin levels; reading port B returns the output register for output
   bits and the pin level for input bits.
 
-The ports are not FPGA pins; they connect internally to the drive model. Bit assignment
-**(verify)**:
+The ports are not FPGA pins; they connect internally to the drive model. On the 610, port B goes
+through open-collector 7417 buffers to J3 (bit = 0 pulls the line low = active) and port A comes
+back from J3 through 220/390 Ω terminators (sheet 7). Meanings from `DiskDriverRoutines.txt`:
 
-| Bit | Port A (`$C000`), mostly inputs | Port B (`$C002`), outputs |
-|---|---|---|
-| 0 | Drive 0 ready (low = ready) | Write enable (low) |
-| 1 | Track 0 (low = at track 0) | Erase enable (low) |
-| 2 | Fault (low) | Step direction |
-| 3 | — | Step (pulse) |
-| 4 | Drive 1 ready (low) | Fault reset (low) |
-| 5 | Write protect (low) | Side / drive select |
-| 6 | Drive select (output) | Low current (low) |
-| 7 | Index (low) | Head load (low) |
+| Bit | Port A (`$C000`) | J3 | Port B (`$C002`) | J3 |
+|---|---|---|---|---|
+| 0 | Drive 1 ready (0 = ready) | 24 | Write enable (0 = write) | 8 |
+| 1 | Track 0 (0 = head on track 0) | 23 | Erase enable (0 = erase) | 7 |
+| 2 | Fault (0 = fault) | 22 | Direction (0 = to track 39, 1 = to track 0) | 6 |
+| 3 | Unknown; PCjs: sector hole **(verify)** | 21 | Step (moves on 1 → 0) | 5 |
+| 4 | Drive 2 ready (0 = ready) | 20 | Fault reset (0 = reset) | 4 |
+| 5 | Write protect (0 = protected) | 19 | Drive enable (0 = no drive selected) | via U67 |
+| 6 | Drive select (1 = drive 1, 0 = drive 2) | via U67 | Low current, or motor on on 5.25″ drives (W_osi: `MOTOR_ON`) **(verify)** | 2 |
+| 7 | Index (0 = index hole) | 17 | Head load (0 = head on disk) | 1 |
 
-Which of CA1/CA2/CB1/CB2 the 610 connects (for example the index pulse) is **(verify)**.
+- **Drive select** (U67/U69): J3-3 (drive 1) is active when PB5 = 1 and PA6 = 1, J3-18 (drive 2)
+  when PB5 = 1 and PA6 = 0. PA6 has no J3 input; left as an input (DDRA bit 6 = 0, as the
+  bootstrap does) it reads high, so the bootstrap boots drive 1. With dual-sided drives, jumpers
+  turn PB5 into side select. The drive model takes the select from the port outputs, with an
+  input PA6 counting as 1.
+- **CA1/CA2/CB1/CB2** have nothing to do with the disk: jumpers can connect them to a φ2-derived
+  timer chain with 10 µs … 1 s outputs (U9–U11, sheet 6). Leave them inactive at first; a timer
+  source for them is a later option.
 
 ## 5. 6850 ACIA (`acia6850`)
 
@@ -129,11 +179,12 @@ Which of CA1/CA2/CB1/CB2 the 610 connects (for example the index pulse) is **(ve
   enable.
 - **Status register:** RDRF, TDRE, DCD, CTS, FE, OVRN, PE, IRQ. FE and OVRN are needed: OS65D's
   read loop is timed, and a byte it misses must show up as it would on real hardware.
-- **Serial side:** real RX and TX shift registers. On the 610 the ACIA runs at ÷1 with the bit
-  clock from the data separator **(verify)**; here the drive model supplies the bit clock and RxD
-  together, so they are synchronous by construction. ÷1 needs no start-bit oversampling; ÷16 and
-  ÷64 are cheap to add for completeness.
-- **DCD/CTS:** tied as on the 610 **(verify)**.
+- **Serial side:** real RX and TX shift registers. On the 610 the ACIA runs at ÷1 (OS-65D and the
+  bootstrap write `$58`): RxCLK from the data separator, TxCLK = φ2 ÷ 8 (section 0). Here the
+  drive model supplies both clocks and RxD, so they are synchronous by construction. ÷1 needs no
+  start-bit oversampling; ÷16 and ÷64 are cheap to add for completeness.
+- **DCD/CTS:** both tied low (asserted) on the 610 (sheet 8), so DCD never reports a loss of
+  carrier and CTS never blocks TDRE. RTS is not connected.
 
 The ACIA stays bit-serial rather than becoming a byte-level shortcut that hands whole bytes to
 RDR. The 6850 finds frames by looking for start bits in the stream, and OS65D's synchronization
@@ -142,24 +193,37 @@ shifter reproduces that without special cases.
 
 ## 6. Drive model (`floppy_drive`)
 
-- **Rotation:** a bit-cell counter at the data rate, wrapping at the track length; an index pulse
-  of a few ms from position 0.
+- **Rotation:** a bit-cell counter wrapping at the track length; an index pulse of a few ms from
+  position 0.
+- **Bit clock = φ2 ÷ 8** (÷ 4 for 8″), counted from the synchronized falling φ2 edges the bus
+  interface detects anyway (the bus monitor's COUNT). The 610 writes at φ2 ÷ 8, and OS-65D's delays
+  and read loops count 6502 cycles; a bit clock locked to φ2 keeps the disk timing in the same
+  relation to the CPU as on the real machine. The C1P's φ2 is close to, but not exactly, 1 MHz
+  **(verify** the 600's crystal); a free-running 125 kHz from `peri_clk` would drift against it.
+  Without φ2 (C1P off) the disk stands still, which is harmless.
 
-  | Drive | Data rate | Speed | Bits per track | Track buffer |
+  | Drive | Bit clock | Speed | Bits per track (at φ2 = 1 MHz) | Track buffer |
   |---|---|---|---|---|
-  | 5.25″ | 125 kbit/s | 300 rpm | ~25,000 | ~3.1 KB (7 blocks) |
-  | 8″ | 250 kbit/s | 360 rpm | ~41,700 | ~5.2 KB (11 blocks) |
+  | 5.25″ | φ2 ÷ 8 = 125 kHz | 300 rpm | 25,000 | ~3.1 KB (7 blocks) |
+  | 8″ | φ2 ÷ 4 = 250 kHz | 360 rpm | ~41,700 | ~5.2 KB (11 blocks) |
 
-  Data rates nominal **(verify)**; the track length is a register, so the firmware can match it to
-  the image.
+  Bits per track = revolution time × bit clock; TRACKLEN is a register, so the firmware sets it
+  from the drive type and the measured φ2 rate (the bus monitor's COUNT over a known time).
+- **Head:** a step is counted on the 1 → 0 change of PB3 (with PB2 for the direction), while the
+  drive is selected; track 0 on PA1 as soon as the head is there (the bootstrap tests it right after
+  its 30 ms step delay). Head load is PB7 = 0.
+- **Index and gap:** the bootstrap starts reading at the end of the index pulse and resets the
+  ACIA only about 25 cycles later, with no timeouts anywhere (`c1p_disk_bootstrap.md`). Track 0 has
+  to stay idle (1) from the index pulse until well after that; the image conversion puts the gap
+  there.
 - **Track buffer:** one dual-port BRAM, one bit per bit cell, holding the decoded NRZ level the
   ACIA sees after the data separator. No FM encoding or decoding in the FPGA. Port A belongs to
   the drive model, port B to the APB side.
 - **Read:** buffer[pos] → ACIA RxD, plus the bit-clock tick.
 - **Write:** while write enable is active, ACIA TxD → buffer[pos]; set the dirty flag.
 - **Per-drive state (2 drives):** head position, mounted, ready, write protect. Track 0 comes from
-  the head position. A step pulse moves the head in the direction given by PB2 and raises a
-  "track changed" event; so does a change of the drive select.
+  the head position. A step moves the head and raises a "track changed" event; so does a change of
+  the drive select (PB5/PA6).
 - **Fault:** stays inactive unless a write is attempted on a write-protected disk (to decide);
   cleared by fault reset.
 - **While a track loads:** the buffer reads as all ones (idle line, no start bits), which looks to
@@ -172,7 +236,7 @@ buffering) would fit for 5.25″ only and are not needed (see section 7).
 ## 7. Firmware
 
 - **Images:** FatFs on the microSD over SPI1 (the BSP ships `app/fatfs`); images are mounted to
-  drive 0/1 from a menu on UART0 (FT4232H channel C).
+  drive 1/2 (registers DRIVE0/DRIVE1) from a menu on UART0 (FT4232H channel C).
 - **Track change:** on a "track changed" event, write the old track back if dirty, convert the new
   track from the image into the bit buffer, then mark it valid. A track is 3–5 KB over SPI, a few
   ms, below the step rate plus head-settle time OS65D waits anyway.
@@ -192,7 +256,7 @@ offset inside the same window.
 
 | Offset | Register | Contents |
 |---|---|---|
-| `0x000` | CTRL | enables (C1P interface, `T_IRQ`), drive type / data rate |
+| `0x000` | CTRL | enables (C1P interface; PIA IRQ to `T_IRQ` / `T_NMI` / off), drive type (bit clock φ2 ÷ 8 or ÷ 4) |
 | `0x004` | STATUS | events (sticky, write 1 to clear): track changed, drive select changed, written |
 | `0x008` | DRIVE0 | mounted, write protect, head position (read), track valid |
 | `0x00C` | DRIVE1 | same for drive 1 |
@@ -220,5 +284,7 @@ to 64 KB in the IP Manager.
 
 - Drive types: 5.25″ only, or 8″ as well (buffer size, data rate).
 - Which image formats to support first.
-- Whether the PIA/ACIA IRQs reach `T_IRQ` at all.
-- The **(verify)** items above, to be checked against the 610 schematic and the OS65D source.
+- Whether the PIA IRQ option (`T_IRQ` / `T_NMI`) is needed at all; the ACIA IRQ is unconnected on
+  the 610.
+- Still **(verify)**: PB6 (low current or motor on), PA3, the 600's φ2 frequency, and what the
+  drive puts on J3-10/J3-11 (only relevant for reading real disks, not for the emulator).

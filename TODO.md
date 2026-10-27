@@ -1139,9 +1139,10 @@ bitstream; the compiled pinout matches the schematic netlist for all 42 assigned
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
 - [ ] **Floppy emulator** (plan: `fpga/floppy_emulator.md`, 2026-10-27): decide the drive types
-      (5.25″ / 8″), the first image formats and whether the PIA/ACIA IRQs reach `T_IRQ`; check
-      the plan's **(verify)** items (610 address decode, PIA port bits, ACIA clocking, DCD/CTS)
-      against the 610 schematic and the OS65D source.
+      (5.25″ / 8″), the first image formats and whether the PIA IRQ option (`T_IRQ` / `T_NMI`)
+      is needed. 610 decode, port bits, drive select, ACIA clocking, DCD/CTS and IRQ wiring were
+      checked against the 610 schematic on 2026-10-27; still open: PB6 (low current or motor
+      on), PA3, the 600's φ2 frequency (the bit clock is φ2 ÷ 8).
 
 ## Internal SPI flash in user mode (scratchpad test, 2026-10-21)
 
