@@ -39,14 +39,28 @@ The 600 and 610 schematics used for the PCB are in `../../pcb/datasheets/` (`OSI
 - Source URLs and download dates of the files above (not recorded yet).
 - The Motorola MC6820 (or MC6821) data sheet itself; `MC6820.pdf` is a secondary description.
 - Drive documentation: Shugart SA400 OEM manual (5.25″), SA800/SA801 if 8″ is considered.
-- A C1P monitor ROM (SYNMON, "H/D/M?") listing with the disk bootstrap.
+- A commented listing of the C1P monitor ROM's disk bootstrap. The ROM image is in PCjs
+  (`system.hex`, see below); its debugger or any 6502 disassembler can produce the listing.
 
 ## Emulators (reference code, not copied into the repository)
 
 ### PCjs C1Pjs (JavaScript, in the browser)
 
 - Repository: <https://github.com/jeffpar/pcjs> (© 2012–2026 Jeff Parsons, MIT license).
+- Runs online at <https://www.pcjs.org/machines/osi/c1p/>; the variant with debugger,
+  <https://www.pcjs.org/machines/osi/c1p/debugger/>, also disassembles memory, so it can list the
+  ROMs (BREAK, then D boots a mounted OS-65D disk image).
 - Disk controller: [`machines/osi/c1p/modules/v2/disk.js`](https://github.com/jeffpar/pcjs/blob/master/machines/osi/c1p/modules/v2/disk.js).
+- ROM images: [`machines/osi/c1p/rom/`](https://github.com/jeffpar/pcjs/tree/master/machines/osi/c1p/rom)
+  (`.hex` = whitespace-separated hex bytes, `.json5` = the same as an annotated array).
+  [`modules/v2/rom.js`](https://github.com/jeffpar/pcjs/blob/master/machines/osi/c1p/modules/v2/rom.js)
+  holds no ROM data; it loads the files that the machine configuration (`c1p8k.json`) names.
+  - `system.hex` — the 2 KB monitor ROM at `$F800–$FFFF`: prompts `H/D/M?`, `C/W/M ?` and
+    `D/C/W/M ?`; two disk bootstrap routines (offsets `$000` and `$400`) that set up the PIA,
+    seek track 0, wait for the index pulse, reset the ACIA (`$03`, then `$58`) and load the
+    boot track.
+  - `basic.hex` — the 8 KB Microsoft BASIC-in-ROM; `basic-gcpatch.hex` the same with the 2001
+    garbage-collection fix (from osiweb.org's "Fixed BASIC3 ROM"), which the C1P8K machine uses.
 - What it models (read on 2026-10-27):
   - PIA at `$C000–$C003` (decoded `$C000–$C00F`), ACIA at `$C010/$C011` (decoded `$C010–$C01F`).
   - Port bit definitions with names, including PA3 = sector hole detect and PB6 = low current
