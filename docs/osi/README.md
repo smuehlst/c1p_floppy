@@ -55,10 +55,9 @@ The 600 and 610 schematics used for the PCB are in `../../pcb/datasheets/` (`OSI
   (`.hex` = whitespace-separated hex bytes, `.json5` = the same as an annotated array).
   [`modules/v2/rom.js`](https://github.com/jeffpar/pcjs/blob/master/machines/osi/c1p/modules/v2/rom.js)
   holds no ROM data; it loads the files that the machine configuration (`c1p8k.json`) names.
-  - `system.hex` — the 2 KB monitor ROM at `$F800–$FFFF`: prompts `H/D/M?`, `C/W/M ?` and
-    `D/C/W/M ?`; two disk bootstrap routines (offsets `$000` and `$400`) that set up the PIA,
-    seek track 0, wait for the index pulse, reset the ACIA (`$03`, then `$58`) and load the
-    boot track.
+  - `system.hex` — the 2 KB SYNMON monitor ROM at `$F800–$FFFF`, byte-identical to
+    `synmon.rom` from the local syn600_images collection (see "ROM images (local)" below): C2
+    blocks in the lower half, the C1P monitor in `$FC00–$FFFF`.
   - `basic.hex` — the 8 KB Microsoft BASIC-in-ROM; `basic-gcpatch.hex` the same with the 2001
     garbage-collection fix (from osiweb.org's "Fixed BASIC3 ROM"), which the C1P8K machine uses.
 - What it models (read on 2026-10-27):
@@ -89,6 +88,38 @@ The 600 and 610 schematics used for the PCB are in `../../pcb/datasheets/` (`OSI
   supported; also YE-OSI DOS and HexDOS.
 - Disk images for testing in `Output/MingW/IMG/`: OS-65D V3.0, V3.2, V3.3 tutorial, empty
   disks, YE-OSI DOS, HexDOS (`copyright.txt` there covers HexDOS).
+
+## ROM images (local, outside the repository)
+
+`~/Dokumente/Vintage Computer/Ohio Scientific Challenger 1P/ROMS/syn600_images`: the SYNMON
+monitor ROM as 256-byte blocks, named `<machine>_<function>_<address>`, plus `makeroms.sh` /
+`makeroms.bat`, which concatenate them into 2 KB images (block files from 2002, the `.rom` images
+from 2018).
+
+`synmon.rom` (MD5 `4f70e06b42da873a27ca6e632c82daeb`) is the SYN600 ROM as used in the C1P
+(the reset vector in its top block points to the C1P `D/C/W/M ?` code) and the one PCjs uses:
+
+| Address | Block | Contents |
+|---|---|---|
+| `$F800` | `c2_hdm_FF00` | C2 `H/D/M?` reset block (built for `$FF00`) |
+| `$F900` | `c2_key_FD00` | C2 keyboard |
+| `$FA00` | `c2_65v_FE00` | C2 65V monitor |
+| `$FB00` | `c2_cwm_FF00` | C2 `C/W/M ?` reset block |
+| `$FC00` | `c1_disk_FC00` | C1P disk bootstrap |
+| `$FD00` | `c1_key_FD00` | C1P keyboard |
+| `$FE00` | `c1_65v_FE00` | C1P 65V monitor |
+| `$FF00` | `c1_dcwm_FF00` | C1P `D/C/W/M ?` reset block; vectors NMI `$0130`, RESET `$FF00`, IRQ `$01C0` |
+
+The C1P disk bootstrap at `$FC00`: `$FC00` = boot (`JSR $FC0C`, then `JMP ($00FD)` to the loaded
+code), `$FC06` = the same returning to the 65V monitor at `$FE00`, `$FC0C` = the loader. The
+loader sets up the PIA, steps to track 0 (PA1), loads the head, waits for an index pulse (PA7 low,
+then high), resets the ACIA (`$03`) and sets 8E1 ÷1 (`$58`), reads the load address and page
+count from the track and loads that many pages. The C2 reset block at `$F800` contains the same
+loader for the C2's 505 board.
+
+`c2_cwmhigh.rom` and `c2_hdmhigh.rom` are C2 monitors (the two prompts in swapped halves);
+`c1.rom` is built from `c1_disk_FC00` with the C2 key/65V/`H/D/M?` blocks (the `makeroms.sh`
+version of that line is commented out) and is not what PCjs uses.
 
 ## Online
 
