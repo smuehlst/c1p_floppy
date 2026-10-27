@@ -22,8 +22,9 @@ further files downloaded on 2026-10-18.
 | — | onsemi BSS138 | `BSS138.pdf` | onsemi BSS138/D (former Q1–Q4 part, kept for reference) | `BSS138-D.PDF` |
 | — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
-| L1, L2 | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max | `LCXND4040TKL1R5NDG.PDF` |
-| L1, L2 (since 2026-10-25) | Sunlord SWPA4030S1R5NT | — (Datasheet field: jlcpcb.com/partdetail/C42100) | Sunlord SWPA series specification (2016 revision found on e2e.ti.com: land pattern and ratings); replaces the LCXND4040 above, which JLCPCB had no stock of | — |
+| F1 | Jinrui JK-nSMD075/6V | `JK-nSMD.pdf` | ShenZhen JinRui JK-nSMD series (1206 PTC fuses; JK-nSMD075: 6.0 V, Ihold 0.75 A, Itrip 1.50 A, R 0.090 Ω min, 0.500 Ω max after trip), JLCPCB part C2830242, downloaded 2026-10-27 | — (LCSC download) |
+| L1, L2 | Sunlord SWPA4030S1R5NT | `Sunlord_SWPA.pdf` | Sunlord SWPA series catalog, revised 2023/06/01, scanned (no text layer): SWPA4030S1R5NT on PDF p. 8 (1.5 µH ±30 %, DCR 20 / 26 mΩ typ / max, Isat 4.84 A, Irms 3.34 A), dimensions and land pattern on p. 2; JLCPCB part C42100, downloaded 2026-10-27; since 2026-10-25 replaces the LCXND4040 below, which JLCPCB had no stock of | — (LCSC download) |
+| — | Taiyo Yuden LCXND4040TKL1R5NDG | `LCXND4040TKL1R5NDG.pdf` | Taiyo Yuden spec sheet (previous PN NRS4018T1R5NDGJV): 1.5 µH, Isat 3.3 A max, DCR 37 / 44.4 mΩ typ / max (former L1/L2 part, kept for reference) | `LCXND4040TKL1R5NDG.PDF` |
 | J2 | Molex 105017-0001 | `1050170001_sd.pdf` | Molex sales drawing SD-105017-001 (sheet 1: 105017-0001 with recommended PCB pattern; sheet 2: flangeless 105017-1001), downloaded 2026-10-22 | `1050170001_sd.pdf` |
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
@@ -34,21 +35,26 @@ further files downloaded on 2026-10-18.
 | J1 | OSI 600 expansion connector J1 | `OSI_600_schematic.pdf` | Ohio Scientific Superboard II / 600 schematic, scanned; J1 + 6502 bus on sheet 1 (PDF p. 1), parts layout on PDF p. 8 | — |
 | J1 | OSI 610 expander, other end of the J1 cable | `OSI_610_schematic.pdf` | Ohio Scientific Model 610 schematic Rev B (20 Sep 1978), scanned; J1/J2 bus buffers on sheet 1 (PDF p. 2) | — |
 
-Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). The LCXN land pattern
-(2 × 1.2 × 3.7 mm pads, 2.8 mm pitch) matches `Inductor_SMD:L_Taiyo-Yuden_NR-40xx`.
+Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). Their footprint is
+`Inductor_SMD:L_Taiyo-Yuden_NR-40xx` (2 × 1.2 × 3.7 mm pads, 2.8 mm pitch), which matches the
+LCXN land pattern. Sunlord recommends 1.1 × 3.7 mm pads with a 1.9 mm gap for the SWPA4030S
+(3.0 mm pitch); its 0.95 mm terminals sit fully on the NR-40xx pads, so the footprint stayed.
 
 ## Missing
 
-The ICs, connectors, switches, transistors, diodes and L1/L2 have their datasheets here. The
-generic JLCPCB parts chosen on 2026-10-21 (resistors, capacitors, LEDs, ferrites; see the
-`Manufacturer`/`MPN`/`LCSC` fields) do not; their JLCPCB/LCSC download links are signed and
-expire. Look them up by LCSC number. Parts whose Datasheet field links the JLCPCB part page:
+The ICs, the connectors J1–J3, the switches, transistors, diodes, L1/L2 and F1 have their
+datasheets here. The generic JLCPCB parts chosen on 2026-10-21 (resistors, capacitors, LEDs,
+ferrites L3/L4; see the `Manufacturer`/`MPN`/`LCSC` fields), the pin headers J4/J5 (Würth
+61300211121 / 61300511121) and the test points TP1–TP9 (Keystone 5000–5004) do not; JLCPCB/LCSC
+download links are signed and expire, so look them up by LCSC number or MPN. One part's
+Datasheet field links the JLCPCB part page:
 
-- F1 Jinrui JK-nSMD075/6V (LCSC C2830242)
-- C2 Yageo CC1206MKX5R6BB476 (LCSC C513711, replaces the Murata GRM31CR60J476KE19, which has no
-  JLCPCB stock)
+- C2 Samsung CL31A476MPHNNNE (LCSC C96123, since 2026-10-22; before that the Yageo
+  CC1206MKX5R6BB476, C513711, which had replaced the Murata GRM31CR60J476KE19 without JLCPCB
+  stock)
 
 No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
-`GRM31CR60J476KE19.pdf` (old C2).
+`GRM31CR60J476KE19.pdf` (old C2) and the table rows with `—` as Refs (former parts SiT2001B,
+onsemi BSS138, MMUN2211, LCXND4040 and the 1-level Mill-Max socket).
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).

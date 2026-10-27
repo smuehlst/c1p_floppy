@@ -11742,7 +11742,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Sunlord_SWPA.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23540,7 +23540,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Sunlord_SWPA.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40003,7 +40003,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/2981871-JK_nSMD0756V/C2830242"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/JK-nSMD.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

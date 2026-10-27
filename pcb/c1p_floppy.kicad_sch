@@ -24422,7 +24422,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/2981871-JK_nSMD0756V/C2830242"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/JK-nSMD.pdf"
 			(at 196.85 196.85 0)
 			(effects
 				(font
@@ -25664,7 +25664,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Sunlord_SWPA.pdf"
 			(at 199.39 38.1 0)
 			(effects
 				(font
@@ -29162,7 +29162,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/C42100"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Sunlord_SWPA.pdf"
 			(at 86.36 36.83 0)
 			(effects
 				(font
