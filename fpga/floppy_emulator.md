@@ -235,8 +235,32 @@ buffering) would fit for 5.25″ only and are not needed (see section 7).
 
 ## 7. Firmware
 
-- **Images:** FatFs on the microSD over SPI1 (the BSP ships `app/fatfs`); images are mounted to
-  drive 1/2 (registers DRIVE0/DRIVE1) from a menu on UART0 (FT4232H channel C).
+- **Images:** FatFs on the microSD over SPI1; images are mounted to drive 1/2 (registers
+  DRIVE0/DRIVE1) from a menu on UART0 (FT4232H channel C).
+- **SD card layer:** the BSP's `app/fatfs` is not an SPI port. Its `diskio.c` drives Efinix's SD
+  Host Controller IP core (`efx_mmc_driver.h`, `sd_send_cmd()`); the SPI helpers in it are
+  declared only. It also reads an RTC from Efinix's devkit and calls `malloc` on every read and
+  write. The project's `diskio.c` comes from ChaN's sample package (`ffsample.zip` on
+  elm-chan.org): `generic/sdmm.c` (SD over bit-banged SPI, a porting template) or
+  `avr/mmc_avr_spi.c` (hardware SPI). Its pin and port accesses are replaced by the Sapphire SPI
+  driver on SPI1: byte exchange, CS on `T_SD_CS`, ≤ 400 kHz SCLK for card init and fast after it,
+  and a ms timer. `get_fattime()` returns a fixed date, since the board has no RTC.
+  - **SCLK:** `peri_clk / ((clkDivider + 1) × 2)`, so `clkDivider` ≥ 62 for init (≤ 397 kHz),
+    then 1 (12.5 MHz) or 0 (25 MHz, the SPI-mode maximum).
+  - **MOSI high while receiving:** the card expects 0xFF on MOSI while the host only reads.
+    `spi_read()` sends a read-only command, and `top.vhd` ignores
+    `system_spi_1_io_data_0_writeEnable`, so `t_sd_di` then carries whatever the SPI master
+    leaves on `data_0_write` (not checked in the SpinalHDL source, probably 0). Receive with
+    `spi_writeRead(SPI1, 0xFF)` (ChaN's `xchg_spi(0xFF)` pattern), or drive `t_sd_di` high in the
+    gateware while `writeEnable` is low.
+  - **Reference:** Efinix's Xyloni out-of-the-box application (`Xyloni_SelfTest`, `sd_ctrl.c`)
+    shows the Sapphire SPI calls for an SD card, but only reads CID/CSD and its init is not
+    spec-conforming (dummy clocks with CS low, no CMD58, ~610 kHz init clock at 50 MHz).
+- **Why not the SD Host Controller IP:** it has no SPI mode, and DAT1/DAT2 only go to R48/R49,
+  so the board allows only 1-bit SD mode (CMD and DAT0 bidirectional, DAT3 driven high). That
+  mode gives no speed gain that matters for one track: Efinix's 4-bit example reads ~0.5 MB/s,
+  limited by the CPU. The core takes ~3,600 LUTs and 16 memory blocks (UG v1.5, T120), which is
+  most of the 26 blocks left after the C1P RAM (section 6), and it needs an AXI4-Lite connection.
 - **Track change:** on a "track changed" event, write the old track back if dirty, convert the new
   track from the image into the bit buffer, then mark it valid. A track is 3–5 KB over SPI, a few
   ms, below the step rate plus head-settle time OS65D waits anyway.
