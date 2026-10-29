@@ -142,10 +142,12 @@ Functional blocks, by designator:
   the SOT-23-5 SiT2001B, which JLCPCB did not stock), the FPGA PLL reference and the FT4232H clock.
   C66 is its 100 nF.
 - **U6, U11, Q1–Q3** — bus translators and open-drain drivers (see above).
-- **J1** — C1P expansion bus: Mill-Max 126-43-640-41-002000 pluggable wrapost DIP-40 socket
-  (2-level posts, so the board clears the 600's chips by about 4.3 mm). Its pins plug into J1
-  on the OSI 600 from below, its receptacles on top are probe points; pin numbers are those of
-  the 600's J1.
+- **J1** — C1P expansion bus: two Samtec ESQ-120-14-T-S 1×20 elevated socket strips (since
+  2026-10-29; before, the Mill-Max 126-43-640-41-002000 DIP-40 socket at more than $20). Their
+  12.19 mm square tails plug into J1 on the OSI 600 from below (a stamped socket for flat IC
+  leads), so the board clears the 600's chips by about 4.4 mm; the receptacles on top are probe
+  points for 0.64 mm square pins. Pin numbers are those of the 600's J1. The footprint is
+  still `DIP-40_W15.24mm_MillMax_126` (same holes; see `../TODO.md`, "J1").
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×5 FPGA debug header (`T_DBG1`–`T_DBG4`
   from the spare U1 pins 80, 79, 78, 77 through 33 Ω R56–R59, pin 5 GND; U1 pin 51 is unused, R55 is
@@ -163,8 +165,8 @@ Functional blocks, by designator:
   parts belong here. The schematic embeds a copy of each symbol; when you edit the library, keep
   the embedded copy identical, or ERC adds a `lib_symbol_mismatch` warning.
 - `c1p_floppy.pretty` is a **project-local** footprint library (`fp-lib-table` entry
-  `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, 1.1 mm
-  holes, 2.2 × 1.5 mm oval pads so a 0.3 mm track fits between two pins under the 0.28 mm
+  `c1p_floppy`) for footprints KiCad does not ship: `DIP-40_W15.24mm_MillMax_126` (J1, made for
+  the Mill-Max socket and kept for the ESQ strips, 1.1 mm holes, 2.2 × 1.5 mm oval pads so a 0.3 mm track fits between two pins under the 0.28 mm
   PTH-pad-to-track rule) and `D_SOD-123FL_onsemi` (D1/D2/D7/D8, onsemi's recommended 1.34 × 1.80 mm land at
   2.86 mm instead of KiCad's 1.1 × 1.1 mm `D_SOD-123F` pads) and `USB_Micro-B_Molex-105017-0001`
   (J2, a copy of the stock footprint whose two board-edge silkscreen marks are shortened to end

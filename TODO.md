@@ -176,23 +176,40 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Nexperia requires). This is also why U6/U11 must stay Nexperia (see "Ordering: JLCPCB
       stock"): TI's SN74ALVC164245 (SCAS416Q) has no Ioff and asks for VCCA first.
 
-## J1 (Mill-Max 126-43-640-41-002000, plugs into the 600's J1)
+## J1 (2 × Samtec ESQ-120-14-T-S, plugs into the 600's J1)
+
+- [x] **Part** (2026-10-29): J1 is two Samtec **ESQ-120-14-T-S** 1×20 elevated socket strips (one
+      per row; datasheet `pcb/datasheets/Samtec_ESQ.pdf`, drawing ESQ STRIP ASM. rev BT) instead
+      of the Mill-Max 126-43-640-41-002000 (more than $20 each). Lead style -14: body 0.435"
+      (11.05 mm), 0.025" (0.64 mm) square tail 0.480" (12.19 mm) below the body; -T = tin on
+      contact and tail. Strip 0.095" × (20 × 0.100" + 0.020") = 2.41 × 51.31 mm. The 600's J1
+      is a stamped socket for flat IC leads, one curled spring leaf per cavity (photos
+      `PXL_20261029_*.jpg`), and the OMS-SBMF 32K RAM board already plugs into it with the same
+      kind of long-tail stacking strips, so square tails fit. No board change: the footprint's
+      two rows of 1.1 mm holes at 15.24 mm take the strips (tail diagonal 0.9 mm), and its
+      courtyard (−1.53…16.77 × −1.59…49.84 mm) covers both strips (−1.205…1.205 and
+      14.035…16.445 × −1.525…49.785 mm). Its silkscreen and F.Fab outline still show the Mill-Max
+      DIP body (cosmetic). Generic stacking headers with 12.5 mm tails fit the same holes.
 
 - [x] **Clearance on the 600** (2026-10-22): there are no obstacles under this board on the 600
       (photos, see "Mechanics: 600 reference photos" below).
-- [x] **Pin length** (2026-10-23): J1 is the 2-level 126-43-640-41-002000 (L = 0.543"), not the
-      1-level -001000 (L = 0.425"). With the 1-level part only about 1.3 mm were left between the
-      board's underside and the 600's 8 mm chips; the 2-level part raises the board by 3 mm.
-      Same body, tip, footprint and pinout. The 3-level -003000 (L = 0.661") would add another
-      3 mm but lengthen the lever on the 40 pins that alone hold the board.
-- [ ] **Mechanics:** J1 sits on top of the board; its square wire-wrap posts pass through the
-      board, and their round 0.018" tips (3.2 mm) plug into the 600's J1 socket. About 10.5 mm
-      of pin sticks out below the board (7.3 mm square post + 3.2 mm tip); with the tips fully
-      inserted, the board's underside is about 7.3 mm above the top of the 600's J1 socket
-      (0.543" pin − 0.193" above-board height − 1.6 mm board).
+- [x] **Pin length** (2026-10-23, Mill-Max; superseded by the ESQ strips above): J1 was the
+      2-level 126-43-640-41-002000 (L = 0.543"), not the 1-level -001000 (L = 0.425"). With the
+      1-level part only about 1.3 mm were left between the board's underside and the 600's 8 mm
+      chips; the 2-level part raises the board by 3 mm. Same body, tip, footprint and pinout.
+      The 3-level -003000 (L = 0.661") would add another 3 mm but lengthen the lever on the 40
+      pins that alone hold the board.
+- [ ] **Mechanics:** the ESQ strips sit on top of the board; their square tails pass through
+      it and plug into the 600's J1 socket. About 10.6 mm of tail sticks out below the board
+      (12.19 mm − 1.6 mm board). Nothing stops the insertion (the Mill-Max had a shoulder at its
+      3.2 mm tip): with 3.2 mm in the socket the board's underside is about 7.4 mm above the
+      socket top, and every millimetre deeper lowers the board by the same amount.
+- [ ] **Mechanics: insertion depth** of the 600's J1: push a wire into a cavity until it stops
+      and measure. It sets the clearance below (3.2 mm assumed).
 - [ ] **Clearance under the board** (photos and measurements of 2026-10-23): the 600's J1 socket
-      is 5 mm tall, so the underside sits about 12.3 mm above the 600's PCB; the socketed chips
-      next to J1 are 8 mm tall, leaving **about 4.3 mm**. The 80 × 90 mm outline lies over the
+      is 5 mm tall, so the underside sits about 12.4 mm above the 600's PCB (ESQ strips, 3.2 mm
+      insertion; 12.3 mm with the Mill-Max); the socketed chips next to J1 are 8 mm tall, leaving
+      **about 4.4 mm**. The 80 × 90 mm outline lies over the
       two chip columns beside the socket (board x ≈ 63–74 and 86–98, y ≈ 26–74) and over the near
       half of the 74LS138/7404/74LS138/74LS139 row (y ≈ 103.5 to the bottom edge; under the
       converters, U9/D2, J2 and J3). Positions from `OSISuperboard-Components.jpg` (scale from J1's
@@ -209,13 +226,15 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       the 1-level J1 it was only 0.2–0.7 mm).
 - [ ] **PCB:** J1 uses the project footprint `c1p_floppy:DIP-40_W15.24mm_MillMax_126` (1.1 mm
       holes, 2.2 × 1.5 mm oval pads since 2026-10-22, before 1.8 mm round; Mill-Max wrapost
-      mounting hole 0.043"). Place it with pin 1 matching
+      mounting hole 0.043"; kept for the ESQ strips, see "Part"). Place it with pin 1 matching
       pin 1 of the 600's J1 when the board is plugged on (top view, no mirroring).
-- [ ] **Assembly:** solder the posts from the bottom close to the board only; keep solder off the
-      round tips, or they no longer fit the 600's socket.
-- [ ] **Probing:** the receptacles on top take round leads 0.38–0.64 mm (0.015–0.025"). Plug in
-      round machined pins or wire for scope and logic analyzer clips; Dupont jumpers' 0.64 mm
-      square pins would stretch the contacts.
+- [ ] **Assembly:** plug both strips into the 600's J1 (or a spare DIP-40 socket) and solder one
+      pin at each end first, so the rows stay parallel at 15.24 mm; then the rest. Solder from
+      the bottom close to the board only; keep solder off the tails, or they no longer fit the
+      600's socket.
+- [ ] **Probing:** the receptacles on top take 0.025" (0.64 mm) square pins (Samtec TSW and
+      similar), so Dupont jumpers and logic analyzer leads plug in directly; insertion depth
+      3.68–6.35 mm.
 
 ## Test points (TP1–TP16)
 
@@ -851,7 +870,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
 - [x] **Ordering: hand-soldered parts out of JLCPCB's BOM and CPL** (2026-10-25). JLCPCB places only
       SMD parts; the THT parts are soldered by hand and bought separately. Symbols `in_bom no`,
       footprints "Exclude from BOM" + "Exclude from position files" (netlist and ERC unchanged):
-  - J1 — Mill-Max 126-43-640-41-002000 (C1P bus socket)
+  - J1 — 2 × Samtec ESQ-120-14-T-S (1×20 elevated socket strips, C1P bus; until 2026-10-29
+    Mill-Max 126-43-640-41-002000)
   - J4 — Würth Elektronik 61300211121 (WR-PHD 1×2 pin header 2.54 mm, bench supply)
   - J5 — Würth Elektronik 61300511121 (WR-PHD 1×5 pin header 2.54 mm, FPGA debug)
   - J1/J4/J5 carry `Manufacturer` / `MPN` fields since 2026-10-25 (the headers: 3 mm tails below

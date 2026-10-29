@@ -30,9 +30,10 @@ further files downloaded on 2026-10-18.
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
-| J1 | Mill-Max 126-43-640-41-002000 | `MillMax_126-43-640-41-002000.pdf` | Mill-Max data sheet: pluggable wrapost DIP socket, 40 pins, 0.600", L = 0.543" (2-level wrapost), 0.018" × 0.126" pluggable tip, accepts 0.015–0.025" leads; downloaded 2026-10-23 | `126-43-640-41-002000.pdf` |
+| J1 | Samtec ESQ-120-14-T-S | `Samtec_ESQ.pdf` | Samtec drawing ESQ STRIP ASM. (ESQ-1XX-XX-X-X-XXX-XX-X-XX) rev BT, sheet 1: lead style -14 = tail ("B") 0.480" / 12.19 mm, body ("C") 0.435" / 11.05 mm; -T tin plating; single-row width 0.095"; downloaded 2026-10-29 from suddendocs.samtec.com | `esq-mkt.pdf` |
+| — | Mill-Max 126-43-640-41-002000 | `MillMax_126-43-640-41-002000.pdf` | Mill-Max data sheet: pluggable wrapost DIP socket, 40 pins, 0.600", L = 0.543" (2-level wrapost), 0.018" × 0.126" pluggable tip, accepts 0.015–0.025" leads; downloaded 2026-10-23 | `126-43-640-41-002000.pdf` |
 | — | Mill-Max 126-43-640-41-001000 | `MillMax_126-43-640-41-001000.pdf` | 1-level version of J1 (L = 0.425"), the former part, kept for reference; same body and tip | `126-43-640-41-001000.pdf` |
-| J1 | Mill-Max 123-43-640-41-001000 | `MillMax_123-43-640-41-001000.pdf` | Mill-Max data sheet of the plain wire-wrap socket with the same pin sleeve; source of the 0.043" (1.09 mm) mounting hole used for J1's footprint | `123-43-640-41-001000.pdf` |
+| J1 (footprint) | Mill-Max 123-43-640-41-001000 | `MillMax_123-43-640-41-001000.pdf` | Mill-Max data sheet of the plain wire-wrap socket with the same pin sleeve; source of the 0.043" (1.09 mm) mounting hole used for J1's footprint | `123-43-640-41-001000.pdf` |
 | J1 | OSI 600 expansion connector J1 | `OSI_600_schematic.pdf` | Ohio Scientific Superboard II / 600 schematic, scanned; J1 + 6502 bus on sheet 1 (PDF p. 1), parts layout on PDF p. 8 | — |
 | J1 | OSI 610 expander, other end of the J1 cable | `OSI_610_schematic.pdf` | Ohio Scientific Model 610 schematic Rev B (20 Sep 1978), scanned; J1/J2 bus buffers on sheet 1 (PDF p. 2) | — |
 
@@ -57,6 +58,6 @@ only the ±10 % CL31A476KPHNNN, so the part's own spec sheet from Samsung is kep
 
 No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
 `GRM31CR60J476KE19.pdf` (old C2) and the table rows with `—` as Refs (former parts SiT2001B,
-onsemi BSS138, MMUN2211, LCXND4040 and the 1-level Mill-Max socket).
+onsemi BSS138, MMUN2211, LCXND4040 and the 1- and 2-level Mill-Max sockets, J1 until 2026-10-29).
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).
