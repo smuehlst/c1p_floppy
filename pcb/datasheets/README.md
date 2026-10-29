@@ -30,6 +30,7 @@ further files downloaded on 2026-10-18.
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
+| TP1–TP9 | Multicomp TEST-1(R) | `Multicomp_TEST-1.pdf` | Multicomp data sheet "Test Pin, PCB" V1.1 (06/06/12): wire loop Ø3.2–3.5 mm, 0.35 mm wire, 6.3 mm legs, PCB hole Ø1 to Ø1.8 mm, gold-plated phosphor bronze, PBT body; downloaded 2026-10-29 from farnell.com | `1662407.pdf` |
 | J1 | Samtec ESQ-120-14-T-S | `Samtec_ESQ.pdf` | Samtec drawing ESQ STRIP ASM. (ESQ-1XX-XX-X-X-XXX-XX-X-XX) rev BT, sheet 1: lead style -14 = tail ("B") 0.480" / 12.19 mm, body ("C") 0.435" / 11.05 mm; -T tin plating; single-row width 0.095"; downloaded 2026-10-29 from suddendocs.samtec.com | `esq-mkt.pdf` |
 | — | Mill-Max 126-43-640-41-002000 | `MillMax_126-43-640-41-002000.pdf` | Mill-Max data sheet: pluggable wrapost DIP socket, 40 pins, 0.600", L = 0.543" (2-level wrapost), 0.018" × 0.126" pluggable tip, accepts 0.015–0.025" leads; downloaded 2026-10-23 | `126-43-640-41-002000.pdf` |
 | — | Mill-Max 126-43-640-41-001000 | `MillMax_126-43-640-41-001000.pdf` | 1-level version of J1 (L = 0.425"), the former part, kept for reference; same body and tip | `126-43-640-41-001000.pdf` |
@@ -47,7 +48,7 @@ LCXN land pattern. Sunlord recommends 1.1 × 3.7 mm pads with a 1.9 mm gap for t
 The ICs, the connectors J1–J3, the switches, transistors, diodes, L1/L2, F1 and C2 have their
 datasheets here. The generic JLCPCB parts chosen on 2026-10-21 (resistors, the other capacitors,
 LEDs, ferrites L3/L4; see the `Manufacturer`/`MPN`/`LCSC` fields), the pin headers J4/J5 (Würth
-61300211121 / 61300511121) and the test points TP1–TP9 (Keystone 5000) do not; JLCPCB/LCSC
+61300211121 / 61300511121) and the former Keystone test points do not; JLCPCB/LCSC
 download links are signed and expire, so look them up by LCSC number or MPN. No Datasheet field
 links a JLCPCB part page any more.
 

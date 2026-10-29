@@ -238,17 +238,26 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 
 ## Test points (TP1–TP16)
 
-- [ ] **PCB:** place the Keystone loops TP1–TP9 (`TestPoint_Keystone_5000-5004_Miniature`) on top
+- [ ] **PCB:** place the loops TP1–TP9 (`TestPoint_Keystone_5000-5004_Miniature`) on top
       with room around each loop for scope hooks and grabbers. Put one GND loop (TP1) near the
       converters U2/U3 and the other (TP2) near U1/U10, and the 12 MHz pad TP16 close to TP2.
 - [ ] **PCB:** the loops are THT, so their leads stick out below the board. Trim them flush and
       keep them clear of the 600's parts (see the J1 clearance check above).
 - [ ] **PCB:** put the SMD pads TP10–TP16 on F.Cu where a probe tip can reach them with the board
       plugged into the 600.
-- [ ] **BOM:** loops in the BOM with field `MPN`: all nine are Keystone 5000 (red) since
-      2026-10-29, one part to buy instead of five colours (until then 5001 black for GND, 5002
-      white for signals, 5003 orange VCCIO, 5004 yellow VCC); the silkscreen names the nets.
-      Same body and footprint for all colours. The pads are not in the BOM. Since 2026-10-25 the loops are
+- [ ] **BOM:** loops in the BOM with field `MPN`: all nine are **Multicomp TEST-1(R)** (red;
+      datasheet `pcb/datasheets/Multicomp_TEST-1.pdf`) since 2026-10-29. Keystone's loops come
+      from the USA (Farnell: €25 extra on top of €11.99 shipping); the Multicomp ones ship from
+      stock at Farnell for about €11. Fit checked against the unchanged Keystone footprint
+      (1.0 mm drill, 2.0 mm pad, 3.3 mm courtyard): both ends of the 0.35 mm wire loop go into
+      one hole (datasheet: PCB hole Ø1 to Ø1.8; one leg is bent out and springs against the
+      hole), loop Ø3.2–3.5 mm, 2 mm PBT body about 3 mm wide (diameter not given), legs 6.3 mm
+      below the loop, so about 2.5–3 mm stick out below the board: trim them to ≤ 1.5 mm after
+      soldering. The thin wire bends if a clip pulls sideways. Also checked: Vero Technologies
+      20-313137 (red bead terminal for a 1.02 mm hole, 100 for about €25; fits too, smaller
+      loop). Earlier the same day all nine were
+      Keystone 5000 (red); before that 5001 black for GND, 5002 white for signals, 5003 orange
+      VCCIO, 5004 yellow VCC. The silkscreen names the nets. The pads are not in the BOM. Since 2026-10-25 the loops are
       excluded from the BOM and the position files like all hand-soldered parts (see "Ordering:
       hand-soldered parts"); their `MPN` fields stay for buying them.
 
@@ -320,7 +329,7 @@ Decisions that set the outline, the placement sides or footprints; settle them b
       318 styles 21 / 6 match the symbol pins), SW1/SW2 (Comax: 2 × 1.5 × 1.5 mm at 7.8 mm, exact),
       F1 (Jinrui: 1.0 × 1.9 mm pads, 2.0 mm gap; `Fuse_1206_3216Metric` has the same 4.0 mm outer
       span, a 1.55 mm gap: compatible), TP1–TP9 (Keystone 5000-5004 hole 1.02 mm, footprint drills
-      1.0 mm), earlier L1/L2, J3, J1. Generic EIA 0603/0805/1206 passives, LEDs and ferrites use
+      1.0 mm; since 2026-10-29 Multicomp TEST-1(R), for holes Ø1 to Ø1.8 mm), earlier L1/L2, J3, J1. Generic EIA 0603/0805/1206 passives, LEDs and ferrites use
       KiCad's IPC footprints.
 - [x] **D1/D2/D7/D8 SOD-123FL land** (2026-10-22): new project footprint
       `c1p_floppy:D_SOD-123FL_onsemi` with onsemi's land pattern recommendation (case 425AD,
@@ -882,10 +891,11 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     'Reference,Value,Footprint,Manufacturer,MPN,LCSC,${QUANTITY}' --group-by
     'Value,Footprint,MPN,LCSC' -o <scratch>/bom_full.csv c1p_floppy.kicad_sch` (its TP10–TP16 rows
     are bare pads, not parts).
-  - TP1–TP9 — Keystone 5000 (red; since 2026-10-29 for all nine, before 5001 black for GND,
-    5002 white for T_PHI2 / T_OE_N / T_DD, 5003 orange VCCIO, 5004 yellow VCC)
+  - TP1–TP9 — Multicomp TEST-1(R) (red test pin, since 2026-10-29; before
+    Keystone 5001 black for GND, 5000 red VIN / +5V, 5002 white for T_PHI2 / T_OE_N / T_DD,
+    5003 orange VCCIO, 5004 yellow VCC)
   - The SMD pads TP10–TP16 were already excluded (no part).
-  Without the flags, Fabrication Toolkit would have listed TP1–TP9 with their Keystone `MPN` as
+  Without the flags, Fabrication Toolkit would have listed TP1–TP9 with their `MPN` as
   part number (its fallback when `LCSC` is empty).
 - [x] **Fabrication outputs** with the KiCad plugin **Fabrication Toolkit** (bennymeg, Plugin and
       Content Manager): Gerbers, BOM, CPL and a zip for JLCPCB in one step; it reads the `LCSC`

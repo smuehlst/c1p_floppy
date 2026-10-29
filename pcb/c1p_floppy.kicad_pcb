@@ -2022,7 +2022,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2048,7 +2048,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -2061,7 +2061,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3282,7 +3282,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3308,7 +3308,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3321,7 +3321,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3637,7 +3637,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3663,7 +3663,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3676,7 +3676,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9445,7 +9445,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9471,7 +9471,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9484,7 +9484,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16487,7 +16487,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16513,7 +16513,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16526,7 +16526,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22600,7 +22600,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22626,7 +22626,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -22639,7 +22639,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23821,7 +23821,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23847,7 +23847,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23860,7 +23860,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -38966,7 +38966,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -38992,7 +38992,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -39005,7 +39005,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40183,7 +40183,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "~"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40209,7 +40209,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Keystone Electronics"
+		(property "Manufacturer" "Multicomp"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40222,7 +40222,7 @@
 				)
 			)
 		)
-		(property "MPN" "5000"
+		(property "MPN" "TEST-1(R)"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
