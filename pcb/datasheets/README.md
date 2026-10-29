@@ -47,7 +47,7 @@ LCXN land pattern. Sunlord recommends 1.1 × 3.7 mm pads with a 1.9 mm gap for t
 The ICs, the connectors J1–J3, the switches, transistors, diodes, L1/L2, F1 and C2 have their
 datasheets here. The generic JLCPCB parts chosen on 2026-10-21 (resistors, the other capacitors,
 LEDs, ferrites L3/L4; see the `Manufacturer`/`MPN`/`LCSC` fields), the pin headers J4/J5 (Würth
-61300211121 / 61300511121) and the test points TP1–TP9 (Keystone 5000–5004) do not; JLCPCB/LCSC
+61300211121 / 61300511121) and the test points TP1–TP9 (Keystone 5000) do not; JLCPCB/LCSC
 download links are signed and expire, so look them up by LCSC number or MPN. No Datasheet field
 links a JLCPCB part page any more.
 

@@ -2061,7 +2061,7 @@
 				)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3321,7 +3321,7 @@
 				)
 			)
 		)
-		(property "MPN" "5001"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3676,7 +3676,7 @@
 				)
 			)
 		)
-		(property "MPN" "5001"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9484,7 +9484,7 @@
 				)
 			)
 		)
-		(property "MPN" "5004"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16526,7 +16526,7 @@
 				)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -23860,7 +23860,7 @@
 				)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40222,7 +40222,7 @@
 				)
 			)
 		)
-		(property "MPN" "5003"
+		(property "MPN" "5000"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")

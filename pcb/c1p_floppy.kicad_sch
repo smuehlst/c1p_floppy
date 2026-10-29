@@ -45263,7 +45263,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5001"
+		(property "MPN" "5000"
 			(at 411.48 269.24 0)
 			(effects
 				(font
@@ -45413,7 +45413,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5001"
+		(property "MPN" "5000"
 			(at 411.48 279.4 0)
 			(effects
 				(font
@@ -45798,7 +45798,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5003"
+		(property "MPN" "5000"
 			(at 411.48 302.26 0)
 			(effects
 				(font
@@ -45883,7 +45883,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5004"
+		(property "MPN" "5000"
 			(at 411.48 307.34 0)
 			(effects
 				(font
@@ -45968,7 +45968,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 411.48 312.42 0)
 			(effects
 				(font
@@ -46053,7 +46053,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 411.48 317.5 0)
 			(effects
 				(font
@@ -46138,7 +46138,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "5002"
+		(property "MPN" "5000"
 			(at 411.48 322.58 0)
 			(effects
 				(font

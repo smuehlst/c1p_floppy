@@ -245,8 +245,10 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       keep them clear of the 600's parts (see the J1 clearance check above).
 - [ ] **PCB:** put the SMD pads TP10–TP16 on F.Cu where a probe tip can reach them with the board
       plugged into the 600.
-- [ ] **BOM:** loops in the BOM with field `MPN` (Keystone 5000 red, 5001 black, 5002 white,
-      5003 orange, 5004 yellow). The pads are not in the BOM. Since 2026-10-25 the loops are
+- [ ] **BOM:** loops in the BOM with field `MPN`: all nine are Keystone 5000 (red) since
+      2026-10-29, one part to buy instead of five colours (until then 5001 black for GND, 5002
+      white for signals, 5003 orange VCCIO, 5004 yellow VCC); the silkscreen names the nets.
+      Same body and footprint for all colours. The pads are not in the BOM. Since 2026-10-25 the loops are
       excluded from the BOM and the position files like all hand-soldered parts (see "Ordering:
       hand-soldered parts"); their `MPN` fields stay for buying them.
 
@@ -880,9 +882,8 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
     'Reference,Value,Footprint,Manufacturer,MPN,LCSC,${QUANTITY}' --group-by
     'Value,Footprint,MPN,LCSC' -o <scratch>/bom_full.csv c1p_floppy.kicad_sch` (its TP10–TP16 rows
     are bare pads, not parts).
-  - TP1, TP2 — Keystone 5001 (black, GND); TP3, TP4 — Keystone 5000 (red, VIN / +5V);
-    TP5 — Keystone 5003 (orange, VCCIO); TP6 — Keystone 5004 (yellow, VCC);
-    TP7–TP9 — Keystone 5002 (white, T_PHI2 / T_OE_N / T_DD)
+  - TP1–TP9 — Keystone 5000 (red; since 2026-10-29 for all nine, before 5001 black for GND,
+    5002 white for T_PHI2 / T_OE_N / T_DD, 5003 orange VCCIO, 5004 yellow VCC)
   - The SMD pads TP10–TP16 were already excluded (no part).
   Without the flags, Fabrication Toolkit would have listed TP1–TP9 with their Keystone `MPN` as
   part number (its fallback when `LCSC` is empty).
