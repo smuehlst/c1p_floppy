@@ -45236,7 +45236,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 269.24 0)
 			(effects
 				(font
@@ -45254,7 +45254,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 269.24 0)
 			(effects
 				(font
@@ -45263,7 +45263,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 269.24 0)
 			(effects
 				(font
@@ -45386,7 +45386,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 279.4 0)
 			(effects
 				(font
@@ -45404,7 +45404,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 279.4 0)
 			(effects
 				(font
@@ -45413,7 +45413,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 279.4 0)
 			(effects
 				(font
@@ -45536,7 +45536,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 289.56 0)
 			(effects
 				(font
@@ -45554,7 +45554,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 289.56 0)
 			(effects
 				(font
@@ -45563,7 +45563,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 289.56 0)
 			(effects
 				(font
@@ -45621,7 +45621,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 297.18 0)
 			(effects
 				(font
@@ -45639,7 +45639,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 297.18 0)
 			(effects
 				(font
@@ -45648,7 +45648,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 297.18 0)
 			(effects
 				(font
@@ -45771,7 +45771,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 302.26 0)
 			(effects
 				(font
@@ -45789,7 +45789,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 302.26 0)
 			(effects
 				(font
@@ -45798,7 +45798,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 302.26 0)
 			(effects
 				(font
@@ -45856,7 +45856,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 307.34 0)
 			(effects
 				(font
@@ -45874,7 +45874,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 307.34 0)
 			(effects
 				(font
@@ -45883,7 +45883,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 307.34 0)
 			(effects
 				(font
@@ -45941,7 +45941,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 312.42 0)
 			(effects
 				(font
@@ -45959,7 +45959,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 312.42 0)
 			(effects
 				(font
@@ -45968,7 +45968,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 312.42 0)
 			(effects
 				(font
@@ -46026,7 +46026,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 317.5 0)
 			(effects
 				(font
@@ -46044,7 +46044,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 317.5 0)
 			(effects
 				(font
@@ -46053,7 +46053,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 317.5 0)
 			(effects
 				(font
@@ -46111,7 +46111,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Multicomp_TEST-1.pdf"
+		(property "Datasheet" "~"
 			(at 411.48 322.58 0)
 			(effects
 				(font
@@ -46129,7 +46129,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Multicomp"
+		(property "Manufacturer" "Keystone Electronics"
 			(at 411.48 322.58 0)
 			(effects
 				(font
@@ -46138,7 +46138,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TEST-1(R)"
+		(property "MPN" "5002"
 			(at 411.48 322.58 0)
 			(effects
 				(font

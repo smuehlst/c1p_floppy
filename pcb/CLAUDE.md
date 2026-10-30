@@ -156,7 +156,7 @@ Functional blocks, by designator:
 - **D3** CDONE (yellow, driven by Q4), **D4** NSTATUS error (red), **D5/D6** user LEDs (yellow,
   driven by Q6/Q7: BSS138 with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
-  wire loops (Multicomp TEST-1(R) test pins on Keystone's footprint), TP10–TP16 SMD pads.
+  Keystone 5002 loops, TP10–TP16 SMD pads.
 
 ### Symbol and footprint libraries
 
