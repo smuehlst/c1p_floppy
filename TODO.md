@@ -190,6 +190,14 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       square tails, so square posts fit. No board change: 15.24 mm rows, the post (diagonal
       0.9 mm) passes the 1.1 mm holes, and the body (−1.23…16.47 × −1.27…49.53 mm) stays inside
       the footprint's courtyard (−1.53…16.77 × −1.59…49.84 mm).
+- [ ] **600 mod: 5 V on J1 pin 11.** The 600 has no standard 5 V connection on its J1: on this
+      machine a short, thin hand-soldered wire runs from the 5 V rail to pin 11. `VIN_C1P` and
+      `+5V` depend on it, and any other 600 needs the same mod. The wire is upstream of F1, so a
+      board fault can pull up to F1's 1.5 A trip current through it, and a short in the wire or
+      at J1 is limited only by the C1P's supply. Replace it with stranded 0.25 mm² (AWG 24;
+      AWG 26 / 0.14 mm² as the minimum, 4–6 mV drop per 10 cm at 0.45 A), soldered to a wide part
+      of the 5 V rail near the supply input, kept short and fixed so that it cannot pull on the
+      pin.
 - [ ] **Dry fit** before soldering: the catalog gives no PCB hole and no sleeve diameter. Scaled
       from the drawing the sleeve is about 1.35 mm and the collar below it about 0.94 mm, so the
       sleeve's end should rest on the board (body top 4.9 mm above it), like the Mill-Max with
@@ -383,9 +391,11 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Bring-up: J1 as the only supply** (decision 2026-10-30: run from J1 first, add J4 wires
       only if needed). With the board running on the 600, measure 5 V at J1 pin 11 against GND
       and compare it with the voltage at the C1P's supply. Pass: J1 pin 11 stays ≥ about 4.75 V
-      (TTL limit of the 600's chips), F1 and the J1 socket stay cool, and the 600 runs stably with
-      its RAM board or other loads connected. The rating of the 600's stamped socket, of its
-      trace to J1 and of the C1P's supply are unknown (not in `docs/osi/`), hence the measurement.
+      (TTL limit of the 600's chips), F1, the J1 socket and the 5 V wire to pin 11 stay cool (see
+      "600 mod" under J1), and the 600 runs stably with whatever is connected. The RAM board
+      sits in the same J1 socket, so it is normally out while this board is in. The ratings of
+      the 600's stamped socket and of the C1P's supply are unknown (not in `docs/osi/`), hence
+      the measurement.
 - [ ] **If that fails: wires from the C1P's supply to J4.** Add an inline fuse of about 1 A:
       the J4 path has no fuse (`VIN_BENCH` → D8 → `VIN`, F1 is only in the J1 path). D7/D8 keep
       the paths from feeding each other; J4 then carries most of the load and J1 only feeds the

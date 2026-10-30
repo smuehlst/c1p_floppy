@@ -53,7 +53,8 @@ is on. This is the single most important convention here:
   `VCORE`, `VPLL`, `VPHY`, `GND`), FPGA configuration/JTAG (`CDONE`, `NSTATUS`, `CSI`, `SS_N`,
   `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
   `RXD`, `TXD`, `USB_D+`/`USB_D-`). `VIN_C1P` is the C1P's 5 V on J1 pin 11 but has no `C1P_` prefix on purpose: it
-  belongs to the `Power` class.
+  belongs to the `Power` class. The 600 has no standard 5 V connection on J1: pin 11 needs a
+  hand-soldered wire from the 5 V rail (see `../TODO.md`, "600 mod").
 
 The translators between the two domains are two **74ALVC164245** (16-bit, B side = 5 V
 `C1P_*`, A side = 3.3 V `T_*`). Each channel `nBk ↔ nAk` carries `C1P_X` / `T_X` with the
@@ -147,8 +148,8 @@ Functional blocks, by designator:
   ESQ-120-14-T-S strips). Its 0.635 mm square posts plug into J1 on the OSI 600 from below (a
   stamped socket for flat IC leads), so the board clears the 600's chips by about 5.1 mm; the
   receptacles on top are probe points for round leads 0.40–0.56 mm, not Dupont pins. Pin
-  numbers are those of the 600's J1. The footprint is still `DIP-40_W15.24mm_MillMax_126`
-  (same holes; see `../TODO.md`, "J1").
+  numbers are those of the 600's J1; 5 V on pin 11 is a wire added on the 600. The footprint is
+  still `DIP-40_W15.24mm_MillMax_126` (same holes; see `../TODO.md`, "J1").
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×5 FPGA debug header (`T_DBG1`–`T_DBG4`
   from the spare U1 pins 80, 79, 78, 77 through 33 Ω R56–R59, pin 5 GND; U1 pin 51 is unused, R55 is
