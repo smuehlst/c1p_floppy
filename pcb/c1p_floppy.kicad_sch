@@ -24196,7 +24196,7 @@
 				)
 			)
 		)
-		(property "Value" "2x ESQ-120-14-T-S"
+		(property "Value" "123-83-640-41-001101"
 			(at 568.325 38.1 0)
 			(effects
 				(font
@@ -24213,7 +24213,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/Samtec_ESQ.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/CATALOG-DILSOCKETS.pdf"
 			(at 568.96 91.44 0)
 			(effects
 				(font
@@ -24231,7 +24231,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Samtec"
+		(property "Manufacturer" "Preci-Dip"
 			(at 568.96 91.44 0)
 			(effects
 				(font
@@ -24240,7 +24240,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "ESQ-120-14-T-S"
+		(property "MPN" "123-83-640-41-001101"
 			(at 568.96 91.44 0)
 			(effects
 				(font
@@ -24249,7 +24249,7 @@
 				(hide yes)
 			)
 		)
-		(property "Comment" "Pin numbers are those of J1 on the OSI 600 (40-pin DIP expansion socket, OSI_600_schematic.pdf sheet 1). Two Samtec ESQ-120-14-T-S 1x20 elevated socket strips, one per row: their 0.025in square tails (12.19 mm below the body) plug into the 600's J1, a stamped socket for flat IC leads; the receptacles on top take 0.025in square pins for probing"
+		(property "Comment" "Pin numbers are those of J1 on the OSI 600 (40-pin DIP expansion socket, OSI_600_schematic.pdf sheet 1). Preci-Dip wire-wrap DIP-40 socket: the 0.635 mm square posts under the board plug into the 600's J1, a stamped socket for flat IC leads; the receptacles on top take round leads 0.40-0.56 mm for probing"
 			(at 568.96 91.44 0)
 			(effects
 				(font
