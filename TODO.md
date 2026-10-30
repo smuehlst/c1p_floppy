@@ -380,6 +380,18 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **F1 stock:** check JLCPCB stock when ordering (footprint checked, see "Footprints").
 - [ ] **Bring-up:** measure the board's current from the C1P's 5 V (estimate 0.3–0.45 A). F1
       holds about 0.6 A at 50 °C; after a trip its resistance (≤ 0.5 Ω) costs ~0.2 V before D7.
+- [ ] **Bring-up: J1 as the only supply** (decision 2026-10-30: run from J1 first, add J4 wires
+      only if needed). With the board running on the 600, measure 5 V at J1 pin 11 against GND
+      and compare it with the voltage at the C1P's supply. Pass: J1 pin 11 stays ≥ about 4.75 V
+      (TTL limit of the 600's chips), F1 and the J1 socket stay cool, and the 600 runs stably with
+      its RAM board or other loads connected. The rating of the 600's stamped socket, of its
+      trace to J1 and of the C1P's supply are unknown (not in `docs/osi/`), hence the measurement.
+- [ ] **If that fails: wires from the C1P's supply to J4.** Add an inline fuse of about 1 A:
+      the J4 path has no fuse (`VIN_BENCH` → D8 → `VIN`, F1 is only in the J1 path). D7/D8 keep
+      the paths from feeding each other; J4 then carries most of the load and J1 only feeds the
+      translators' `+5V`, which must stay on J1. For permanent wires use a locking connector
+      (Molex KK 254 22-27-2021 on the J4 holes; check the body against the board edge) or solder
+      them.
 - [x] **C42 (SW2 debounce):** changed from 10 µF to 100 nF (2026-10-21); with R35 (10K) the rise
       time into U1 pin 52 (pin 35 until Swap 2) is now about 1 ms instead of 100 ms. `btn_usr1_n` goes straight to
       the Sapphire GPIO (`top.vhd`), so the firmware (or added gateware) must debounce it.
