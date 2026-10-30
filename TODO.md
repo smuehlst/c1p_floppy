@@ -956,6 +956,12 @@ J1 → U11/U6 → U1 routes without crossings: every channel nBk ↔ nAk carries
       preselected; optional 2D barcode / serial number at a solid square you place), so a
       `JLCJLCJLCJLC` text would be printed literally; the one added earlier was removed in
       `3b4e828`. Production files must be regenerated after that commit.
+- [x] **J4 polarity mark** (2026-10-31): F.Silkscreen `+` (1.0 / 0.15 mm) at (33.02, 106.1) above
+      pin 1 (`VIN_BENCH`), since the fitted header hides the square pad. It is board text, not part
+      of the footprint, so it does not move with J4, and there is no `lib_footprint_mismatch`.
+      J4's F.Fab `Value` field is hidden on the board and keeps its text for parity. DRC 0.
+- [ ] **Rerun Fabrication Toolkit before the order:** `production/` is from 2026-10-26, older than
+      the board commits of 2026-10-29/30 and the J4 `+`.
 - [x] **Via hole size vs. JLCPCB price** (quote form, 2026-10-25): via holes below 0.3 mm count as
       "high precision": for 5 bare boards €7.13 → €40.96 (min via hole 0.2/0.25 mm: via size
       €15.54, forced 4-wire Kelvin test €15.18, forced TG155 €3.11). The board's 285 vias are

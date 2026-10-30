@@ -36114,6 +36114,7 @@
 		(property "Value" "Conn_01x02_Pin"
 			(at 0 4.92 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "0c48fcc8-f40f-4d31-8fa2-c6eefae5b372")
 			(effects
 				(font
@@ -41894,6 +41895,17 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "12d79af9-83f8-433c-9fae-dea5b88f6be8")
+	)
+	(gr_text "+"
+		(at 33.02 106.1 0)
+		(layer "F.SilkS")
+		(uuid "e23037d0-c068-4a26-8a71-9d39b52b9e9d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
 	)
 	(gr_text "C1P Floppy  Rev ${REVISION}"
 		(at 39.2 111.85 0)
