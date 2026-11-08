@@ -11,10 +11,15 @@ without one have to be read page by page.
 |---|---|---|---|---|
 | `600revB.pdf` | Ohio Scientific, *Superboard II / Challenger 1P Users Manual*, preliminary, August 1978 | 64 | no | Setup, cassette, 48-line bus, 65V monitor PROM; appendices: 8K BASIC-in-ROM reference, character graphics reference, Model 600 schematics and memory maps, 6502 specification sheets, the Challenger 1P Technical Report |
 | `C1P-Technical-Report.pdf` | Ohio Scientific, *The Challenger 1P Technical Report* — Superboard II, Challenger 1P, Challenger 1P Mini Disk, August 1978 | 31 | no | Hardware description of the 600 board and the mini-disk system; also an appendix of `600revB.pdf` |
+| `OSI_600_schematic.pdf` | Ohio Scientific Superboard II / Model 600 schematic | 8 | no | J1 expansion socket and 6502 bus on sheet 1 (PDF p. 1), parts layout on PDF p. 8 (not to scale); the J1 pinout of the c1p_floppy board follows it |
+| `OSI_610_schematic.pdf` | Ohio Scientific, *Model 610 Schematic*, Rev B, 20 Sep 1978 | 11 | no | Cover, sheets 1–9 and the component layout (sheet *n* = PDF page *n* + 1): J1/J2 bus buffers (sheet 1), 2114 RAM, address decoding (sheet 5), interval timer (6), floppy PIA (7) and ACIA (8) |
 | `C1P_sams_jf_300dpi.pdf` | Howard W. Sams & Co., *Servicing Data for Computer Boards 600 & 610* (Superboard II, C1P, C1PMF), © 1979 | 26 | yes | Service data for both boards: schematics, parts lists, waveforms, "Minifloppy signal check — 610 board" |
 
-The 600 and 610 schematics used for the PCB are in `../../pcb/datasheets/` (`OSI_600_schematic.pdf`,
-`OSI_610_schematic.pdf` Rev B, 20 Sep 1978), because the J1 symbol links them there.
+`c1p_memory_map.md` is the C1P memory map (RAM, ROM, video, keyboard, cassette ACIA) transcribed
+from a scanned manual page, with the 610 board's `$C0xx` I/O decoding (floppy PIA, ACIA, timer
+reset and their mirrors) added from `OSI_610_schematic.pdf`.
+
+The two schematics were in `../../pcb/datasheets/` until 2026-11-08.
 
 ## Chip data sheets
 

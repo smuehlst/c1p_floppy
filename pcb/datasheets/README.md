@@ -36,8 +36,9 @@ further files downloaded on 2026-10-18.
 | — | Mill-Max 126-43-640-41-002000 | `MillMax_126-43-640-41-002000.pdf` | Mill-Max data sheet: pluggable wrapost DIP socket, 40 pins, 0.600", L = 0.543" (2-level wrapost), 0.018" × 0.126" pluggable tip, accepts 0.015–0.025" leads; downloaded 2026-10-23 | `126-43-640-41-002000.pdf` |
 | — | Mill-Max 126-43-640-41-001000 | `MillMax_126-43-640-41-001000.pdf` | 1-level version of J1 (L = 0.425"), the former part, kept for reference; same body and tip | `126-43-640-41-001000.pdf` |
 | J1 (footprint) | Mill-Max 123-43-640-41-001000 | `MillMax_123-43-640-41-001000.pdf` | Mill-Max data sheet of the plain wire-wrap socket with the same pin sleeve; source of the 0.043" (1.09 mm) mounting hole used for J1's footprint | `123-43-640-41-001000.pdf` |
-| J1 | OSI 600 expansion connector J1 | `OSI_600_schematic.pdf` | Ohio Scientific Superboard II / 600 schematic, scanned; J1 + 6502 bus on sheet 1 (PDF p. 1), parts layout on PDF p. 8 | — |
-| J1 | OSI 610 expander, other end of the J1 cable | `OSI_610_schematic.pdf` | Ohio Scientific Model 610 schematic Rev B (20 Sep 1978), scanned; J1/J2 bus buffers on sheet 1 (PDF p. 2) | — |
+
+The OSI 600 and 610 schematics, the reference for J1's pinout (600 sheet 1) and for the 610 end of
+the bus (610 sheet 1), are in `../../docs/osi/` (`OSI_600_schematic.pdf`, `OSI_610_schematic.pdf`).
 
 Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). Their footprint is
 `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` (2 × 1.2 × 3.7 mm pads, 2.8 mm pitch), which matches the

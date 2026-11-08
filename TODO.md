@@ -80,6 +80,24 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
 - [ ] **Fab:** Hirose specifies a 0.12 mm stencil for J3; check it against the rest of the board
       when choosing the stencil.
 
+## microSD extender cable (J3 to outside the housing, 2026-10-31)
+
+- [ ] **Parts:** pick the extender. Adafruit 3688 (DigiKey 1528-3688-ND, €6.17 excl. VAT, 315 in
+      stock on 2026-10-31): pseudo microSD card, 68 cm flex cable, microSD socket; same type as the
+      45 cm Kuuleyn on Amazon (B09KCJNJ81), whose page showed no specs. Alternatives: Adafruit 6070
+      (about 18 cm, round panel-mount microSD socket, 30 mm hole; check that its board end fits J3,
+      Adafruit's page does not say) and Adafruit 6060 (23 cm, full-size SD socket; Adafruit does not
+      explicitly say the plug is microSD).
+- [ ] **Firmware:** with an extender the pseudo card stays in J3, so `T_SD_DET` always reads low
+      (card present) and a card swap goes undetected. Add a manual remount command, or swap cards
+      only with the power off.
+- [ ] **Bring-up:** find the SD clock that works with the real cable. Adafruit warns that
+      high-speed or noisy setups may fail, and `fpga/floppy_emulator.md` plans 12.5 or 25 MHz after
+      init (`clkDivider` 1 or 0). Start low (`clkDivider` 4 = 5 MHz) and raise it only after testing.
+- [ ] **Mechanical:** J3 is a push-push socket: check that the pseudo card locks in it. Secure the
+      cable near the board, so pulling on it cannot release the card. The ribbon leaves J3 over
+      the 600's chips: check that it has room to pass.
+
 ## From the M6 fix (USB ESD protection)
 
 - [x] **Datasheet:** ST DS4260 Rev 7 is `pcb/datasheets/USBLC6-2.pdf`, linked from U13.

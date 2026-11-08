@@ -5,7 +5,7 @@ on the c1p_floppy board. The 610's memory expansion is out of scope here. Status
 nothing of this is implemented yet (2026-10-27).
 
 Facts marked **(verify)** still have to be checked before the design relies on them. The 610 facts
-were checked on 2026-10-27 against `../pcb/datasheets/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
+were checked on 2026-10-27 against `../docs/osi/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
 the Sams servicing data and `DiskDriverRoutines.txt`; the boot requirements come from the
 commented bootstrap `../docs/osi/c1p_disk_bootstrap.md`. The reference documents and emulators
 are catalogued in `../docs/osi/README.md`.
