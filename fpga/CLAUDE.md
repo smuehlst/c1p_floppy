@@ -94,11 +94,21 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
   `riscv64-unknown-elf.mk`: `yes` → `-g3 -Og` (`-O0` with `DEBUG_OG=no`), `no` → `-Os` (`-O3`
   with `BENCH=yes`). The project makefile gives each variant its own `OBJDIR`
   (`build/debug`, `build/release`), so switching needs no clean and `make clean` removes only
-  the current variant. The Eclipse project has two configurations, **Debug** (`make
-  DEBUG=yes`) and **Release** (`make DEBUG=no`), as build command arguments in `.cproject`;
-  the launch always builds Debug and loads `build/debug/c1p_floppy.elf`.
+  the current variant. Efinix's `standalone.mk` has no header dependencies: after changing a
+  header, `make clean` (or delete `build/`) before building. The Eclipse project has two
+  configurations, **Debug** (`make DEBUG=yes`) and **Release** (`make DEBUG=no`), as build
+  command arguments in `.cproject`; the launch always builds Debug and loads
+  `build/debug/c1p_floppy.elf`.
 - The makefile lists every source file explicitly (no wildcards); a new file must be added to
   `SRCS`. After linking it checks that `c1p_floppy.bin` fits the bootloader's 0xBC00 bytes.
+- Code style for project-owned C (`src/` and any future firmware sources): BSD/Allman, as
+  Eclipse CDT's built-in "BSD/Allman" formatter profile does it — braces on their own line,
+  indentation with tabs (width 4), lines up to 80 columns, `*` attached to the name
+  (`uint8_t const *buf`). Plus the global rules: East const, `const` on every local assigned
+  once, braces on every block. Format new code that way; the user formats with the Eclipse
+  formatter (profile set in the workspace `.metadata`, not in git). Third-party code keeps its
+  own style and is never reformatted: `src/fatfs/` (ChaN's FatFs and xprintf) and the
+  generated BSP/drivers in `embedded_sw/`.
 - Application (`firmware/c1p_floppy/src/`): `c1p_floppy.c` (main loop: LED1 blinks, LED2 =
   card mounted, card detect debounced 50 ms, on insertion mount and list `/`; UART commands
   `l` = mount and list again, `?` = help), `board.h` (GPIO0 bits), `sd_spi.c/.h` (SD/SDHC in

@@ -28,16 +28,17 @@
 #define SD_INIT_DIV  62u
 
 /* Result codes */
-typedef enum {
-    SD_OK = 0,
-    SD_ERR_NO_RESPONSE,   /* CMD0 never answered: no card, or wiring / clock */
-    SD_ERR_UNUSABLE,      /* card rejected the voltage range or is an MMC */
-    SD_ERR_INIT_TIMEOUT,  /* ACMD41 did not finish within 1 s */
-    SD_ERR_CMD,           /* a command returned an error in R1 */
-    SD_ERR_DATA_TIMEOUT,  /* no data token within the read timeout */
-    SD_ERR_WRITE,         /* data response other than "accepted" */
-    SD_ERR_BUSY_TIMEOUT,  /* card stayed busy after a write */
-    SD_ERR_NOT_INIT       /* sd_init() has not succeeded */
+typedef enum
+{
+	SD_OK = 0, /* success */
+	SD_ERR_NO_RESPONSE, /* CMD0 never answered: no card, or wiring / clock */
+	SD_ERR_UNUSABLE, /* card rejected the voltage range or is an MMC */
+	SD_ERR_INIT_TIMEOUT, /* ACMD41 did not finish within 1 s */
+	SD_ERR_CMD, /* a command returned an error in R1 */
+	SD_ERR_DATA_TIMEOUT, /* no data token within the read timeout */
+	SD_ERR_WRITE, /* data response other than "accepted" */
+	SD_ERR_BUSY_TIMEOUT, /* card stayed busy after a write */
+	SD_ERR_NOT_INIT /* sd_init() has not succeeded */
 } sd_result_t;
 
 /* Identifies and initializes the card, then switches to SD_FAST_DIV. */
@@ -50,8 +51,8 @@ sd_result_t sd_init_result(void);
 void sd_reset(void);
 
 /* Reads / writes count 512-byte blocks starting at block lba. */
-sd_result_t sd_read(uint8_t* buf, uint32_t lba, uint32_t count);
-sd_result_t sd_write(uint8_t const* buf, uint32_t lba, uint32_t count);
+sd_result_t sd_read(uint8_t *buf, uint32_t lba, uint32_t count);
+sd_result_t sd_write(uint8_t const *buf, uint32_t lba, uint32_t count);
 
 /* Waits until the card has finished an internal write. */
 sd_result_t sd_sync(void);

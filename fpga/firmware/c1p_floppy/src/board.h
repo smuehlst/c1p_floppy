@@ -26,23 +26,26 @@
 
 static inline void board_init(void)
 {
-    gpio_setOutput(BOARD_GPIO, 0u);
-    gpio_setOutputEnable(BOARD_GPIO, BOARD_LED1 | BOARD_LED2);
+	gpio_setOutput(BOARD_GPIO, 0u);
+	gpio_setOutputEnable(BOARD_GPIO, BOARD_LED1 | BOARD_LED2);
 }
 
 static inline bool board_card_present(void)
 {
-    return (gpio_getInput(BOARD_GPIO) & BOARD_SD_DET_N) == 0u;
+	return (gpio_getInput(BOARD_GPIO) & BOARD_SD_DET_N) == 0u;
 }
 
 static inline void board_led(uint32_t const mask, bool const on)
 {
-    uint32_t const out = gpio_getOutput(BOARD_GPIO);
-    if (on) {
-        gpio_setOutput(BOARD_GPIO, out | mask);
-    } else {
-        gpio_setOutput(BOARD_GPIO, out & ~mask);
-    }
+	uint32_t const out = gpio_getOutput(BOARD_GPIO);
+	if (on)
+	{
+		gpio_setOutput(BOARD_GPIO, out | mask);
+	}
+	else
+	{
+		gpio_setOutput(BOARD_GPIO, out & ~mask);
+	}
 }
 
 #endif /* BOARD_H */
