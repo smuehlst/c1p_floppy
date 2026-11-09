@@ -9,6 +9,9 @@
         <efx:top_module name="c1p_floppy"/>
         <efx:design_file name="top.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_bus_monitor.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_addr_decode.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_ram.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_bus_if.vhd" version="default" library="default"/>
         <efx:top_vhdl_arch name="top"/>
         <efx:msg_config name=""/>
         <efx:partition_definitions name=""/>

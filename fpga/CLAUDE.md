@@ -13,11 +13,18 @@ context (layout, git, `TODO.md`) is in `../CLAUDE.md`; the board, its net naming
 The Efinity project lives directly in this directory (created with Efinity 2026.1):
 
 - `c1p_floppy.xml` — the project file.
-- `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance, safe idle
-  values on the C1P bus outputs, UART/SPI/GPIO/JTAG wiring.
+- `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance,
+  `c1p_bus_if`, UART/SPI/GPIO/JTAG wiring.
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
+- `c1p_bus_if.vhd` — the board's slave interface on the C1P bus: synchronizers, PHI2
+  activity / safe state, `T_DD`, `T_OE_N`, `T_D`, and the RAM extension (see "C1P bus" below).
+- `c1p_addr_decode.vhd` — combinational C1P address decoder (RAM, PIA, ACIA, timer).
+- `c1p_ram.vhd` — 32 KB inferred simple dual-port RAM (64 RAM blocks).
+- `sim/` — GHDL testbenches for the decoder and `c1p_bus_if`; run `sim/run.sh` (VHDL-2008,
+  work files in `sim/work/`, ignored by git). GHDL 5 is installed from Ubuntu's `ghdl` package.
+  It is VHDL only: Verilog (`sapphire.v`) and Efinix primitives cannot be simulated with it.
 - `floppy_emulator.md` — design plan for the 610 floppy interface (6820 PIA, 6850 ACIA, drive
-  model, firmware split); not implemented yet.
+  model, firmware split); the bus interface and decode exist, the rest is not implemented yet.
 - `c1p_floppy.peri.xml` — Interface Designer file: pin assignments, PLL_BR0, pull-ups, the
   internal SPI flash block. It was generated once with the Interface Designer Python API; edit
   it in the GUI from now on (or load, change and save it through the API with the GUI closed).
@@ -49,11 +56,14 @@ efx_run --prj c1p_floppy.xml -f compile   # synthesis + place & route + bitstrea
 ```
 
 The user starts the GUI with `~/local/bin/efinity.sh`, which sets up the same environment.
-The compile passes with timing met; all remaining synthesis warnings come from `sapphire.v`.
+The compile passes with timing met; the remaining synthesis warnings come from `sapphire.v`,
+except the two on the undecoded address bits in `c1p_addr_decode.vhd` (intended).
 
 `efx_run --help` lists the other flows (`map`, `pnr`, `pgm`, `rtlsim`, `program`, ...). The
 Efinity GUI keeps `.lock` while it has the project open; like with KiCad, don't edit
 `c1p_floppy.xml`, `c1p_floppy.peri.xml` or the IP settings while the GUI is running — it writes its in-memory state back.
+`efx_run` itself rewrites `c1p_floppy.xml` in its own formatting (`" />"`, attribute order, no
+final newline); restore the file from git afterwards when only the formatting changed.
 
 ## Firmware (`firmware/`)
 
@@ -158,8 +168,9 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   Efinity loads new `.bin` files into the bitstream without synthesis or place & route.
   `embedded_sw/sapphire/tool/binGen.py` is the manual alternative to the IP Manager step.
 - RAM block budget (T20: 204 blocks of 512 bytes in byte-wide modes, ~102 KB): the SoC uses
-  114 (96 for the on-chip RAM, 18 for CPU register file, caches and UART/SPI FIFOs). 90 blocks
-  (~45 KB) remain for the C1P RAM extension (32 KB = 64 blocks) and other gateware.
+  114 (96 for the on-chip RAM, 18 for CPU register file, caches and UART/SPI FIFOs), the C1P
+  RAM extension 64 (`c1p_ram`): 178 of 204 used, 26 blocks (~13 KB) left for the floppy track
+  buffer and other gateware.
 - `embedded_sw/sapphire/` is the matching generated BSP (`bsp/efinix/`), drivers and
   example software (`software/standalone/`, `software/freeRTOS/`) and the bootloader binary.
   The examples, including the bootloader's configuration, are Efinix defaults, not the
@@ -194,8 +205,8 @@ schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`
   ~82 MHz (setup slack ~1.1 ns, 2026-10-21 with SPI1). A new system
   clock has to change in three places together: the IP Manager's Frequency (BSP clock
   constants), the PLL CLKOUT0 divider and the `sys_clk` period in `c1p_floppy.sdc`. Sapphire reset = `not pll_locked`.
-- C1P bus: `t_a`, `t_d_in`, `t_phi2`, `t_rw` in; `t_dd`, `t_irq`, `t_nmi`, `t_d_oe` are `'0'` and
-  `t_oe_n` is `'0'` (U11 passes C1P data into the FPGA; DD low keeps it C1P → FPGA).
+- C1P bus: `t_a`, `t_d_in`, `t_phi2`, `t_rw` in; `t_dd`, `t_oe_n`, `t_d_out`, `t_d_oe` from
+  `c1p_bus_if` (below); `t_irq`, `t_nmi` are `'0'`.
 - UART0 on FT4232H channel C (`RXD` pin 74, `TXD` pin 73); SPI1 on the microSD in SPI mode
   (SCLK 67, CMD/MOSI 68, DAT0/MISO 66, DAT3/CS 71).
 - SPI0 on the internal flash through the Interface Designer block `spi_flash` (`SPI_FLASH0`,
@@ -214,3 +225,19 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 | `0x0` | LIVE | [15:0] A, [23:16] D, [24] PHI2, [25] RW, synchronized pins now |
 | `0x4` | LAST | same layout, latched at the last PHI2 falling edge |
 | `0x8` | COUNT | number of PHI2 falling edges |
+
+### C1P bus (`c1p_bus_if`, `peri_clk`)
+
+- **Decode** (`c1p_addr_decode`): RAM `$2000–$9FFF` (the 600 has `$0000–$1FFF`), index =
+  A14..A0 (no subtractor: `$8000–$9FFF` lands on 0–`$1FFF`). `$C0xx` as on the 610: A5..A4 =
+  00 PIA, 01 ACIA, 1x timer clear; A7, A6, A3, A2 are not decoded, so the registers repeat
+  (synthesis warns that these bits are unused). PIA, ACIA and timer are decoded but not
+  connected yet.
+- **Safe state:** `T_OE_N` high, `T_DD` low, `T_D` released until 16 synchronized falling PHI2
+  edges have been seen; back there after 10 µs without one (generics `ACTIVE_EDGES`,
+  `IDLE_CLKS`).
+- **Read:** `T_DD = active and T_PHI2 and T_RW and sel_ram(T_A)` from the pins, without a
+  clock (610 equation); `t_d_oe` is the same net. The RAM is read every clock at the
+  synchronized address, so `t_d_out` is valid ~60 ns after the address pins settle.
+- **Write:** at the synchronized falling PHI2 edge from stage 3 (A, D, RW sampled while PHI2
+  was still high).

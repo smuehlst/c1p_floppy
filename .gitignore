@@ -12,6 +12,7 @@ _autosave-*
 /fpga/outflow
 /fpga/ooc
 /fpga/work_*
+/fpga/sim/work
 # Interface Designer GUI preferences (pin assignment options), written when the GUI opens
 /fpga/package_settings.xml
 # Regenerable Sapphire IP Manager output (example design, testbench, SpinalHDL sources, BSP);

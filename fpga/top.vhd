@@ -3,7 +3,8 @@
 --
 -- Minimal design: the Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M ->
 -- 75 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
--- c1p_bus_monitor on APB slave 0. The board never drives the C1P bus yet.
+-- c1p_bus_monitor on APB slave 0. c1p_bus_if serves the 32 KB RAM extension
+-- at $2000-$9FFF on the C1P bus.
 -- SPI0 reaches the internal flash, SPI1 the microSD card.
 --
 -- Port names match the Interface Designer file c1p_floppy.peri.xml; the pin
@@ -142,15 +143,25 @@ begin
     pll_rstn    <= '1';
     async_reset <= not pll_locked;
 
-    -- C1P bus: never drive it yet. T_DD low keeps Q1 off (C1P_DD_N released) and
-    -- U11 pointing C1P -> FPGA, so T_OE_N low only lets the data bus in.
-    -- Later: t_dd <= t_phi2 and t_rw and board_selected (see TODO.md, L6).
-    t_dd    <= '0';
-    t_oe_n  <= '0';
+    -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension). No
+    -- interrupts yet.
     t_irq   <= '0';
     t_nmi   <= '0';
-    t_d_out <= (others => '0');
-    t_d_oe  <= (others => '0');
+
+    u_bus_if : entity work.c1p_bus_if
+    port map (
+        clk        => peri_clk,
+        reset      => peri_reset,
+        t_a        => t_a,
+        t_d_in     => t_d_in,
+        t_d_out    => t_d_out,
+        t_d_oe     => t_d_oe,
+        t_phi2     => t_phi2,
+        t_rw       => t_rw,
+        t_dd       => t_dd,
+        t_oe_n     => t_oe_n,
+        bus_active => open
+    );
 
     -- SPI0 on the internal flash, single data line: the bootloader
     -- (fpga/firmware/bootloader) loads the application from it. WP_N and

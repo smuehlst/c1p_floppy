@@ -1,0 +1,26 @@
+#!/bin/sh
+# Runs the gateware testbenches with GHDL (VHDL-2008). Work files go to sim/work/.
+# Usage: fpga/sim/run.sh  (from any directory). Exits non-zero on the first failure.
+set -e
+
+SIM_DIR=$(cd "$(dirname "$0")" && pwd)
+SRC_DIR=$(dirname "$SIM_DIR")
+WORK_DIR="$SIM_DIR/work"
+GHDL_FLAGS="--std=08 --workdir=$WORK_DIR"
+
+mkdir -p "$WORK_DIR"
+cd "$WORK_DIR"
+
+ghdl -a $GHDL_FLAGS \
+    "$SRC_DIR/c1p_addr_decode.vhd" \
+    "$SRC_DIR/c1p_ram.vhd" \
+    "$SRC_DIR/c1p_bus_if.vhd" \
+    "$SIM_DIR/tb_c1p_addr_decode.vhd" \
+    "$SIM_DIR/tb_c1p_bus_if.vhd"
+
+for tb in tb_c1p_addr_decode tb_c1p_bus_if; do
+    echo "== $tb"
+    ghdl -e $GHDL_FLAGS "$tb"
+    ghdl -r $GHDL_FLAGS "$tb" --assert-level=error
+done
+echo "== all testbenches passed"

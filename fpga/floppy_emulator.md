@@ -2,7 +2,7 @@
 
 Plan for emulating the OSI 610 floppy disk interface (6820 PIA + 6850 ACIA) and the disk drives
 on the c1p_floppy board. The 610's memory expansion is out of scope here. Status: design only,
-nothing of this is implemented yet (2026-10-27).
+nothing of this is implemented yet (2026-10-27) except the bus interface (section 3).
 
 Facts marked **(verify)** still have to be checked before the design relies on them. The 610 facts
 were checked on 2026-10-27 against `../docs/osi/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
@@ -96,7 +96,11 @@ drive-model signal. The single oversampled domain is simpler and fast enough.
 
 ## 3. Bus interface (`c1p_bus_if`)
 
-Grows out of `c1p_bus_monitor.vhd`, which already has the sampling scheme.
+Implemented for the RAM extension (2026-11-08): `c1p_bus_if.vhd` (synchronization, safe states,
+`T_DD`, RAM read/write) and `c1p_addr_decode.vhd` (the decode below, plus RAM `$2000–$9FFF`). The
+PIA and ACIA selects are decoded but not connected; adding a chip means ORing its select into
+`board_read_sel` and muxing its read data onto `t_d_out`. Still to do from this section: read side
+effects and the interrupt routing.
 
 - **Synchronization:** A, D, RW and PHI2 through two-flop synchronizers plus a third stage, as in
   the monitor. Latency at 50 MHz is about 40–60 ns, small against the φ2-high window.
