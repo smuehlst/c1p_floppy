@@ -34,12 +34,15 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       (about 18 cm, round panel-mount microSD socket, 30 mm hole; check that its board end fits J3,
       Adafruit's page does not say) and Adafruit 6060 (23 cm, full-size SD socket; Adafruit does not
       explicitly say the plug is microSD).
-- [ ] **Firmware:** with an extender the pseudo card stays in J3, so `T_SD_DET` always reads low
+- [x] **Firmware:** with an extender the pseudo card stays in J3, so `T_SD_DET` always reads low
       (card present) and a card swap goes undetected. Add a manual remount command, or swap cards
-      only with the power off.
+      only with the power off. Done 2026-11-09 in the bring-up firmware: UART command `l`
+      initializes the card again, remounts and lists it.
 - [ ] **Bring-up:** find the SD clock that works with the real cable. Adafruit warns that
       high-speed or noisy setups may fail, and `fpga/floppy_emulator.md` plans 12.5 or 25 MHz after
       init (`clkDivider` 1 or 0). Start low (`clkDivider` 4 = 5 MHz) and raise it only after testing.
+      The firmware's setting is `SD_FAST_DIV` in `fpga/firmware/c1p_floppy/src/sd_spi.h`
+      (default 4); the banner line "Card: … SPI clock" shows the clock in use.
 - [ ] **Mechanical:** J3 is a push-push socket: check that the pseudo card locks in it. Secure the
       cable near the board, so pulling on it cannot release the card. The ribbon leaves J3 over
       the 600's chips: check that it has room to pass.
@@ -334,14 +337,20 @@ fine within these rules:
 bitstream; the compiled pinout matches the schematic netlist for all 42 assigned pins.
 
 - [ ] **RISC-V debug:** the Sapphire uses its soft TAP (`SOFT_TAP = 1`) on `T_RV_JTAG_*` =
-      FT4232H channel A (ADBUS0–3). The IDE's launch `c1p_floppy_softTap.launch` uses the
-      generated `external.cfg`, which targets an FT232H (`0x0403 0x6014`, no channel): add a
-      board adapter config in `fpga/firmware/` (`ftdi vid_pid 0x0403 0x6011`, `ftdi channel 0`,
-      `ftdi layout_init 0x0008 0x002b`, device description per U8) and point the launch's
-      OpenOCD options at it instead of `external.cfg`. TCK (pin 63 since Swap 5, pin 79 before) is not a
+      FT4232H channel A (ADBUS0–3). Adapter config done 2026-11-09:
+      `fpga/firmware/c1p_floppy_ft4232h.cfg` (`ftdi vid_pid 0x0403 0x6011`, `ftdi channel 0`,
+      `ftdi layout_init 0x0008 0x002b`), and `c1p_floppy_softTap.launch` uses it instead of the
+      generated `external.cfg`; OpenOCD parses it. **Still open:** connect on the board (FPGA
+      configured first), load and run the ELF; add `ftdi device_desc` once U8 is programmed.
+      TCK (pin 63 since Swap 5, pin 79 before) is not a
       GCLK pin; Efinity routes it as a fabric clock, timing is met at the 10 MHz constraint.
       `layout_init` direction 0x002b includes ADBUS5 as an output driven low: it enables U15, the
       TDO buffer (2026-10-26); without it OpenOCD reads TDO as constant high.
+- [ ] **Bring-up firmware: microSD** (`fpga/firmware/c1p_floppy`, 2026-11-09, built, not run
+      yet). Terminal on FT4232H channel C (115200 8N1). Check: banner and blinking LED1; no
+      card → "No card"; a FAT32 SDHC card with known files → "Card inserted", card and volume
+      info and a root listing that matches a PC's; removing it → "No card", LED2 off; `l` lists
+      again; a FAT16 card works; an exFAT or unformatted card gives a clean `FR_NO_FILESYSTEM`.
 - [ ] **First firmware / bring-up:** with the C1P running, read `c1p_bus_monitor` at APB slave 0
       (`0xF8100000`: LIVE, `+4` LAST, `+8` COUNT) and check every address and data line,
       PHI2 and RW.
@@ -391,7 +400,12 @@ to it in `top.vhd` so CCK toggles in user mode.
       internal flash and the application at flash `0x180000` (built and checked by disassembly,
       2026-10-21). Remaining steps:
   - [ ] Efinity Programmer: write the application `.bin` to flash `0x180000` next to the
-        bitstream; check that it starts after power-up without the debugger.
+        bitstream; check that it starts after power-up without the debugger. Build it with
+        `make DEBUG=no` / Eclipse configuration Release, file
+        `build/release/c1p_floppy.bin` (the makefile fails if it exceeds 0xBC00 bytes; the bring-up
+        firmware has 13 370). Look up in the Efinity Programmer docs how to combine the
+        bitstream with a binary at an address; the bitstream (~663 KB) must end below
+        `0x180000`.
 - [ ] **PCB:** pins 18 (GPIOL_09_CDI1), 19 (GPIOL_08_CDI0), 22 (GPIOL_05_CSO) and 26
       (GPIOL_01_CCK) connect to the internal flash: no traces, pads or test points on them.
 - [ ] **PCB:** the total load on each SPI pin of a Q100F3 must stay below 25 pF (T20 DS). Keep the

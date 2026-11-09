@@ -35,8 +35,11 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   `c1p_floppy.peri.xml`; a record only, re-running it overwrites the GUI edits.
 - `tools/pincheck.py` — compares `outflow/c1p_floppy.pinout.csv` with a schematic netlist
   export; run it after any pinout change (usage in the file header).
-- `firmware/c1p_floppy/` — the Sapphire application (minimal so far), an Efinity RISC-V IDE
-  project (see "Firmware" below). `build/` is ignored by git.
+- `firmware/c1p_floppy/` — the Sapphire application (bring-up firmware: card detect, FatFs,
+  root listing on UART0), an Efinity RISC-V IDE project (see "Firmware" below). `build/` is
+  ignored by git.
+- `firmware/c1p_floppy_ft4232h.cfg` — OpenOCD adapter config for the soft TAP on FT4232H
+  channel A (see "Firmware").
 - `firmware/bootloader/` — the project's SPI flash bootloader (makefile project, see "Firmware").
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
   (JTAG on BDBUS0–3, CRESET_N = BDBUS5, SS = BDBUS6; both are inputs in the FT4232H's
@@ -83,9 +86,40 @@ sets the workspace variable `BSP=efinix/EfxSapphireSoc`.
 
 ```bash
 cd firmware/c1p_floppy
-PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
+PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make            # -Og -g3 → build/debug/
+PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no   # -Os → build/release/ (flash boot)
 ```
 
+- Debug / release: `DEBUG` (`soc.mk`: `DEBUG ?= yes`, `DEBUG_OG ?= yes`) selects the flags in
+  `riscv64-unknown-elf.mk`: `yes` → `-g3 -Og` (`-O0` with `DEBUG_OG=no`), `no` → `-Os` (`-O3`
+  with `BENCH=yes`). The project makefile gives each variant its own `OBJDIR`
+  (`build/debug`, `build/release`), so switching needs no clean and `make clean` removes only
+  the current variant. The Eclipse project has two configurations, **Debug** (`make
+  DEBUG=yes`) and **Release** (`make DEBUG=no`), as build command arguments in `.cproject`;
+  the launch always builds Debug and loads `build/debug/c1p_floppy.elf`.
+- The makefile lists every source file explicitly (no wildcards); a new file must be added to
+  `SRCS`. After linking it checks that `c1p_floppy.bin` fits the bootloader's 0xBC00 bytes.
+- Application (`firmware/c1p_floppy/src/`): `c1p_floppy.c` (main loop: LED1 blinks, LED2 =
+  card mounted, card detect debounced 50 ms, on insertion mount and list `/`; UART commands
+  `l` = mount and list again, `?` = help), `board.h` (GPIO0 bits), `sd_spi.c/.h` (SD/SDHC in
+  SPI mode on SPI1, own driver: init at 397 kHz, then `SD_FAST_DIV` = 4 → 5 MHz; every receive
+  sends 0xFF because `top.vhd` ignores the SPI master's write enable), `diskio.c` (FatFs glue,
+  card detect → `STA_NODISK`). Output with ChaN's `xprintf` (`bsp_printf` has no widths or
+  `%u`).
+- `src/fatfs/` is ChaN's FatFs **R0.16 w/patch 2** (`ff16.zip` from elm-chan.org/fsw/ff/,
+  then `patch/ff16p1.diff` and `patch/ff16p2.diff` on `ff.c`; patch-2 fixes CVE-2026-6682/6683/
+  6687, malformed FAT/exFAT boot sectors). Files unchanged except CRLF → LF (the patches are LF)
+  and `ffconf.h`: from R0.16's default, changed only `FF_CODE_PAGE` 437, `FF_USE_LFN` 1 (static
+  buffer), `FF_FS_NORTC` 1 with a fixed date; mkfs, chmod, label, relative paths and exFAT are
+  off by default. The separate `ffunicode.zip` patch only shrinks DBCS tables (not 437). Check
+  the patches page for newer patches before updating. The copy is needed because `ff.h`
+  includes `"ffconf.h"` from its own directory. `xprintf.c/.h` (ChaN, 2021) come from the
+  BSP's `app/fatfs` with Efinix's `bsp.h` include and `bsp_read()` removed; `xprintf.h`: input,
+  dump and long long off.
+- Size (2026-11-09, bring-up firmware): `DEBUG=no` 13 370 bytes `.bin` (text 10 824, data
+  2 546), RAM used 20.6 KB of 48 KB including the 6 KB stack; default build 15 290 bytes. Of the
+  code: FatFs ~5.9 KB, code page 437 ~1.4 KB, main ~2.9 KB, SD driver ~1.6 KB, xprintf ~1 KB,
+  libgcc ~1.3 KB (64-bit division in the ms timer), libc ~1.1 KB.
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
   own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated
@@ -109,21 +143,24 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make
 - Debugging: `firmware/c1p_floppy/c1p_floppy_softTap.launch` (GDB Hardware Debugging with
   "GNU MCU OpenOCD", created by the IDE with the project). It starts the IDE's OpenOCD
   (`${eclipse_home}/../openocd/bin/openocd`) with `-c 'set bsp_loc {…/embedded_sw/sapphire}'`
-  and two configs from `embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/`:
-  `external.cfg` (the FTDI adapter) and `debug_softTap.cfg` (800 kHz TCK, TAP `fpga_spinal`,
-  irlen 5, `riscv` target with work area at `0xF9000000`, then `init` and `halt`). GDB connects
-  on port 3333 with `set arch riscv:rv32`, resets with `init`, loads `build/c1p_floppy.elf` into
+  and two configs: `firmware/c1p_floppy_ft4232h.cfg` (the board's FTDI adapter, below) and
+  `debug_softTap.cfg` from `embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/` (800 kHz
+  TCK, TAP `fpga_spinal`, irlen 5, `riscv` target with work area at `0xF9000000`, then `init`
+  and `halt`). GDB connects
+  on port 3333 with `set arch riscv:rv32`, resets with `init`, loads `build/debug/c1p_floppy.elf` into
   the on-chip RAM ("debug in RAM"), resets with `halt` and continues; semihosting is on. Register
   and peripheral views use `sapphire_soc_32bit-reg.xml` and `sapphire_soc_xsvd.json` from the same
   folder. The soft TAP is part of the gateware, so the FPGA must be configured first.
 - The generated `external.cfg` does **not** match this board: it targets an FT232H
   (`ftdi vid_pid 0x0403 0x6014`, no `ftdi channel`, `ftdi device_desc "sapphireBoard_rev0"` from
-  the IP setting `DEVKIT_CUSTOM`). The soft TAP sits on the FT4232H (`0x0403 0x6011`), channel A
-  = `ftdi channel 0` (ADBUS0–3 = `T_RV_JTAG_TCK/TDI/TDO/TMS`; ADBUS4–7 are unconnected, so
-  `ftdi layout_init 0x0008 0x000b` fits); the device description depends on what U8 holds. A
-  board adapter config belongs in `firmware/` (regenerating the IP rewrites `external.cfg`),
-  and the launch's OpenOCD options must point at it (`../TODO.md`, "RISC-V debug"). Channel B
-  stays with the Efinity Programmer, so both can be connected at the same time.
+  the IP setting `DEVKIT_CUSTOM`), and regenerating the IP rewrites it. The launch uses
+  `firmware/c1p_floppy_ft4232h.cfg` instead: FT4232H `0x0403 0x6011`, `ftdi channel 0`
+  (ADBUS0–3 = `T_RV_JTAG_TCK/TDI/TDO/TMS`), `ftdi layout_init 0x0008 0x002b` — ADBUS5
+  (`FT_RV_JTAG_OE_N`) is an output driven low, which enables U15, the TDO buffer; without it
+  OpenOCD reads TDO as constant high. It sets `LEGACY_IDE`, `STANDARD_DEBUG` and `_CPUTAPID`
+  like `external.cfg`, because `debug_softTap.cfg` reads them. No `ftdi device_desc` until U8
+  is programmed. Channel B stays with the Efinity Programmer, so both can be connected at the
+  same time.
 - Keep project software (applications, a custom bootloader) out of `embedded_sw/`: it is
   git-ignored, and regenerating the IP rewrites its files, including
   `software/standalone/bootloader/src/bootloaderConfig.h`.
@@ -154,12 +191,16 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   (`0xF8014000`, internal flash), SPI1 (`0xF8015000`, microSD; 8-bit words), GPIO0 (4 bits), user timer 0, APB slave 0, debug enabled with `SOFT_TAP = 1`:
   the soft TAP sits on `T_RV_JTAG_*` = FT4232H channel A, independent of the configuration
   JTAG on channel B. Peripheral clock 50 MHz.
-- Boot: the RAM init `.bin` files hold Efinix's prebuilt bootloader (top 1 KB of the RAM,
-  `0xF900BC00`). Disassembled, it reads 0xBC00 bytes from flash address `0x380000` through SPI0
-  into `0xF9000000` and jumps there. SPI0 now reaches the internal flash, but `0x380000` is
-  beyond its 2 MB (the compressed bitstream takes ~663 KB from `0x0`), so the default
-  bootloader still finds no application; `firmware/bootloader` reads from `0x180000`. Until it
-  is in the RAM init (`../TODO.md`), load the application with the debugger.
+- Boot: the IP Manager's Custom On-Chip RAM Application is `firmware/bootloader/build/bootloader.hex`
+  (since commit e1a8794), so the RAM init `.bin` files, and with them the bitstream, hold the
+  project's bootloader (top 1 KB of the RAM, `0xF900BC00`). After configuration it reads 0xBC00
+  bytes from flash address `0x180000` through SPI0 into `0xF9000000` and jumps there. The
+  application is therefore not part of the bitstream: `firmware/c1p_floppy/build/release/c1p_floppy.bin`
+  goes into the internal flash at `0x180000`, next to the bitstream at `0x0` (~663 KB
+  compressed, 2 MB flash), and changing the firmware needs no FPGA compile (writing it there is
+  still open, `../TODO.md` "Boot path"). Until then the bootloader copies erased flash and
+  jumps into it; the debugger loads the ELF into RAM over it. Efinix's default bootloader
+  (only written while the option is off) reads from `0x380000`, beyond the 2 MB flash.
 - Custom RAM contents (Sapphire UG, "Modify the Bootloader", `../docs/riscv-sapphire-ug-v8.2.pdf`
   pp. 25–31): in the IP Manager's Cache/Memory tab, turn on **Custom On-Chip RAM Application**
   and select a `.hex` (`settings.json`: `HexFile_PathEnable`, `HexFile_Path`, stored relative).
