@@ -94,8 +94,11 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
   `riscv64-unknown-elf.mk`: `yes` → `-g3 -Og` (`-O0` with `DEBUG_OG=no`), `no` → `-Os` (`-O3`
   with `BENCH=yes`). The project makefile gives each variant its own `OBJDIR`
   (`build/debug`, `build/release`), so switching needs no clean and `make clean` removes only
-  the current variant. Efinix's `standalone.mk` has no header dependencies: after changing a
-  header, `make clean` (or delete `build/`) before building. The Eclipse project has two
+  the current variant. Efinix's `standalone.mk` has no header dependencies; the project
+  makefile adds them (`CFLAGS += -MMD -MP` before the includes, because `standalone.mk`
+  bakes `CFLAGS` into its `$(eval)` compile rules, then `-include` of the `.d` files, which
+  also cover the BSP headers), and every object depends on the makefile itself. The
+  bootloader's makefile does not have this. The Eclipse project has two
   configurations, **Debug** (`make DEBUG=yes`) and **Release** (`make DEBUG=no`), as build
   command arguments in `.cproject`; the launch always builds Debug and loads
   `build/debug/c1p_floppy.elf`.

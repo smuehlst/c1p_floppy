@@ -14,6 +14,13 @@ SRCS = 	src/c1p_floppy.c \
 
 CFLAGS += -Isrc -Isrc/fatfs
 
+# Header dependencies, which Efinix's standalone.mk does not track: GCC writes a
+# .d file next to every object (-MMD: user headers only, including the BSP's;
+# -MP: dummy targets, so a deleted header does not break the build). This has
+# to come before the includes: standalone.mk creates its compile rules with
+# $(eval), which expands CFLAGS at that point. The .d files are included below.
+CFLAGS += -MMD -MP
+
 # Build variants (Eclipse configurations Debug / Release):
 #   make            DEBUG=yes: -g3 -Og (soc.mk default), output in build/debug
 #   make DEBUG=no   -Os, output in build/release (the image for flash boot)
@@ -32,6 +39,11 @@ include ${STANDALONE}/common/riscv64-unknown-elf.mk
 include ${STANDALONE}/common/standalone.mk
 
 LDSCRIPT =  ${BSP_PATH}/linker/default.ld
+
+# Header dependencies from the .d files (see -MMD above). Objects also depend on
+# this makefile, so changed flags rebuild everything.
+-include $(OBJS:.o=.d)
+$(OBJS): makefile
 
 # Flash boot: firmware/bootloader copies USER_SOFTWARE_SIZE = 0xBC00 bytes from
 # flash 0x180000 into the on-chip RAM, so the image must not be larger.
