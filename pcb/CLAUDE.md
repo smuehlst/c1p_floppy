@@ -206,7 +206,8 @@ Functional blocks, by designator:
   routing step is recorded in `../TODO.md` (sections "PCB layout: …") with its coordinates and the
   reason for the chosen path; read the relevant item before moving a part or track there. FPGA
   pins were swapped for routing (Swaps 1–6, same file). What remains before ordering is the
-  finishing list in `../TODO.md` (teardrops on vias and THT pads, final DRC, fabrication outputs).
+  finishing list in `../TODO.md` (fabrication outputs, JLCPCB placement preview). Teardrops are
+  on the board; the final review of 2026-11-10 found ERC, DRC and parity clean.
   Placement basis: footprints imported with "Update PCB from Schematic" (`c0e61d2`), scripted
   initial placement (2026-10-22), then adjusted per routing step. Fixed positions follow `../TODO.md`
   ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
@@ -218,7 +219,10 @@ Functional blocks, by designator:
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
   hidden and only the F.Fab one remains. The board text `C1P Floppy  Rev ${REVISION}` (bottom
   edge) takes the revision from the board's title block; the schematic has its own title block,
-  so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema). No
+  so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema). Function
+  labels on the silkscreen are board texts: `+` at J4, `GND` at J5 pin 5, `USER` at SW2, `CRST`
+  at SW1 (2026-11-10). Net names at the test points and LED labels do not fit (see
+  `../TODO.md`, "Test points"). No
   `JLCJLCJLCJLC` placeholder: JLCPCB now adds no order-number mark by default and would print it
   literally.
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split

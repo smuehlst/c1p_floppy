@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "C1P Floppy Disk Emulator and RAM Extension")
-		(date "2026-10-21")
+		(date "2026-11-10")
 		(rev "1.0")
 		(company "Stephan Mühlstrasser")
 		(comment 1 "Ohio Scientific Challenger 1P (OSI 600) expansion board, Efinix Trion T20Q100F3C4")

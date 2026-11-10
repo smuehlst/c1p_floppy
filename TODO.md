@@ -114,6 +114,13 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       AWG 26 / 0.14 mm² as the minimum, 4–6 mV drop per 10 cm at 0.45 A), soldered to a wide part
       of the 5 V rail near the supply input, kept short and fixed so that it cannot pull on the
       pin.
+- [ ] **Bring-up: DD low level** (final review, 2026-11-10). The 600 terminates DD with R9
+      220 Ω to +5 V and R74 390 Ω to GND (hand-drawn on `docs/osi/OSI_600_schematic.pdf`
+      sheet 1), so Q1 sinks about 23 mA when `T_DD` is high. The BSS138 in the BOM (C7420339)
+      specifies RDS(on) only at 4.5 V and 10 V gate drive (< 3 Ω), and Q1 gets 3.3 V with a
+      threshold of up to 1.6 V. Expected about 0.1 V. Measure J1 pin 3 against GND during a
+      read from `$2000–$9FFF`: low below 0.4 V (the 8T28 enables need < 0.85 V), high about
+      3.2 V. Above 0.4 V: replace Q1 with a logic-level part specified at 2.5 V gate drive.
 - [ ] **Dry fit** before soldering: the catalog gives no PCB hole and no sleeve diameter. Scaled
       from the drawing the sleeve is about 1.35 mm and the collar below it about 0.94 mm, so the
       sleeve's end should rest on the board (body top 4.9 mm above it), like the Mill-Max with
@@ -155,7 +162,12 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       keep them clear of the 600's parts (see the J1 clearance check above).
 - [ ] **BOM:** loops in the BOM with field `MPN`: all nine are **Keystone 5002** (white, 0.040" /
       1.02 mm hole; DigiKey 36-5002-ND, €0.19 from 25 pieces, 2026-10-30) since 2026-10-30, one
-      part to buy; the silkscreen names the nets. DigiKey ships to Germany free from €75,
+      part to buy. The silkscreen shows only the numbers `TP1`–`TP16` (none at TP8, where no
+      text fits); the nets are: TP1, TP2 GND; TP3 VIN; TP4 +5V; TP5 VCCIO; TP6 VCC; TP7 T_PHI2;
+      TP8 T_OE_N; TP9 T_DD; TP10 CDONE; TP11 NSTATUS; TP12 RESET; TP13 SS_N; TP14 VCCIO_EN;
+      TP15 FT_RESET_N; TP16 T_CLK12M. Net names next to the numbers were tried on 2026-11-10
+      and fit at only 8 of the 16 points, so none were added. LEDs from left to right: D3
+      CDONE, D4 NSTATUS error, D5 LED1, D6 LED2 (labels fit at only one of the four). DigiKey ships to Germany free from €75,
       otherwise €25. History: until 2026-10-29 five colours (5000 red VIN / +5V, 5001 black GND,
       5002 white signals, 5003 orange VCCIO, 5004 yellow VCC), then all 5000 (red), then
       Multicomp TEST-1(R) while Keystone seemed to cost €25 extra (`Multicomp_TEST-1.pdf`; it
@@ -252,7 +264,8 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 ## PCB layout: finishing (after routing)
 
 - [ ] **Rerun Fabrication Toolkit before the order:** `production/` is from 2026-10-26, older than
-      the board commits of 2026-10-29/30 and the J4 `+`.
+      the board commits of 2026-10-29/30, the J4 `+` and the silkscreen labels of 2026-11-10
+      (`GND` at J5, `USER`, `CRST`).
 - **JLCPCB quote settings** (reference, collected 2026-10-26): a new Gerber
       upload resets the form to its defaults, even on an existing quote, so set these again each time.
       Expect about €7.13 for 5 bare boards; much more means a wrong setting (usually the via hole).
