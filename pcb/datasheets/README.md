@@ -18,7 +18,8 @@ further files downloaded on 2026-10-18.
 | U13 | USBLC6-2SC6 | `USBLC6-2.pdf` | ST USBLC6-2 (DS4260 Rev 7, December 2021) | `usblc6-2.pdf` |
 | U14 | USBLC6-4SC6 | `USBLC6-4.pdf` | ST USBLC6-4 (DocID11068 Rev 7, November 2015) | `USBLC6-4.pdf` |
 | U15 | SN74LVC1G125DBVR | `sn74lvc1g125.pdf` | TI SN74LVC1G125 (SCES223U, rev. August 2026), downloaded 2026-10-27 | `sn74lvc1g125.pdf` |
-| Q1–Q4, Q6, Q7 | hongjiacheng BSS138 | `BSS138_hongjiacheng.pdf` | Zhuhai Hongjiacheng BSS138 Rev 2.1 (pinout 1 G, 2 S, 3 D; Vth 0.8–1.6 V), JLCPCB part C7420339, downloaded 2026-10-22 | `C7420339.pdf` |
+| Q1 | Nexperia NX3008NBK | `NX3008NBK.pdf` | Nexperia NX3008NBK product data sheet, 5 November 2022 (pinout 1 G, 2 S, 3 D; Vth 0.6–1.1 V; RDSon max 2.1 Ω at 2.5 V, 2.8 Ω at 1.8 V), JLCPCB part C179399 (NX3008NBK,215), downloaded 2026-11-10 | `NX3008NBK.pdf` |
+| Q2–Q4, Q6, Q7 | hongjiacheng BSS138 | `BSS138_hongjiacheng.pdf` | Zhuhai Hongjiacheng BSS138 Rev 2.1 (pinout 1 G, 2 S, 3 D; Vth 0.8–1.6 V), JLCPCB part C7420339, downloaded 2026-10-22 | `C7420339.pdf` |
 | — | onsemi BSS138 | `BSS138.pdf` | onsemi BSS138/D (former Q1–Q4 part, kept for reference) | `BSS138-D.PDF` |
 | — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |

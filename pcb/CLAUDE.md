@@ -64,8 +64,10 @@ same X. The channel order follows the J1 pin order and the planned placement (se
 - **U6** — address bus, both halves `DIR = OE = GND` (C1P → FPGA only).
 - **U11** — half 1 data (`DIR = T_DD`, `OE = T_OE_N`), half 2 `PHI2`/`RW` inputs
   (`DIR = OE = GND`); 2B2–2B7 are unused inputs tied to GND.
-- **Q1/Q2/Q3** (BSS138) — open-drain drivers from `T_DD`/`T_NMI`/`T_IRQ` onto `C1P_DD_N`/
-  `C1P_NMI_N`/`C1P_IRQ_N`.
+- **Q1/Q2/Q3** — open-drain drivers from `T_DD`/`T_NMI`/`T_IRQ` onto `C1P_DD_N`/
+  `C1P_NMI_N`/`C1P_IRQ_N`. Q2/Q3 are BSS138. Q1 is an NX3008NBK (since 2026-11-10): the 600
+  terminates DD with 220 Ω to +5 V and 390 Ω to GND, so Q1 sinks about 23 mA, and the BSS138
+  in the BOM specifies its on-resistance only from 4.5 V gate drive (NX3008NBK: 2.1 Ω at 2.5 V).
 
 ### Net naming drives the design rules
 

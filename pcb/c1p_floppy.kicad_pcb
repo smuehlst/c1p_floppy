@@ -34219,7 +34219,7 @@
 				)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 0 2.4 180)
 			(layer "F.Fab")
 			(uuid "2f591117-d3e1-49f9-900e-5e50addfefe1")
@@ -34230,7 +34230,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -34242,7 +34242,7 @@
 				)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -34254,7 +34254,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -34267,7 +34267,7 @@
 				)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -34280,7 +34280,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -60839,7 +60839,7 @@
 		(uuid "3eb4fa4d-dc15-0dd9-3463-1c57aa46a4aa")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30063)
+		(priority 30062)
 		(attr
 			(teardrop
 				(type padvia)
@@ -70077,7 +70077,7 @@
 		(uuid "f1e68aa2-d9b6-0411-01eb-5dd59b31fc0a")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30061)
+		(priority 30064)
 		(attr
 			(teardrop
 				(type padvia)
@@ -70233,7 +70233,7 @@
 		(uuid "f2dd7f40-aa95-014a-166c-b5757eb83243")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30062)
+		(priority 30061)
 		(attr
 			(teardrop
 				(type padvia)
@@ -71100,7 +71100,7 @@
 		(uuid "fe87c530-2e17-0199-180b-46fa0b30ee6b")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30064)
+		(priority 30063)
 		(attr
 			(teardrop
 				(type padvia)
@@ -71220,7 +71220,7 @@
 		(uuid "02af07bb-5309-09f3-06f4-bb0c20b7e060")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30052)
+		(priority 30051)
 		(attr
 			(teardrop
 				(type padvia)
@@ -71892,7 +71892,7 @@
 		(uuid "2bd183bc-bc64-018d-3be5-4193c4566a22")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30054)
+		(priority 30059)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72089,7 +72089,7 @@
 		(uuid "3c07f21a-98db-0b91-3d1b-a9d224c80621")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30032)
+		(priority 30029)
 		(attr
 			(teardrop
 				(type padvia)
@@ -73869,7 +73869,7 @@
 		(uuid "af517696-ace1-01de-35b4-e04ee985b6b3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30029)
+		(priority 30032)
 		(attr
 			(teardrop
 				(type padvia)
@@ -74419,7 +74419,7 @@
 		(uuid "e5ab7c3f-d935-0895-14df-fc3e766f429c")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30051)
+		(priority 30052)
 		(attr
 			(teardrop
 				(type padvia)
@@ -74654,7 +74654,7 @@
 		(uuid "f663895a-2581-05d9-3bf6-c56c4c3c057f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30059)
+		(priority 30054)
 		(attr
 			(teardrop
 				(type padvia)

@@ -122,12 +122,12 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       of the 5 V rail near the supply input, kept short and fixed so that it cannot pull on the
       pin.
 - [ ] **Bring-up: DD low level** (final review, 2026-11-10). The 600 terminates DD with R9
-      220 Ω to +5 V and R74 390 Ω to GND (hand-drawn on `docs/osi/OSI_600_schematic.pdf`
-      sheet 1), so Q1 sinks about 23 mA when `T_DD` is high. The BSS138 in the BOM (C7420339)
-      specifies RDS(on) only at 4.5 V and 10 V gate drive (< 3 Ω), and Q1 gets 3.3 V with a
-      threshold of up to 1.6 V. Expected about 0.1 V. Measure J1 pin 3 against GND during a
-      read from `$2000–$9FFF`: low below 0.4 V (the 8T28 enables need < 0.85 V), high about
-      3.2 V. Above 0.4 V: replace Q1 with a logic-level part specified at 2.5 V gate drive.
+      220 Ω to +5 V and R74 390 Ω to GND (`docs/osi/OSI_600_schematic.pdf` sheet 1, also in
+      the Sams schematic), so Q1 sinks about 23 mA when `T_DD` is high. Q1 is therefore an
+      NX3008NBK (C179399, JLCPCB Extended part) since 2026-11-10: RDSon max 2.1 Ω at 2.5 V
+      gate drive, so about 0.05 V. The BSS138 (C7420339, still Q2–Q4, Q6, Q7) specifies
+      RDSon only at 4.5 V and 10 V. Measure J1 pin 3 against GND during a read from
+      `$2000–$9FFF`: low below 0.4 V (the 8T28 enables need < 0.85 V), high about 3.2 V.
 - [ ] **Dry fit** before soldering: the catalog gives no PCB hole and no sleeve diameter. Scaled
       from the drawing the sleeve is about 1.35 mm and the collar below it about 0.94 mm, so the
       sleeve's end should rest on the board (body top 4.9 mm above it), like the Mill-Max with
@@ -308,7 +308,9 @@ Decisions that set the outline, the placement sides or footprints; settle them b
         proof for C830041 (U8 and U13 share a footprint but needed different corrections), so the
         confirmation at order time stays. C830041 must be selected again for the order.
 - [ ] **JLCPCB placement preview** after upload: check pin 1 / polarity of the parts the plugin did
-      not rotate, D1, D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
+      not rotate, Q1 (NX3008NBK C179399 since 2026-11-10; placement confirmed in the preview of the
+      test upload on 2026-11-10), D1,
+      D2, D7, D8 (project footprint `D_SOD-123FL_onsemi`), the LEDs D3–D6 (D3, D5,
       D6 turned 180° on the board), J2, J3, SW1, SW2, U15 (C23654, added 2026-10-26), and of the
       corrected U1, U7, U6, U11. Fix a wrong one with an `FT Rotation Offset` field on its symbol
       and run the plugin again.
