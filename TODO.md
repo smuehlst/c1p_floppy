@@ -101,8 +101,15 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       Nexperia requires). This is also why U6/U11 must stay Nexperia (see "Ordering: JLCPCB
       stock"): TI's SN74ALVC164245 (SCAS416Q) has no Ioff and asks for VCCA first.
       Gateware part done 2026-11-08 (`fpga/c1p_bus_if.vhd`: 16 PHI2 edges to activate, 10 µs
-      without one to drop back). **Still open:** the weak pull-downs; all bus inputs are
-      `pull_option="none"` in `fpga/c1p_floppy.peri.xml` (Interface Designer GUI edit).
+      without one to drop back). Weak pull-downs done 2026-11-10 on `t_d[7:0]`, `t_phi2` and
+      `t_rw` (bank 1, set through the Interface Designer API; compiled, timing met, pincheck
+      0 mismatches). **Not possible on `T_A0`–`T_A15`:** the bank-B pins (LVDS as GPIO)
+      have no weak pull-down ("Resource GPIOB_… does not support weak pull down", and an
+      error in input mode), so the address inputs float while `+5V` is off. Accepted: it
+      only happens on the bench (J4 without the C1P), the bus interface stays in its safe
+      state until `T_PHI2` toggles, and `T_PHI2` is now held low. A hardware fix would be 16
+      external pull-downs on `T_A*` in a later board revision. Until the FPGA is
+      configured, the bitstream's `io_weak_pullup` pulls all pins up instead.
 
 ## J1 (Preci-Dip 123-83-640-41-001101, plugs into the 600's J1)
 

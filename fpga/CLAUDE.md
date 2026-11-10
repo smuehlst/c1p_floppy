@@ -270,6 +270,10 @@ schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`
 - GPIO0: bit 0/1 = user LEDs D5/D6 (high = on), bit 2 = SW2 (low = pressed), bit 3 = card
   detect (low = card present).
 - Weak pull-ups on the UART RX and the soft-TAP inputs, which float while the FT4232H is idle.
+- Weak pull-downs on `t_d[7:0]`, `t_phi2` and `t_rw` (2026-11-10), which float while the
+  translators' 5 V side is off (see `../TODO.md`, "translators with the C1P off"). The address
+  inputs `t_a[15:0]` have none: the bank-B pins (LVDS as GPIO) support no weak pull-down, and
+  the Interface Designer's design check fails if one is set there.
 
 `c1p_bus_monitor` (APB slave 0 at `0xF8100000`, `IO_APB_SLAVE_0_INPUT` in the BSP's `soc.h`)
 synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
