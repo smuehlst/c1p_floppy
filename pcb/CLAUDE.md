@@ -217,19 +217,28 @@ Functional blocks, by designator:
   finishing list in `../TODO.md` (fabrication outputs, JLCPCB placement preview). Teardrops are
   on the board; the final review of 2026-11-10 found ERC, DRC and parity clean.
   **Teardrops (`60b9669`):** on all vias and the round/oval THT pads, not on SMD pads, the
-  rectangular J4.1/J5.1 or J2's shell. Two groups of J1 pads have none on purpose:
-  the GND pins 8–10, 28–30, 37–40 have no track (they reach GND through the In1.Cu plane, and
-  KiCad builds a teardrop only where a track enters a pad), and on pins 22, 24–27, 35, 36 the
-  per-pad teardrop flag is off (the flag keeps them off when Pcbnew regenerates the teardrops).
-  There the track leaves the pad diagonally or bends at its edge, and the teardrops came
-  0.151–0.247 mm from the tracks passing between the pins. `60b9669` removed them because that is
-  below the 0.28 mm PTH-pad-to-track clearance (`c1p_floppy.kicad_dru`), but that rule is not
-  what applies: DRC checks a teardrop as a zone, against the 0.15 mm net-class clearance, and a
-  teardrop is etched surface copper like a track (JLCPCB minimum 0.1 mm); the 0.28 mm is for
-  the drilled and plated pad. So these pins could take teardrops. Pin 32 got one back on
-  2026-11-11: 0.247 mm to the parallel `C1P_PHI2` diagonal, DRC clean. The remaining seven are
-  low risk without: J1's 1.1 mm holes in 2.2 × 1.5 mm pads leave enough annular ring for
-  JLCPCB's drill tolerance, and the soldered socket posts carry the mechanical load.
+  rectangular J4.1/J5.1 or J2's shell. Every J1 signal pin has one (since 2026-11-11); the GND
+  pins 8–10, 28–30, 37–40 have none because no track enters them (they reach GND through the
+  In1.Cu plane, and KiCad builds a teardrop only where a track enters a pad). `60b9669` had left
+  pins 22, 24–27, 32, 35, 36 without, because their teardrops came 0.151–0.247 mm from the
+  tracks passing between the pins, below the 0.28 mm PTH-pad-to-track clearance
+  (`c1p_floppy.kicad_dru`). That rule is not what applies: DRC checks a teardrop as a zone,
+  against the 0.15 mm net-class clearance, and a teardrop is etched surface copper like a track
+  (JLCPCB minimum 0.1 mm); the 0.28 mm is for the drilled and plated pad. Tightest now: pin 22
+  (`C1P_A10`), whose teardrop the zone fill trims to exactly 0.150 mm from `C1P_A6`; pins 24/25
+  0.20 mm from `C1P_A4`. For these teardrops the A15, D4, D5 tracks were rerouted to leave their
+  pads horizontally, and `C1P_D2` moved.
+  **Tracks between J1 pins (2026-11-11):** the router had laid the horizontal runs through the
+  right column at exactly the 0.28 mm minimum to one pad. A script moved the 14 horizontal
+  segments that pass between two right-column pins (A0–A3, A5–A7, D0–D3, DD_N, IRQ_N, NMI_N) to
+  the midpoint between the pins (0.370 mm to both pads), sliding the joints along their 45°
+  diagonals. Pins 27–40 now have ≥ 0.370 mm. Pins 21–26 stay at 0.280–0.284 mm: there the
+  diagonals of A5–A7 and A3 pass the pad corners and A8 runs below pin 21; A4/A12/A13 between
+  pins 24/25 end on U6 pads and were not moved. Pcbnew does not rebuild
+  teardrops after a scripted track edit: a teardrop whose track changed is rebuilt by opening
+  that pad's Pad Properties and clicking OK (here J1 pins 1, 2, 3, 5, 12, 17, 18, 19). To route
+  centred between J1 pins by hand, put the grid origin on a J1 pin and use a 1.27 mm grid; the
+  board's grid origin is (82.425, 80.25), saved in the board file, so restore it afterwards.
   Pcbnew's Pad Properties dialog writes its values into the board's default pad on OK, so
   editing a pad there changes `defaults.pads` (drill/width/height) in `.kicad_pro`
   (2026-11-11: J1's 1.1 / 2.2 × 1.5 mm). It only seeds pads placed by hand; leave it.
