@@ -219,14 +219,20 @@ Functional blocks, by designator:
   **Teardrops (`60b9669`):** on all vias and the round/oval THT pads, not on SMD pads, the
   rectangular J4.1/J5.1 or J2's shell. Two groups of J1 pads have none on purpose:
   the GND pins 8–10, 28–30, 37–40 have no track (they reach GND through the In1.Cu plane, and
-  KiCad builds a teardrop only where a track enters a pad), and on pins 22, 24–27, 32, 35, 36
-  the per-pad teardrop flag is off. There the track leaves the pad diagonally or bends at its
-  edge, and the teardrop came 0.151–0.247 mm from the tracks passing between the pins. That is
-  below the 0.28 mm PTH-pad-to-track clearance the board keeps (`c1p_floppy.kicad_dru`), which J1's
-  2.2 × 1.5 mm pads were sized for. The pad flag keeps them off when Pcbnew regenerates the
-  teardrops. Low risk: 1.1 mm holes in these pads leave enough annular ring for JLCPCB's drill
-  tolerance, and the soldered socket posts carry the mechanical load. Getting teardrops there would mean rerouting the tracks
-  between the pins.
+  KiCad builds a teardrop only where a track enters a pad), and on pins 22, 24–27, 35, 36 the
+  per-pad teardrop flag is off (the flag keeps them off when Pcbnew regenerates the teardrops).
+  There the track leaves the pad diagonally or bends at its edge, and the teardrops came
+  0.151–0.247 mm from the tracks passing between the pins. `60b9669` removed them because that is
+  below the 0.28 mm PTH-pad-to-track clearance (`c1p_floppy.kicad_dru`), but that rule is not
+  what applies: DRC checks a teardrop as a zone, against the 0.15 mm net-class clearance, and a
+  teardrop is etched surface copper like a track (JLCPCB minimum 0.1 mm); the 0.28 mm is for
+  the drilled and plated pad. So these pins could take teardrops. Pin 32 got one back on
+  2026-11-11: 0.247 mm to the parallel `C1P_PHI2` diagonal, DRC clean. The remaining seven are
+  low risk without: J1's 1.1 mm holes in 2.2 × 1.5 mm pads leave enough annular ring for
+  JLCPCB's drill tolerance, and the soldered socket posts carry the mechanical load.
+  Pcbnew's Pad Properties dialog writes its values into the board's default pad on OK, so
+  editing a pad there changes `defaults.pads` (drill/width/height) in `.kicad_pro`
+  (2026-11-11: J1's 1.1 / 2.2 × 1.5 mm). It only seeds pads placed by hand; leave it.
   Placement basis: footprints imported with "Update PCB from Schematic" (`c0e61d2`), scripted
   initial placement (2026-10-22), then adjusted per routing step. Fixed positions follow `../TODO.md`
   ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
