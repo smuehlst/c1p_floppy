@@ -273,24 +273,9 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 - [ ] **Rerun Fabrication Toolkit before the order:** `production/` is from 2026-10-26, older than
       the board commits of 2026-10-29/30, the J4 `+` and the silkscreen labels of 2026-11-10
       (`GND` at J5, `USER`, `CRST`).
-- **JLCPCB quote settings** (reference, collected 2026-10-26): a new Gerber
-      upload resets the form to its defaults, even on an existing quote, so set these again each time.
-      Expect about €7.13 for 5 bare boards; much more means a wrong setting (usually the via hole).
-
-      | Field | Setting |
-      |---|---|
-      | Layers / dimensions | 4, 80 × 90 mm (detected from the zip) |
-      | PCB thickness | 1.6 mm |
-      | Specify stackup | Yes, JLC04161H-7628 (1 oz outer, 0.5 oz inner; the USB pair's 90 Ω) |
-      | Surface finish | LeadFree HASL (the default is HASL with lead) |
-      | Via covering | Plugged ("Tented" is not offered) |
-      | Min via hole size | 0.3 mm / (0.4/0.45 mm), the default; smaller is "high precision" |
-      | Mark on PCB | Remove Mark (preselected; the board has no `JLCJLCJLCJLC`) |
-      | Tooling holes | Added by Customer (H1/H2) |
-      | Confirm production file | Yes |
-
-      Not recorded yet: solder mask and silkscreen colour, impedance control. Add them here after
-      the next quote. Assembly: upload `bom.csv` and `positions.csv` from `pcb/production/`.
+- **JLCPCB upload and quote settings:** see `pcb/JLCPCB_ORDER.md` (production files, the quote
+      form settings collected 2026-10-26, BOM step, placement preview). Not recorded yet:
+      solder mask and silkscreen colour, impedance control. Add them there after the next quote.
 - [ ] **U10 orientation at JLCPCB:** the placement preview (2026-10-26) shows only a placeholder
       for C830041 (no 3D model) at the right position, so it cannot confirm the rotation. A
       wrong one is fatal: turned 180°, GND (pin 2) lands on a VCCIO pad. When ordering the PCBA,
