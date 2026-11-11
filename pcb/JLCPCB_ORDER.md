@@ -81,7 +81,7 @@ JLCPCB matches each BOM line to a part by its LCSC number. Check every line:
 - **Stock:** recheck the parts that were short before: U2/U3 (C2071347), U9 (C5218888), F1,
   L1/L2 (C42100), U10 (C830041).
 - **Not in the BOM, soldered by hand:** J1, J4, J5 and the test points. JLCPCB lists them as
-  not placed; that is intended.
+  not placed; that is intended. `./hand_soldered_parts.py` lists them with their part numbers.
 - The transistors Q1–Q4, Q6, Q7 are one BOM line (NX3008NBK, C179399), an Extended part; each
   distinct Extended part adds a loading fee.
 

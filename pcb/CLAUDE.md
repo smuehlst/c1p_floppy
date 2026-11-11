@@ -26,6 +26,10 @@ kicad-cli pcb export drill   -o gerbers/ c1p_floppy.kicad_pcb
 kicad-cli pcb render -o board.png c1p_floppy.kicad_pcb
 ```
 
+`./hand_soldered_parts.py` prints the hand-soldered parts as CSV (`-o file.csv` writes a file): the
+symbols with "Exclude from bill of materials" set that have an MPN (J1, J4, J5, TP1–TP9), which
+Fabrication Toolkit leaves out of `production/bom.csv`.
+
 `--format json` on `erc`/`drc` gives machine-readable reports, which are far easier to diff or
 filter than the default text report. `--format kicadxml` on `export netlist` is the easiest way to
 check connectivity per ref/pin. `-o -` does **not** mean stdout: it writes a file named `-`.
