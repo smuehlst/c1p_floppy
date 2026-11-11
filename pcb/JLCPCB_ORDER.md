@@ -82,8 +82,8 @@ JLCPCB matches each BOM line to a part by its LCSC number. Check every line:
   L1/L2 (C42100), U10 (C830041).
 - **Not in the BOM, soldered by hand:** J1, J4, J5 and the test points. JLCPCB lists them as
   not placed; that is intended.
-- Q1 (C179399) and the other transistors (C7420339) are Extended parts; each distinct Extended
-  part adds a loading fee.
+- The transistors Q1–Q4, Q6, Q7 are one BOM line (NX3008NBK, C179399), an Extended part; each
+  distinct Extended part adds a loading fee.
 
 ## 5. Placement preview
 
@@ -99,7 +99,7 @@ LCSC number needs a new check.
    its rotation, and a 180° error puts GND on a VCCIO pad. Write in the order remark:
    *"U10: pin 1 (OE) = top-right pad, at the corner of the L-shaped silkscreen mark; pin 3
    (OUT) bottom-left toward R36. Please confirm the placement."*
-4. **Polarity of the rest:** Q1–Q4, Q6, Q7, the diodes D1, D2, D7, D8, the LEDs D3–D6 (D3, D5,
+4. **Polarity of the rest:** Q1–Q4, Q6, Q7 (all C179399; Q1 was confirmed with this part), the diodes D1, D2, D7, D8, the LEDs D3–D6 (D3, D5,
    D6 are turned 180° on the board), U2, U3, U8, U9, U12, U15, J2 (opening toward the board
    edge, VBUS top left), J3 (slot toward the edge).
 

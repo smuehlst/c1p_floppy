@@ -25743,7 +25743,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 187.96 373.38 0)
 			(effects
 				(font
@@ -25763,7 +25763,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -25773,7 +25773,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -25782,7 +25782,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -25791,7 +25791,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -25800,7 +25800,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 181.61 372.11 0)
 			(effects
 				(font
@@ -43021,7 +43021,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 567.69 246.38 0)
 			(effects
 				(font
@@ -43041,7 +43041,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43051,7 +43051,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43060,7 +43060,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43069,7 +43069,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -43078,7 +43078,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 561.34 245.11 0)
 			(effects
 				(font
@@ -45115,7 +45115,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 567.69 227.33 0)
 			(effects
 				(font
@@ -45135,7 +45135,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45145,7 +45145,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45154,7 +45154,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45163,7 +45163,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -45172,7 +45172,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 561.34 226.06 0)
 			(effects
 				(font
@@ -47204,7 +47204,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 265.43 373.38 0)
 			(effects
 				(font
@@ -47222,7 +47222,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 259.08 372.11 0)
 			(effects
 				(font
@@ -47231,7 +47231,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 259.08 372.11 0)
 			(effects
 				(font
@@ -47240,7 +47240,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 259.08 372.11 0)
 			(effects
 				(font
@@ -47249,7 +47249,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 259.08 372.11 0)
 			(effects
 				(font
@@ -47258,7 +47258,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 259.08 372.11 0)
 			(effects
 				(font
@@ -47464,7 +47464,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BSS138"
+		(property "Value" "NX3008NBK"
 			(at 302.26 373.38 0)
 			(effects
 				(font
@@ -47482,7 +47482,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/BSS138_hongjiacheng.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/NX3008NBK.pdf"
 			(at 295.91 372.11 0)
 			(effects
 				(font
@@ -47491,7 +47491,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "30V Vds, 0.4A Id, N-Channel MOSFET, RDSon specified at 1.8V Vgs, SOT-23"
 			(at 295.91 372.11 0)
 			(effects
 				(font
@@ -47500,7 +47500,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "hongjiacheng"
+		(property "Manufacturer" "Nexperia"
 			(at 295.91 372.11 0)
 			(effects
 				(font
@@ -47509,7 +47509,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BSS138"
+		(property "MPN" "NX3008NBK,215"
 			(at 295.91 372.11 0)
 			(effects
 				(font
@@ -47518,7 +47518,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7420339"
+		(property "LCSC" "C179399"
 			(at 295.91 372.11 0)
 			(effects
 				(font

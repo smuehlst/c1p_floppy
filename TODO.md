@@ -125,8 +125,9 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       220 Ω to +5 V and R74 390 Ω to GND (`docs/osi/OSI_600_schematic.pdf` sheet 1, also in
       the Sams schematic), so Q1 sinks about 23 mA when `T_DD` is high. Q1 is therefore an
       NX3008NBK (C179399, JLCPCB Extended part) since 2026-11-10: RDSon max 2.1 Ω at 2.5 V
-      gate drive, so about 0.05 V. The BSS138 (C7420339, still Q2–Q4, Q6, Q7) specifies
-      RDSon only at 4.5 V and 10 V. Measure J1 pin 3 against GND during a read from
+      gate drive, so about 0.05 V. The BSS138 (C7420339) used before specifies RDSon only at
+      4.5 V and 10 V; Q2–Q4, Q6, Q7 are NX3008NBK as well since 2026-11-11 (one transistor
+      type; `production/` must be regenerated). Measure J1 pin 3 against GND during a read from
       `$2000–$9FFF`: low below 0.4 V (the 8T28 enables need < 0.85 V), high about 3.2 V.
 - [ ] **Dry fit** before soldering: the catalog gives no PCB hole and no sleeve diameter. Scaled
       from the drawing the sleeve is about 1.35 mm and the collar below it about 0.94 mm, so the

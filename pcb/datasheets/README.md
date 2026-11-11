@@ -18,8 +18,8 @@ further files downloaded on 2026-10-18.
 | U13 | USBLC6-2SC6 | `USBLC6-2.pdf` | ST USBLC6-2 (DS4260 Rev 7, December 2021) | `usblc6-2.pdf` |
 | U14 | USBLC6-4SC6 | `USBLC6-4.pdf` | ST USBLC6-4 (DocID11068 Rev 7, November 2015) | `USBLC6-4.pdf` |
 | U15 | SN74LVC1G125DBVR | `sn74lvc1g125.pdf` | TI SN74LVC1G125 (SCES223U, rev. August 2026), downloaded 2026-10-27 | `sn74lvc1g125.pdf` |
-| Q1 | Nexperia NX3008NBK | `NX3008NBK.pdf` | Nexperia NX3008NBK product data sheet, 5 November 2022 (pinout 1 G, 2 S, 3 D; Vth 0.6–1.1 V; RDSon max 2.1 Ω at 2.5 V, 2.8 Ω at 1.8 V), JLCPCB part C179399 (NX3008NBK,215), downloaded 2026-11-10 | `NX3008NBK.pdf` |
-| Q2–Q4, Q6, Q7 | hongjiacheng BSS138 | `BSS138_hongjiacheng.pdf` | Zhuhai Hongjiacheng BSS138 Rev 2.1 (pinout 1 G, 2 S, 3 D; Vth 0.8–1.6 V), JLCPCB part C7420339, downloaded 2026-10-22 | `C7420339.pdf` |
+| Q1–Q4, Q6, Q7 | Nexperia NX3008NBK | `NX3008NBK.pdf` | Nexperia NX3008NBK product data sheet, 5 November 2022 (pinout 1 G, 2 S, 3 D; Vth 0.6–1.1 V; RDSon max 2.1 Ω at 2.5 V, 2.8 Ω at 1.8 V), JLCPCB part C179399 (NX3008NBK,215), downloaded 2026-11-10 | `NX3008NBK.pdf` |
+| — | hongjiacheng BSS138 | `BSS138_hongjiacheng.pdf` | Zhuhai Hongjiacheng BSS138 Rev 2.1 (pinout 1 G, 2 S, 3 D; Vth 0.8–1.6 V), JLCPCB part C7420339, downloaded 2026-10-22 (Q2–Q4, Q6, Q7 until 2026-11-11, kept for reference) | `C7420339.pdf` |
 | — | onsemi BSS138 | `BSS138.pdf` | onsemi BSS138/D (former Q1–Q4 part, kept for reference) | `BSS138-D.PDF` |
 | — | MMUN2211LT1G | `MMUN2211.pdf` | onsemi DTC114E/D Rev. 9 (former Q6/Q7 part, kept for reference) | `DTC114E-D.PDF` |
 | D1, D2, D7, D8 | SS24FL | `SS24FL.pdf` | onsemi SS24FL, SS26FL | `SS26FL-D.PDF` |
@@ -63,7 +63,7 @@ only the ±10 % CL31A476KPHNNN, so the part's own spec sheet from Samsung is kep
 
 No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
 `GRM31CR60J476KE19.pdf` (old C2) and the table rows with `—` as Refs (former parts SiT2001B,
-onsemi BSS138, MMUN2211, LCXND4040, the 1- and 2-level Mill-Max sockets and the Samtec ESQ strips,
+onsemi and hongjiacheng BSS138, MMUN2211, LCXND4040, the 1- and 2-level Mill-Max sockets and the Samtec ESQ strips,
 J1 until 2026-10-30, and the Multicomp test pins, TP1–TP9 until 2026-10-30).
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).

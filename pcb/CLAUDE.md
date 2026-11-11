@@ -65,9 +65,11 @@ same X. The channel order follows the J1 pin order and the planned placement (se
 - **U11** — half 1 data (`DIR = T_DD`, `OE = T_OE_N`), half 2 `PHI2`/`RW` inputs
   (`DIR = OE = GND`); 2B2–2B7 are unused inputs tied to GND.
 - **Q1/Q2/Q3** — open-drain drivers from `T_DD`/`T_NMI`/`T_IRQ` onto `C1P_DD_N`/
-  `C1P_NMI_N`/`C1P_IRQ_N`. Q2/Q3 are BSS138. Q1 is an NX3008NBK (since 2026-11-10): the 600
-  terminates DD with 220 Ω to +5 V and 390 Ω to GND, so Q1 sinks about 23 mA, and the BSS138
-  in the BOM specifies its on-resistance only from 4.5 V gate drive (NX3008NBK: 2.1 Ω at 2.5 V).
+  `C1P_NMI_N`/`C1P_IRQ_N`. All MOSFETs (Q1–Q4, Q6, Q7) are NX3008NBK. Q1 since 2026-11-10: the
+  600 terminates DD with 220 Ω to +5 V and 390 Ω to GND, so Q1 sinks about 23 mA, and the
+  BSS138 used before specifies its on-resistance only from 4.5 V gate drive (NX3008NBK: 2.1 Ω
+  at 2.5 V). The others followed on 2026-11-11 to have one transistor type (one JLCPCB
+  Extended part instead of two). The symbols keep the `Transistor_FET:BSS138` library symbol.
 
 ### Net naming drives the design rules
 
@@ -157,7 +159,7 @@ Functional blocks, by designator:
   from the spare U1 pins 80, 79, 78, 77 through 33 Ω R56–R59, pin 5 GND; U1 pin 51 is unused, R55 is
   gone).
 - **D3** CDONE (yellow, driven by Q4), **D4** NSTATUS error (red), **D5/D6** user LEDs (yellow,
-  driven by Q6/Q7: BSS138 with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
+  driven by Q6/Q7: NX3008NBK with 4.7K gate pull-downs R60/R61, active high); **SW2** user button.
 - **TP1–TP16** test points for supplies and signals not reachable through J1: TP1–TP9
   Keystone 5002 loops, TP10–TP16 SMD pads.
 
