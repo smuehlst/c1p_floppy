@@ -20,7 +20,7 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   activity / safe state, `T_DD`, `T_OE_N`, `T_D`, and the RAM extension (see "C1P bus" below).
 - `c1p_addr_decode.vhd` — combinational C1P address decoder (RAM, PIA, ACIA, timer).
 - `c1p_ram.vhd` — 32 KB inferred simple dual-port RAM (64 RAM blocks).
-- `sim/` — GHDL testbenches for the decoder and `c1p_bus_if`; run `sim/run.sh` (VHDL-2008,
+- `sim/` — GHDL testbenches for the decoder, `c1p_bus_if` and `c1p_bus_monitor`; run `sim/run.sh` (VHDL-2008,
   work files in `sim/work/`, ignored by git). GHDL 5 is installed from Ubuntu's `ghdl` package.
   It is VHDL only: Verilog (`sapphire.v`) and Efinix primitives cannot be simulated with it.
 - `floppy_emulator.md` — design plan for the 610 floppy interface (6820 PIA, 6850 ACIA, drive
@@ -280,7 +280,7 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 
 | Offset | Register | Contents |
 |---|---|---|
-| `0x0` | LIVE | [15:0] A, [23:16] D, [24] PHI2, [25] RW, synchronized pins now |
+| `0x0` | LIVE | [15:0] A, [23:16] D, [24] RW, [25] PHI2, synchronized pins now |
 | `0x4` | LAST | same layout, latched at the last PHI2 falling edge |
 | `0x8` | COUNT | number of PHI2 falling edges |
 
@@ -297,5 +297,12 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 - **Read:** `T_DD = active and T_PHI2 and T_RW and sel_ram(T_A)` from the pins, without a
   clock (610 equation); `t_d_oe` is the same net. The RAM is read every clock at the
   synchronized address, so `t_d_out` is valid ~60 ns after the address pins settle.
-- **Write:** at the synchronized falling PHI2 edge from stage 3 (A, D, RW sampled while PHI2
-  was still high).
+- **Write:** at the synchronized falling PHI2 edge from stage 4 (A, D, RW sampled 20–40 ns
+  before PHI2 fell).
+
+## Antigravity & Agent Tooling Notes
+
+- **Symlinked Rules:** This file is linked as `fpga/GEMINI.md` and read alongside `../GEMINI.md` and `../pcb/GEMINI.md`.
+- **CLI-only Execution:** Only invoke non-interactive CLI tools (`sim/run.sh`, `tools/pincheck.py`, `efx_run`, and `make` with `~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin`). Never launch `~/local/bin/efinity.sh` or the Eclipse IDE from agent commands.
+- **Project & Interface Designer Files:** Never edit `c1p_floppy.xml` or `c1p_floppy.peri.xml` while `.lock` exists. When running `efx_run`, restore `c1p_floppy.xml` via `git checkout -- c1p_floppy.xml` afterward if only XML whitespace/attribute order changed. Treat `c1p_floppy.peri.xml` as read-only for the agent and provide GUI instructions for Interface Designer pin/PLL edits.
+- **Context Hygiene:** Do not read `work_*/`, `embedded_sw/`, or raw `sapphire.v` unless specifically debugging SoC integration; inspect `outflow/c1p_floppy.pinout.csv` and `.rpt` summary files selectively.

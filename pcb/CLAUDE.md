@@ -315,3 +315,8 @@ Functional blocks, by designator:
 - `t20_pinout-c1p_floppy.ods` is a working copy of the Efinix T20 pinout table with a bank-colour
   legend. It covers the **FBGA169** package, while this board uses the **Q100** package, so it is
   a bank-planning reference, not an authoritative pin map for this design.
+
+## Antigravity & MCP Tooling Notes
+
+- **Scratchpad location:** Always use `/tmp/c1p_floppy_review` (create with `mkdir -p /tmp/c1p_floppy_review`) for temporary ERC/DRC JSON exports, netlists, PDFs, renders, and scratchpad board copies. Never leave generated test files inside `pcb/`.
+- **MCP & Skills usage:** Use the `kicad` MCP server (`pcbnew` tools) and `kicad-happy` analysis scripts for read-only inspection, net tracing, clearance verification, and manufacturing checks. For any write operation on `.kicad_pcb` or `.kicad_sch`, follow the scratchpad copy workflow above and verify no `~*.lck` lock file exists before copying back.

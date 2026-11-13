@@ -15,10 +15,12 @@ ghdl -a $GHDL_FLAGS \
     "$SRC_DIR/c1p_addr_decode.vhd" \
     "$SRC_DIR/c1p_ram.vhd" \
     "$SRC_DIR/c1p_bus_if.vhd" \
+    "$SRC_DIR/c1p_bus_monitor.vhd" \
     "$SIM_DIR/tb_c1p_addr_decode.vhd" \
-    "$SIM_DIR/tb_c1p_bus_if.vhd"
+    "$SIM_DIR/tb_c1p_bus_if.vhd" \
+    "$SIM_DIR/tb_c1p_bus_monitor.vhd"
 
-for tb in tb_c1p_addr_decode tb_c1p_bus_if; do
+for tb in tb_c1p_addr_decode tb_c1p_bus_if tb_c1p_bus_monitor; do
     echo "== $tb"
     ghdl -e $GHDL_FLAGS "$tb"
     ghdl -r $GHDL_FLAGS "$tb" --assert-level=error

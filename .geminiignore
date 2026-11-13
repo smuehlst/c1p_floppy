@@ -1,0 +1,6 @@
+**/outflow/
+**/work_syn/
+**/work_pnr/
+**/work_sim/
+**/*-backups/
+**/.venv/

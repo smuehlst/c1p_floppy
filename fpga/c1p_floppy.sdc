@@ -4,7 +4,7 @@
 create_clock -period 13.333 -name sys_clk [get_ports {sys_clk}]
 create_clock -period 20.000 -name peri_clk [get_ports {peri_clk}]
 
-# RISC-V soft JTAG TAP clock from the FT4232H channel A (pin 79); 10 MHz upper bound
+# RISC-V soft JTAG TAP clock from the FT4232H channel A (pin 63); 10 MHz upper bound
 create_clock -period 100.000 -name t_rv_jtag_tck [get_ports {t_rv_jtag_tck}]
 
 # The Sapphire synchronizes between its clock domains; the J1 bus inputs are asynchronous

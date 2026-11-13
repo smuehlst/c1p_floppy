@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
 -- c1p_ram: 32 KB simple dual-port RAM (one write port, one registered read
--- port, one clock), written for inference: Efinity maps it to RAM5K blocks
--- (64 blocks of 512 x 8 on the T20). A read and a write to the same address in
--- the same cycle return the old data.
+-- port, one clock), written for inference: Efinity maps it to 64 RAM5K blocks
+-- on the T20 (4096 x 1 SDP, READ_FIRST). A read and a write to the same
+-- address in the same cycle return the old data.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

@@ -2,12 +2,12 @@
 -- c1p_bus_monitor: read-only APB3 view of the C1P bus (J1) for bring-up.
 --
 -- The 6502 bus is asynchronous to clk, so every input goes through a two-flop
--- synchronizer plus a third stage. On the synchronized falling edge of PHI2
--- (stage 2 low, stage 3 high) the stage-3 values are latched: they were sampled
--- while PHI2 was still high, i.e. inside the 6502's data-valid window.
+-- synchronizer plus two pipeline stages. On the synchronized falling edge of
+-- PHI2 (stage 2 low, stage 3 high) the stage-4 values are latched: they were
+-- sampled 20-40 ns before PHI2 fell, well inside the 6502's data-valid window.
 --
 -- Register map (byte offsets in the APB slave window, word access):
---   0x000 LIVE   [15:0] A, [23:16] D, [24] PHI2, [25] RW   synchronized pins now
+--   0x000 LIVE   [15:0] A, [23:16] D, [24] RW, [25] PHI2   synchronized pins now
 --   0x004 LAST   same layout, latched at the last PHI2 falling edge
 --   0x008 COUNT  number of PHI2 falling edges (wraps)
 -- Writes are ignored.
@@ -46,6 +46,7 @@ architecture rtl of c1p_bus_monitor is
     signal bus_s1   : bus_word_t;
     signal bus_s2   : bus_word_t;
     signal bus_s3   : bus_word_t;
+    signal bus_s4   : bus_word_t;
     signal bus_last : bus_word_t;
     signal count    : unsigned(31 downto 0);
 
@@ -59,10 +60,12 @@ begin
             bus_s1 <= (others => '0');
             bus_s2 <= (others => '0');
             bus_s3 <= (others => '0');
+            bus_s4 <= (others => '0');
         elsif rising_edge(clk) then
             bus_s1 <= t_phi2 & t_rw & t_d & t_a;
             bus_s2 <= bus_s1;
             bus_s3 <= bus_s2;
+            bus_s4 <= bus_s3;
         end if;
     end process sample;
 
@@ -73,7 +76,7 @@ begin
             count    <= (others => '0');
         elsif rising_edge(clk) then
             if bus_s2(25) = '0' and bus_s3(25) = '1' then
-                bus_last <= bus_s3;
+                bus_last <= bus_s4;
                 count    <= count + 1;
             end if;
         end if;

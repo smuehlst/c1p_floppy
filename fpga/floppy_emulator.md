@@ -115,8 +115,8 @@ effects and the interrupt routing.
 - **Read side effects** (clear ACIA RDRF, clear PIA CRA/CRB bits 7/6) at the synchronized falling
   φ2 edge, as the original chips do. Applying them earlier could clear a flag before the 6502 has
   latched the data.
-- **Write cycle:** at the synchronized falling φ2 edge, latch D from stage 3 (sampled while φ2 was
-  still high), as the monitor does for LAST. The 6502 holds the data only about 10–30 ns after φ2
+- **Write cycle:** at the synchronized falling φ2 edge, latch D from stage 4 (sampled 20–40 ns
+  before φ2 fell), as the monitor does for LAST. The 6502 holds the data only about 10–30 ns after φ2
   falls, so the edge itself is too late.
 - **Safe states** (`../TODO.md`, L6 items): `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
   PHI2 has been seen toggling; back to that state when it stops. `T_DD`, `T_IRQ`, `T_NMI` and

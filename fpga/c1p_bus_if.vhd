@@ -18,9 +18,9 @@
 -- about 3 clocks after the address pins change; the 6502 sets the address
 -- during phi1, well before PHI2 rises.
 --
--- Write: at the synchronized falling PHI2 edge, stage 3 holds A, D and RW
--- sampled while PHI2 was still high, inside the 6502's write-data window (as
--- c1p_bus_monitor latches LAST).
+-- Write: at the synchronized falling PHI2 edge, stage 4 holds A, D and RW
+-- sampled 20-40 ns before PHI2 fell, well inside the 6502's write-data window
+-- (as c1p_bus_monitor latches LAST).
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -62,6 +62,7 @@ architecture rtl of c1p_bus_if is
     signal bus_s1 : bus_sample_t;
     signal bus_s2 : bus_sample_t;
     signal bus_s3 : bus_sample_t;
+    signal bus_s4 : bus_sample_t;
 
     attribute async_reg : boolean;
     attribute async_reg of bus_s1 : signal is true;
@@ -69,11 +70,11 @@ architecture rtl of c1p_bus_if is
 
     signal phi2_fall  : std_logic;
     signal active     : std_logic;
-    signal edge_count : natural range 0 to ACTIVE_EDGES;
+    signal edge_count : natural range 0 to ACTIVE_EDGES - 1;
     signal idle_count : natural range 0 to IDLE_CLKS - 1;
 
     -- read: decode of the pins, combinational with PHI2 for T_DD;
-    -- write: decode of stage 3, the same sample as the written address and data
+    -- write: decode of stage 4, the same sample as the written address and data
     signal rd_sel_ram : std_logic;
     signal wr_sel_ram : std_logic;
 
@@ -87,10 +88,12 @@ begin
             bus_s1 <= BUS_SAMPLE_ZERO;
             bus_s2 <= BUS_SAMPLE_ZERO;
             bus_s3 <= BUS_SAMPLE_ZERO;
+            bus_s4 <= BUS_SAMPLE_ZERO;
         elsif rising_edge(clk) then
             bus_s1 <= (a => t_a, d => t_d_in, rw => t_rw, phi2 => t_phi2);
             bus_s2 <= bus_s1;
             bus_s3 <= bus_s2;
+            bus_s4 <= bus_s3;
         end if;
     end process sample;
 
@@ -105,7 +108,7 @@ begin
         elsif rising_edge(clk) then
             if phi2_fall = '1' then
                 idle_count <= 0;
-                if edge_count = ACTIVE_EDGES then
+                if edge_count = ACTIVE_EDGES - 1 then
                     active <= '1';
                 else
                     edge_count <= edge_count + 1;
@@ -130,7 +133,7 @@ begin
 
     u_wr_decode : entity work.c1p_addr_decode
     port map (
-        a         => bus_s3.a,
+        a         => bus_s4.a,
         sel_ram   => wr_sel_ram,
         sel_pia   => open,
         sel_acia  => open,
@@ -145,14 +148,14 @@ begin
     t_d_oe <= (others => dd);
     t_oe_n <= not active;
 
-    ram_we <= phi2_fall and active and (not bus_s3.rw) and wr_sel_ram;
+    ram_we <= phi2_fall and active and (not bus_s4.rw) and wr_sel_ram;
 
     u_ram : entity work.c1p_ram
     port map (
         clk   => clk,
         we    => ram_we,
-        waddr => bus_s3.a(14 downto 0),
-        wdata => bus_s3.d,
+        waddr => bus_s4.a(14 downto 0),
+        wdata => bus_s4.d,
         raddr => bus_s2.a(14 downto 0),
         rdata => t_d_out
     );
