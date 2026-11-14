@@ -49,9 +49,9 @@ static void console_putc(int c)
 	uart_write(BSP_UART_TERMINAL, c);
 }
 
-static uint32_t now_ms(void)
+static uint32_t now_ticks(void)
 {
-	return clint_getTime(BSP_CLINT) / TICKS_PER_MS; /* wraps after 49 days */
+	return clint_getTimeLow(BSP_CLINT); /* wraps after ~85 s */
 }
 
 static void print_help(void)
@@ -196,14 +196,14 @@ int main(void)
 
 	bool stable = board_card_present();
 	bool last_raw = stable;
-	uint32_t changed_at = now_ms();
-	uint32_t blink_at = now_ms();
+	uint32_t changed_at = now_ticks();
+	uint32_t blink_at = now_ticks();
 	bool led1 = false;
 	card_changed(stable);
 
 	for (;;)
 	{
-		uint32_t const t = now_ms();
+		uint32_t const t = now_ticks();
 
 		/* card detect with debouncing */
 		bool const raw = board_card_present();
@@ -212,14 +212,15 @@ int main(void)
 			last_raw = raw;
 			changed_at = t;
 		}
-		else if ((raw != stable) && ((t - changed_at) >= DEBOUNCE_MS))
+		else if ((raw != stable)
+				&& ((t - changed_at) >= DEBOUNCE_MS * TICKS_PER_MS))
 		{
 			stable = raw;
 			card_changed(stable);
 		}
 
 		/* alive indicator */
-		if ((t - blink_at) >= BLINK_MS)
+		if ((t - blink_at) >= BLINK_MS * TICKS_PER_MS)
 		{
 			blink_at = t;
 			led1 = !led1;

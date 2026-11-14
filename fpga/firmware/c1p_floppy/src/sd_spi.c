@@ -211,19 +211,30 @@ static uint32_t read_sector_count(void)
 	{
 		return 0u;
 	}
-	if ((csd[0] >> 6) == 1u)
+	uint32_t const csd_ver = csd[0] >> 6;
+	if (csd_ver == 1u)
 	{
 		/* CSD version 2.0 (SDHC/SDXC): (C_SIZE + 1) * 512 KB */
 		uint32_t const c_size = csd[9] | ((uint32_t) csd[8] << 8)
 				| ((uint32_t) (csd[7] & 0x3Fu) << 16);
 		return (c_size + 1u) << 10;
 	}
-	/* CSD version 1.0: (C_SIZE + 1) * 2^(C_SIZE_MULT + 2) * 2^READ_BL_LEN bytes */
-	uint32_t const n = (csd[5] & 15u) + ((csd[10] & 128u) >> 7)
-			+ ((csd[9] & 3u) << 1) + 2u;
-	uint32_t const c_size = (csd[8] >> 6) + ((uint32_t) csd[7] << 2)
-			+ ((uint32_t) (csd[6] & 3u) << 10) + 1u;
-	return c_size << (n - 9u);
+	if (csd_ver == 0u)
+	{
+		/*
+		 * CSD version 1.0:
+		 * (C_SIZE + 1) * 2^(C_SIZE_MULT + 2) * 2^READ_BL_LEN bytes
+		 */
+		uint32_t const n = (csd[5] & 15u) + ((csd[10] & 128u) >> 7)
+				+ ((csd[9] & 3u) << 1) + 2u;
+		uint32_t const c_size = (csd[8] >> 6) + ((uint32_t) csd[7] << 2)
+				+ ((uint32_t) (csd[6] & 3u) << 10) + 1u;
+		if (n >= 9u)
+		{
+			return c_size << (n - 9u);
+		}
+	}
+	return 0u;
 }
 
 /* ---- public interface ----------------------------------------------------- */
@@ -286,6 +297,10 @@ sd_result_t sd_init(void)
 				if ((ocr[0] & 0x40u) != 0u)
 				{
 					type |= SD_CT_BLOCK; /* CCS */
+				}
+				else if (send_cmd(CMD16, BLOCK_SIZE) != 0u)
+				{
+					res = SD_ERR_CMD;
 				}
 			}
 		}

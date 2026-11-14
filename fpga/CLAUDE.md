@@ -129,10 +129,10 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
   includes `"ffconf.h"` from its own directory. `xprintf.c/.h` (ChaN, 2021) come from the
   BSP's `app/fatfs` with Efinix's `bsp.h` include and `bsp_read()` removed; `xprintf.h`: input,
   dump and long long off.
-- Size (2026-11-09, bring-up firmware): `DEBUG=no` 13 370 bytes `.bin` (text 10 824, data
-  2 546), RAM used 20.6 KB of 48 KB including the 6 KB stack; default build 15 290 bytes. Of the
+- Size (2026-11-14, bring-up firmware): `DEBUG=no` 12 170 bytes `.bin` (text 9 878, data
+  2 290), RAM used 19.4 KB of 48 KB including the 6 KB stack; default build 14 098 bytes. Of the
   code: FatFs ~5.9 KB, code page 437 ~1.4 KB, main ~2.9 KB, SD driver ~1.6 KB, xprintf ~1 KB,
-  libgcc ~1.3 KB (64-bit division in the ms timer), libc ~1.1 KB.
+  libc ~1.1 KB.
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
   own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated

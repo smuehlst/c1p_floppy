@@ -411,7 +411,7 @@ to it in `top.vhd` so CCK toggles in user mode.
         bitstream; check that it starts after power-up without the debugger. Build it with
         `make DEBUG=no` / Eclipse configuration Release, file
         `build/release/c1p_floppy.bin` (the makefile fails if it exceeds 0xBC00 bytes; the bring-up
-        firmware has 13 370). Look up in the Efinity Programmer docs how to combine the
+        firmware has 12 170). Look up in the Efinity Programmer docs how to combine the
         bitstream with a binary at an address; the bitstream (~663 KB) must end below
         `0x180000`.
 - [ ] **PCB:** pins 18 (GPIOL_09_CDI1), 19 (GPIOL_08_CDI0), 22 (GPIOL_05_CSO) and 26
