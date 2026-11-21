@@ -32981,7 +32981,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "RS-282G05A3"
+		(property "Value" "TS-1101-C-W"
 			(at 391.16 378.4599 90)
 			(effects
 				(font
@@ -32999,7 +32999,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TS-1101-C-W.pdf"
 			(at 392.43 377.19 0)
 			(effects
 				(font
@@ -33017,7 +33017,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "C&K"
+		(property "Manufacturer" "XKB Connection"
 			(at 387.35 377.19 0)
 			(effects
 				(font
@@ -33026,7 +33026,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RS-282G05A3-SMRT"
+		(property "MPN" "TS-1101-C-W"
 			(at 387.35 377.19 0)
 			(effects
 				(font
@@ -33035,7 +33035,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C221930"
+		(property "LCSC" "C318938"
 			(at 387.35 377.19 0)
 			(effects
 				(font
@@ -37237,7 +37237,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "RS-282G05A3"
+		(property "Value" "TS-1101-C-W"
 			(at 213.36 130.8099 90)
 			(effects
 				(font
@@ -37255,7 +37255,7 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TS-1101-C-W.pdf"
 			(at 214.63 129.54 0)
 			(effects
 				(font
@@ -37273,7 +37273,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "C&K"
+		(property "Manufacturer" "XKB Connection"
 			(at 209.55 129.54 0)
 			(effects
 				(font
@@ -37282,7 +37282,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RS-282G05A3-SMRT"
+		(property "MPN" "TS-1101-C-W"
 			(at 209.55 129.54 0)
 			(effects
 				(font
@@ -37291,7 +37291,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C221930"
+		(property "LCSC" "C318938"
 			(at 209.55 129.54 0)
 			(effects
 				(font

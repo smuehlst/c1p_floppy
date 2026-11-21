@@ -6157,7 +6157,7 @@
 				)
 			)
 		)
-		(property "Value" "RS-282G05A3"
+		(property "Value" "TS-1101-C-W"
 			(at 0 3 90)
 			(layer "F.Fab")
 			(uuid "ea35cd02-12a5-4d6d-b37f-bca14f766747")
@@ -6168,7 +6168,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TS-1101-C-W.pdf"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6194,7 +6194,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "C&K"
+		(property "Manufacturer" "XKB Connection"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6207,7 +6207,7 @@
 				)
 			)
 		)
-		(property "MPN" "RS-282G05A3-SMRT"
+		(property "MPN" "TS-1101-C-W"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6220,7 +6220,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C221930"
+		(property "LCSC" "C318938"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40900,7 +40900,7 @@
 				)
 			)
 		)
-		(property "Value" "RS-282G05A3"
+		(property "Value" "TS-1101-C-W"
 			(at 0 3 90)
 			(layer "F.Fab")
 			(uuid "d681c8b1-b030-4b91-910e-83f6b89bb3ff")
@@ -40911,7 +40911,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "${KIPRJMOD}/datasheets/RS-282G05A3.pdf"
+		(property "Datasheet" "${KIPRJMOD}/datasheets/TS-1101-C-W.pdf"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40937,7 +40937,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "C&K"
+		(property "Manufacturer" "XKB Connection"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40950,7 +40950,7 @@
 				)
 			)
 		)
-		(property "MPN" "RS-282G05A3-SMRT"
+		(property "MPN" "TS-1101-C-W"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -40963,7 +40963,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C221930"
+		(property "LCSC" "C318938"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -58550,7 +58550,7 @@
 		(uuid "05a073bc-c831-0896-3081-a9f2290424c0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30124)
+		(priority 30114)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65436,7 +65436,7 @@
 		(uuid "96c6506c-3ff1-0f70-2a3a-b7689a27e6e3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30114)
+		(priority 30124)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72332,7 +72332,7 @@
 		(uuid "2bd183bc-bc64-018d-3be5-4193c4566a22")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30041)
+		(priority 30035)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72529,7 +72529,7 @@
 		(uuid "3c07f21a-98db-0b91-3d1b-a9d224c80621")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30038)
+		(priority 30043)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72764,7 +72764,7 @@
 		(uuid "3eb5f529-925e-0419-1929-f30c986a25e9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30027)
+		(priority 30028)
 		(attr
 			(teardrop
 				(type padvia)
@@ -73280,7 +73280,7 @@
 		(uuid "667eee4e-561f-00fe-2fc4-0a41a2d42414")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30028)
+		(priority 30027)
 		(attr
 			(teardrop
 				(type padvia)
@@ -74309,7 +74309,7 @@
 		(uuid "af517696-ace1-01de-35b4-e04ee985b6b3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30043)
+		(priority 30038)
 		(attr
 			(teardrop
 				(type padvia)
@@ -75094,7 +75094,7 @@
 		(uuid "f663895a-2581-05d9-3bf6-c56c4c3c057f")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30035)
+		(priority 30041)
 		(attr
 			(teardrop
 				(type padvia)

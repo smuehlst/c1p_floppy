@@ -31,7 +31,8 @@ further files downloaded on 2026-10-18.
 | J2 | Molex 105017-0001 | `105017-0001.pdf` | Molex product page (ratings; no drawing) | `1050170001.pdf` |
 | J3 | Hirose DM3AT-SF-PEJM5 | `DM3AT-SF-PEJM5.pdf` | Hirose drawing EDC-325165-00-00 (CL0609-0031-0-00): dimensions, PCB layout, detect switch (open without card, closed with card) | `DM3AT-SF-PEJM5.pdf` |
 | — (J3 accessory) | Adafruit 3688 | `Adafruit_3688_microSD_extender.pdf` | Adafruit product sheet "Micro SD Card Extender – 68cm (26 inch) long cable", product ID 3688 (2 pages): pseudo microSD card on one end, push-push microSD socket on the other; warns that high-speed and high-noise setups may not work. Candidate extender to bring J3 outside the housing (`../../TODO.md`, "microSD extender cable"); downloaded 2026-10-31 | `3688_Web.pdf` |
-| SW1, SW2 | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue) | `RS-282G05A-SM_RT.pdf` |
+| SW1, SW2 | XKB Connection TS-1101-C-W | `TS-1101-C-W.pdf` | XKB drawing TS-1101-C-W Rev A2 (2025-12-15): 6.05 × 3.70 × 2.50 mm, 8.00 mm terminal span, 0.60 mm leads, 260 gf (code C), white actuator (code W), 12 V / 50 mA; JLCPCB part C318938, downloaded 2026-11-21; replaces the C&K RS-282G05A3 below (JLCPCB stock 2) on the same `SW_SPST_CK_RS282G05A3` footprint | — (LCSC download) |
+| — | C&K RS-282G05A3-SM RT | `RS-282G05A3.pdf` | Comax drawing RS-282G05A-SM RT (force code 3 = 250 gf, blue; former SW1/SW2 part until 2026-11-21, kept for reference and for the footprint dimensions) | `RS-282G05A-SM_RT.pdf` |
 | — | Multicomp TEST-1(R) | `Multicomp_TEST-1.pdf` | Multicomp data sheet "Test Pin, PCB" V1.1 (06/06/12): wire loop Ø3.2–3.5 mm, 0.35 mm wire, 6.3 mm legs, PCB hole Ø1 to Ø1.8 mm, gold-plated phosphor bronze, PBT body; downloaded 2026-10-29 from farnell.com | `1662407.pdf` |
 | J1 | Preci-Dip 123-83-640-41-001101 | `CATALOG-DILSOCKETS.pdf` | Preci-Dip DIL sockets catalog (30 pages, created 2018-03-20); wire-wrap series 123 on catalog p. 139 (PDF p. 17): 40 poles = Fig. 24, 0.635 mm square post, L = 12.95 mm, body 50.8 × 17.7 × 2.8 mm, accepts round pins 0.40–0.56 mm, plating code 83 = tin sleeve, 0.75 µm gold clip; same file name as the precidip.com link on DigiKey's part page, saved 2026-10-28 | `CATALOG-DILSOCKETS.pdf` |
 | — | Samtec ESQ-120-14-T-S | `Samtec_ESQ.pdf` | Samtec drawing ESQ STRIP ASM. (ESQ-1XX-XX-X-X-XXX-XX-X-XX) rev BT, sheet 1: lead style -14 = tail ("B") 0.480" / 12.19 mm, body ("C") 0.435" / 11.05 mm; -T tin plating; single-row width 0.095"; downloaded 2026-10-29 from suddendocs.samtec.com | `esq-mkt.pdf` |
@@ -63,7 +64,7 @@ only the ±10 % CL31A476KPHNNN, so the part's own spec sheet from Samsung is kep
 
 No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS24FL),
 `GRM31CR60J476KE19.pdf` (old C2) and the table rows with `—` as Refs (former parts SiT2001B,
-onsemi and hongjiacheng BSS138, MMUN2211, LCXND4040, the 1- and 2-level Mill-Max sockets and the Samtec ESQ strips,
+onsemi and hongjiacheng BSS138, MMUN2211, LCXND4040, RS-282G05A3, the 1- and 2-level Mill-Max sockets and the Samtec ESQ strips,
 J1 until 2026-10-30, and the Multicomp test pins, TP1–TP9 until 2026-10-30).
 
 App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).
