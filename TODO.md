@@ -127,7 +127,7 @@ Items to verify before ordering parts or laying out the PCB. Findings refer to t
       NX3008NBK (C179399, JLCPCB Extended part) since 2026-11-10: RDSon max 2.1 Ω at 2.5 V
       gate drive, so about 0.05 V. The BSS138 (C7420339) used before specifies RDSon only at
       4.5 V and 10 V; Q2–Q4, Q6, Q7 are NX3008NBK as well since 2026-11-11 (one transistor
-      type; `production/` must be regenerated). Measure J1 pin 3 against GND during a read from
+      type; `production/` regenerated 2026-11-21). Measure J1 pin 3 against GND during a read from
       `$2000–$9FFF`: low below 0.4 V (the 8T28 enables need < 0.85 V), high about 3.2 V.
 - [ ] **Dry fit** before soldering: the catalog gives no PCB hole and no sleeve diameter. Scaled
       from the drawing the sleeve is about 1.35 mm and the collar below it about 0.94 mm, so the
@@ -271,9 +271,10 @@ Decisions that set the outline, the placement sides or footprints; settle them b
 
 ## PCB layout: finishing (after routing)
 
-- [ ] **Rerun Fabrication Toolkit before the order:** `production/` is from 2026-10-26, older than
-      the board commits of 2026-10-29/30, the J4 `+` and the silkscreen labels of 2026-11-10
-      (`GND` at J5, `USER`, `CRST`).
+- [x] **Rerun Fabrication Toolkit before the order:** done 2026-11-21 (`production/` regenerated
+      with the 2026-10-29/30 and 2026-11-10/11 changes: all MOSFETs NX3008NBK, J1 teardrops and
+      centred tracks, silkscreen labels `+`, `GND`, `USER`, `CRST`, and board title text
+      `C1P 610 Emulator Rev ${REVISION}`).
 - **JLCPCB upload and quote settings:** see `pcb/JLCPCB_ORDER.md` (production files, the quote
       form settings collected 2026-10-26, BOM step, placement preview). Not recorded yet:
       solder mask and silkscreen colour, impedance control. Add them there after the next quote.

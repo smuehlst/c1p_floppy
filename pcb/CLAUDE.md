@@ -251,7 +251,7 @@ Functional blocks, by designator:
   IC, output cap above the inductor) with J4 in the corner, J2 (86, 111.442) and J3 (101.2, 105.48) at the
   bottom edge, SW1/SW2 at the right edge, J5 at the top right (100, 27.6) next to R56–R59. All parts are on F.Cu (one-sided assembly). Reference
   designators are 1.0 mm / 0.15 mm (JLCPCB minimum); where none fits, the silkscreen reference is
-  hidden and only the F.Fab one remains. The board text `C1P Floppy  Rev ${REVISION}` (bottom
+  hidden and only the F.Fab one remains. The board text `C1P 610 Emulator Rev ${REVISION}` (bottom
   edge) takes the revision from the board's title block; the schematic has its own title block,
   so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema). Function
   labels on the silkscreen are board texts: `+` at J4, `GND` at J5 pin 5, `USER` at SW2, `CRST`

@@ -42028,7 +42028,7 @@
 			)
 		)
 	)
-	(gr_text "C1P Floppy  Rev ${REVISION}"
+	(gr_text "C1P 610 Emulator Rev ${REVISION}"
 		(at 39.2 111.85 0)
 		(layer "F.SilkS")
 		(uuid "46c95b0b-88ec-465f-a0a0-3b78303f3ac1")
@@ -58550,7 +58550,7 @@
 		(uuid "05a073bc-c831-0896-3081-a9f2290424c0")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30114)
+		(priority 30124)
 		(attr
 			(teardrop
 				(type padvia)
@@ -65436,7 +65436,7 @@
 		(uuid "96c6506c-3ff1-0f70-2a3a-b7689a27e6e3")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30124)
+		(priority 30114)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72371,7 +72371,7 @@
 		(uuid "2c6a5f8b-2952-0d6b-2c92-6227832f39ea")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30062)
+		(priority 30050)
 		(attr
 			(teardrop
 				(type padvia)
@@ -72764,7 +72764,7 @@
 		(uuid "3eb5f529-925e-0419-1929-f30c986a25e9")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30028)
+		(priority 30027)
 		(attr
 			(teardrop
 				(type padvia)
@@ -73280,7 +73280,7 @@
 		(uuid "667eee4e-561f-00fe-2fc4-0a41a2d42414")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30027)
+		(priority 30028)
 		(attr
 			(teardrop
 				(type padvia)
@@ -73757,7 +73757,7 @@
 		(uuid "7a34dbbe-904c-0747-1041-8f05fd917959")
 		(name "$teardrop_padvia$")
 		(hatch none 0.1)
-		(priority 30050)
+		(priority 30062)
 		(attr
 			(teardrop
 				(type padvia)
