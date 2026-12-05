@@ -304,7 +304,7 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 
 - **Symlinked Rules:** This file is linked as `fpga/GEMINI.md` and read alongside `../GEMINI.md` and `../pcb/GEMINI.md`.
 - **CLI-only Execution:** Only invoke non-interactive CLI tools (`sim/run.sh`, `tools/pincheck.py`, `efx_run`, and `make` with `~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin`). Never launch `~/local/bin/efinity.sh` or the Eclipse IDE from agent commands.
-- **Project & Interface Designer Files:** Never edit `c1p_floppy.xml` or `c1p_floppy.peri.xml` while `.lock` exists. When running `efx_run`, restore `c1p_floppy.xml` via `git checkout -- c1p_floppy.xml` afterward if only XML whitespace/attribute order changed. Treat `c1p_floppy.peri.xml` as read-only for the agent and provide GUI instructions for Interface Designer pin/PLL edits.
+- **Project & Interface Designer Files:** Never edit `c1p_floppy.xml` or `c1p_floppy.peri.xml` while `.lock` exists. When running `efx_run`, restore `c1p_floppy.xml` via `git checkout -- c1p_floppy.xml` afterward if only XML whitespace/attribute order changed.
 - **Context Hygiene:** Do not read `work_*/`, `embedded_sw/`, or raw `sapphire.v` unless specifically debugging SoC integration; inspect `outflow/c1p_floppy.pinout.csv` and `.rpt` summary files selectively.
 
 ## VHDL Guidelines
