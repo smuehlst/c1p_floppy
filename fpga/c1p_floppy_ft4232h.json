@@ -7,6 +7,7 @@
     "usb": {
         "vid": "0x0403",
         "pid": "0x6011",
+        "desc": "C1P 610 Floppy Emulator",
         "device_type": "ft4232h"
     },
     "pinout": {
