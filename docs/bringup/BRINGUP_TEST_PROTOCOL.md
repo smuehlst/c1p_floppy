@@ -102,13 +102,13 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 - **`TP4` (`+5V`) = 1.27 V:** Normal reverse leakage of the `SS24FL` Schottky diode (`D7`) into a completely unloaded `+5V` rail (only decoupling caps + `U6`/`U11` `VCCB` in `Ioff` + 10 MΩ DMM).
 - **`TP15` (`FT_RESET_N`) = 0.51 V:** Exact voltage divider between the FT4232H's internal pull-up (~60 kΩ to 3.3 V) and `R46` (1 kΩ) + `R45` (10 kΩ) = 11 kΩ to `GND`. Well below FT4232H's `V_IL(max)` of 0.8 V, holding `U7` cleanly in reset.
 
-- **Power sequencing (`TP6` vs `TP5` on scope):** **2.98 ms** (`VCC` start → `VCCIO` enable, ~2.7 ms after `VCC` crosses 0.87 V; expected 1.4–3.4 ms). `VCC` rises cleanly to 1.20 V in ~0.5 ms; `VCCIO` ramps to 3.3 V within ~7 ms (< 10 ms T20 max). Minor startup steps/tail on `VCCIO` consistent with the 150 mA bench PSU current limit during output-cap inrush. — **PASS**
+- **Power sequencing (`TP6` vs `TP5` on scope):** **2.72 ms** (`VCC` settled → `VCCIO` rise; expected 1.4–3.4 ms). Both `VCC` (1.20 V in ~0.5 ms) and `VCCIO` (3.3 V) rise smoothly and monotonically with zero steps or overshoot, well inside the T20's 10 ms max window. — **PASS**
 
-  ![Phase 2 Power Sequencing: CH1/TP6 (VCC, yellow) vs CH2/TP5 (VCCIO, violet)](docs/bringup/phase2_power_sequencing.jpg)
+  ![Phase 2 Power Sequencing: CH1/TP6 (VCC, yellow) vs CH2/TP5 (VCCIO, violet)](phase2_power_sequencing.png)
 
-- **12 MHz clock (`TP16` `T_CLK12M` on scope):** **12.0001 MHz** (`ΔX = 83.0 ns`), **~3.3 V** square wave (`10X` probe, 50 ns/div, 2.00 V/div; minor edge ringing from standard probe ground clip). Confirms `U10` (SiT1602) orientation and solder joints. — **PASS**
+- **12 MHz clock (`TP16` `T_CLK12M` on scope):** **12.0001 MHz** (`ΔX = 83.2 ns`), **~3.3 V** square wave (`10X` probe, 20 ns/div, 2.00 V/div; minor edge ringing from standard probe ground clip). Confirms `U10` (SiT1602) orientation and solder joints. — **PASS**
 
-  ![Phase 2 12 MHz Clock at TP16 (T_CLK12M)](docs/bringup/phase2_clk12m_tp16.jpg)
+  ![Phase 2 12 MHz Clock at TP16 (T_CLK12M)](phase2_clk12m_tp16.png)
 
 ---
 
@@ -117,7 +117,7 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 - **Operating current (USB active, unconfigured FPGA):** **77 mA** (`0.077 A`, +43 mA for FT4232H HS USB)
 - `TP15` (`FT_RESET_N`) with USB connected: **3.3 V** *(expected ~3.3 V)* — **PASS**
 - Host enumeration (`0403:6011`, 4 channels): **PASS** — High-Speed USB (`xhci_hcd`), 4 channels attached to `ttyUSB0`–`ttyUSB3`
-- `U8` (`93LC56BT`) EEPROM programmed via `ftdi_eeprom` ([fpga/c1p_floppy_ft4232h_eeprom.conf](fpga/c1p_floppy_ft4232h_eeprom.conf), 238/256 bytes) & persisted after USB replug: **PASS**
+- `U8` (`93LC56BT`) EEPROM programmed via `ftdi_eeprom` ([fpga/c1p_floppy_ft4232h_eeprom.conf](../../fpga/c1p_floppy_ft4232h_eeprom.conf), 238/256 bytes) & persisted after USB replug: **PASS**
   - `iManufacturer`: `STM`
   - `iProduct`: `C1P 610 Floppy Emulator`
   - `iSerial`: `C1PF0001`
@@ -133,12 +133,12 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
   - Safe-state check: `TP8` (`T_OE_N`) = **3.3 V**, `TP9` (`T_DD`) = **0 V**
   - Operating current (5.0 V, configured FPGA + USB active): **88 mA** (`0.088 A`, +11 mA over unconfigured)
 
-  ![Phase 4 Efinity Software Programmer JTAG Success](docs/bringup/phase4_jtag_programming.png)
+  ![Phase 4 Efinity Software Programmer JTAG Success](phase4_jtag_programming.png)
 
 - **Internal SPI flash programming (`0x0`, `c1p_floppy.hex`, 662 KiB via `SPI Active using JTAG Bridge` + `u00210A79_t20.bit`):** **PASS**
   - Detected internal flash: `Puya P25Q 2 MiB (JEDEC ID: 0x856015)` at 6.0 MHz
   - Erase (0 s) → Write 662 KiB (9 s) → Read/Verify (1 s): **`Flash verify successful`**
-  - *Fix applied during bring-up:* Added `"desc": "C1P 610 Floppy Emulator"` to [fpga/c1p_floppy_ft4232h.json](fpga/c1p_floppy_ft4232h.json) so Efinity Programmer selects `C1P Floppy Board (FT4232H)` (`BDBUS5 = CRESET_N`, `BDBUS6 = SS_N`) instead of the Generic FT4232H profile.
+  - *Fix applied during bring-up:* Added `"desc": "C1P 610 Floppy Emulator"` to [fpga/c1p_floppy_ft4232h.json](../../fpga/c1p_floppy_ft4232h.json) so Efinity Programmer selects `C1P Floppy Board (FT4232H)` (`BDBUS5 = CRESET_N`, `BDBUS6 = SS_N`) instead of the Generic FT4232H profile.
 - `SW1` (`CRST`) reboot + standalone power-cycle (USB unplugged): **PASS** (`D3` turns off during `SW1` press and lights on release; FPGA self-boots cleanly from internal flash on power-cycle with USB disconnected, `D3` on, `D4` off)
 
 ---
