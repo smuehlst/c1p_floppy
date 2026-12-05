@@ -137,6 +137,10 @@ architecture top of c1p_floppy is
     signal gpio_read       : std_logic_vector(3 downto 0);
     signal spi0_ss         : std_logic_vector(0 to 0);
     signal spi1_ss         : std_logic_vector(0 to 0);
+    signal spi0_sclk       : std_logic;
+    signal spi1_sclk       : std_logic;
+    signal spi0_miso_lat   : std_logic;
+    signal spi1_miso_lat   : std_logic;
 
 begin
 
@@ -166,12 +170,35 @@ begin
     -- SPI0 on the internal flash, single data line: the bootloader
     -- (fpga/firmware/bootloader) loads the application from it. WP_N and
     -- HOLD_N stay inactive.
+    spi_flash_sclk   <= spi0_sclk;
     spi_flash_cs_n   <= spi0_ss(0);
     spi_flash_wp_n   <= '1';
     spi_flash_hold_n <= '1';
 
     -- SPI1 on the microSD card in SPI mode: CMD = MOSI, DAT0 = MISO, DAT3 = CS.
-    t_sd_cs <= spi1_ss(0);
+    t_sd_sclk <= spi1_sclk;
+    t_sd_cs   <= spi1_ss(0);
+
+    -- Sapphire's SpiXdrMasterCtrl hardcodes lateSampling = 1 with a 2-cycle
+    -- peri_clk read pipeline (40 ns after SCLK falls in Mode 0), expecting
+    -- registered SPI IOs. Because SPI0 and SPI1 pins are unregistered, the
+    -- slave shifts out the next bit before inputPhy_readFill samples MISO.
+    -- Capture MISO while SCLK is high so each bit stays held across the
+    -- falling edge until Sapphire samples it.
+    process (peri_clk, peri_reset)
+    begin
+        if peri_reset = '1' then
+            spi0_miso_lat <= '1';
+            spi1_miso_lat <= '1';
+        elsif rising_edge(peri_clk) then
+            if spi0_sclk = '1' then
+                spi0_miso_lat <= spi_flash_miso;
+            end if;
+            if spi1_sclk = '1' then
+                spi1_miso_lat <= t_sd_d0;
+            end if;
+        end if;
+    end process;
 
     -- GPIO0: [0] LED1, [1] LED2 (outputs); [2] button, [3] card detect (inputs).
     t_user_led_1 <= gpio_write(0);
@@ -194,14 +221,14 @@ begin
         system_uart_0_io_txd => system_uart_0_io_txd,
         system_uart_0_io_rxd => system_uart_0_io_rxd,
 
-        system_spi_0_io_sclk_write => spi_flash_sclk,
+        system_spi_0_io_sclk_write => spi0_sclk,
         system_spi_0_io_ss => spi0_ss,
         system_spi_0_io_data_0_write => spi_flash_mosi,
         system_spi_0_io_data_0_writeEnable => open,
         system_spi_0_io_data_0_read => '0',
         system_spi_0_io_data_1_write => open,
         system_spi_0_io_data_1_writeEnable => open,
-        system_spi_0_io_data_1_read => spi_flash_miso,
+        system_spi_0_io_data_1_read => spi0_miso_lat,
         system_spi_0_io_data_2_write => open,
         system_spi_0_io_data_2_writeEnable => open,
         system_spi_0_io_data_2_read => '0',
@@ -209,14 +236,14 @@ begin
         system_spi_0_io_data_3_writeEnable => open,
         system_spi_0_io_data_3_read => '0',
 
-        system_spi_1_io_sclk_write => t_sd_sclk,
+        system_spi_1_io_sclk_write => spi1_sclk,
         system_spi_1_io_ss => spi1_ss,
         system_spi_1_io_data_0_write => t_sd_di,
         system_spi_1_io_data_0_writeEnable => open,
         system_spi_1_io_data_0_read => '0',
         system_spi_1_io_data_1_write => open,
         system_spi_1_io_data_1_writeEnable => open,
-        system_spi_1_io_data_1_read => t_sd_d0,
+        system_spi_1_io_data_1_read => spi1_miso_lat,
         system_spi_1_io_data_2_write => open,
         system_spi_1_io_data_2_writeEnable => open,
         system_spi_1_io_data_2_read => '0',
