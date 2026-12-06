@@ -4,8 +4,8 @@ STANDALONE = ../../embedded_sw/sapphire/software/standalone
 BSP ?= efinix/EfxSapphireSoc
 # Without -O0 debug code (soc.mk defaults to DEBUG=yes) the bootloader does not fit its 1 KB.
 DEBUG ?= no
-
-CFLAGS+=-DSMP
+# Single-core Sapphire in on-chip RAM: do not define -DSMP, because
+# spiFlash_f2m() overwrites 0xF9000000 (where smp_unlock lives) before jumping.
 
 SRCS = 	$(wildcard src/*.c) \
 		$(wildcard src/*.cpp) \

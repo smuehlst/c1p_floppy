@@ -24,7 +24,7 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 | Phase 2 | First Power-Up, Sequencing & 12 MHz Clock | **PASS** | 2026-12-05 |
 | Phase 3 | USB & FT4232H Bring-Up (`J2`, `U7`, `U8`, `U13`) | **PASS** | 2026-12-05 |
 | Phase 4 | FPGA Configuration, Internal Flash & Status LEDs | **PASS** | 2026-12-05 |
-| Phase 5 | Sapphire RISC-V Soft TAP, UART0 & microSD | In progress (Step 5.4 pending) | 2026-12-05 |
+| Phase 5 | Sapphire RISC-V Soft TAP, UART0 & microSD | **PASS** | 2026-12-06 |
 | Phase 6 | C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test | Pending | — |
 | Phase 7 | Final Pre-Connection & First Power-On in Challenger 1P | Pending | — |
 
@@ -143,18 +143,21 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 
 ---
 
-## Phase 5: Sapphire RISC-V Soft TAP, UART0 & microSD — **In progress** (2026-12-05)
+## Phase 5: Sapphire RISC-V Soft TAP, UART0 & microSD — **PASS** (2026-12-05 / 2026-12-06)
 
 - **OpenOCD Soft TAP (`fpga_spinal.bridge`) + ELF load:** **PASS**
-  - Channel A (`if00` / `ttyUSB0`) via `c1p_floppy_ft4232h.cfg` (`ADBUS5` low enables `U15` TDO buffer): detected `fpga_spinal.bridge` (`0x10002fff`), examined `fpga_spinal.cpu0` (`XLEN=32`, `misa=0x40001105` = RV32IMAC), loaded `build/debug/c1p_floppy.elf` into on-chip RAM, and hit breakpoint at `main()` (`0xf900031e`).
+  - Channel A (`if00` / `ttyUSB0`) via `c1p_floppy_ft4232h.cfg` (`ADBUS5` low enables `U15` TDO buffer): detected `fpga_spinal.bridge` (`0x10002fff`), examined `fpga_spinal.cpu0` (`XLEN=32`, `misa=0x40001105` = RV32IMAC), loaded `build/debug/c1p_floppy.elf` (and `build/release/c1p_floppy.elf`) into on-chip RAM, and hit breakpoint at `main()` (`0xf900031e`).
 - **UART0 (`115200 8N1`, Channel C `if02-port0` / `ttyUSB2`), `D5` blink, `?` help:** **PASS**
-  - Startup banner printed cleanly (`c1p_floppy bring-up firmware, built Dec  5 2026 16:05:16`), `D5` (LED1) blinking at 1 Hz, `D6` (LED2) off with no card, `?` immediately reprints help line.
-- **microSD (`J3`, `U14`):** **PASS** *(initial verification with `top.vhd` MISO latch; re-verify with registered SPI IOs below)*
-  - *Root cause & gateware fix during bring-up:* Initial `CMD0` failed with `SD: no response to CMD0` even though scope traces on `R12`–`R15` showed clean 0–3.3 V `CS`, `SCLK` (397 kHz), `DI` (`0x40 00 00 00 00 95`), and `D0` (`0x01`). GDB showed `r1 = 0xFE, 0x03` (`0x01` shifted left by 1 bit) because Sapphire's `SpiXdrMasterCtrl` hardcodes `fsm_lateSampling = 1` with a 2-`peri_clk`-cycle read pipeline expecting registered SPI IOs. Fixed cleanly by registering `SPI_FLASH0` (`spi_flash`) and `t_sd_sclk`/`t_sd_di`/`t_sd_cs`/`t_sd_d0` on `peri_clk` in [fpga/c1p_floppy.peri.xml](../../fpga/c1p_floppy.peri.xml) (matching `T120F324_devkit/soc.peri.xml`; compiled and timing met: `sys_clk` 83.3 MHz, `peri_clk` 73.0 MHz).
+  - Startup banner printed cleanly, `D5` (LED1) blinking at 1 Hz, `D6` (LED2) off with no card, `?` immediately reprints help line.
+- **microSD (`J3`, `U14`):** **PASS** *(verified with registered `SPI1` IOs)*
+  - *Root cause & gateware fix during bring-up:* Initial `CMD0` failed with `SD: no response to CMD0` even though scope traces on `R12`–`R15` showed clean 0–3.3 V `CS`, `SCLK` (397 kHz), `DI` (`0x40 00 00 00 00 95`), and `D0` (`0x01`). GDB showed `r1 = 0xFE, 0x03` (`0x01` shifted left by 1 bit) because Sapphire's `SpiXdrMasterCtrl` hardcodes `fsm_lateSampling = 1` with a 2-`peri_clk`-cycle read pipeline expecting registered SPI IOs. Fixed by registering `SPI_FLASH0` (`spi_flash`) and `t_sd_sclk`/`t_sd_di`/`t_sd_cs`/`t_sd_d0` on `peri_clk` in [fpga/c1p_floppy.peri.xml](../../fpga/c1p_floppy.peri.xml) (matching `T120F324_devkit/soc.peri.xml`; timing met: `sys_clk` 83.3 MHz, `peri_clk` 73.0 MHz).
   - **FAT32 SDHC card #1 (`15240 MB`, 8192 B cluster):** Mounted at **5000 kHz**, full LFN root directory listing (25 files, 2 dirs), **`D6` ON**.
   - **Hot-swap to FAT32 SDHC card #2 (`7680 MB`, 4096 B cluster):** Removal printed `"No card"` and turned **`D6` OFF**; insertion printed `"Card inserted"`, mounted at **5000 kHz** (25 files, 2 dirs), and turned **`D6` ON**.
-  - **Optional FAT16 / exFAT / extender cable:** Pending.
-- **Standalone flash boot (`0x0` bitstream + `0x180000` release `.bin`, with registered `SPI0`/`SPI1` IOs):** Pending *(hardware verification deferred to next session)*.
+  - **Optional FAT16 / exFAT / extender cable:** Deferred (not required for C1P bus bring-up).
+- **Standalone flash boot (`0x0` bitstream + `0x180000` release `.bin`):** **PASS**
+  - Converted `build/release/c1p_floppy.bin` (12,170 B) to Efinix raw `.hex` via Efinity Programmer's *Combine Multiple Image Files* (`Generic Image Combination`) and programmed to **`0x180000`** (`SPI Active using JTAG Bridge`, `Erase Before Programming`). Verified all 12,170 bytes copied into `0xF9000000` over registered `SPI0` via OpenOCD `verify_image`.
+  - *Root cause & bootloader fix during bring-up:* Initial flash boot looped `card_changed(true)` because `fpga/firmware/bootloader/makefile` defined `CFLAGS+=-DSMP`, causing `bspMain()` to call `smp_unlock` at `0xF9000038` *after* `spiFlash_f2m()` had overwritten `0xF9000000` with `c1p_floppy.bin` (skipping `_start`'s `gp`/`sp` setup and running on the bootloader's 1 KB stack). Removed `-DSMP`, rebuilt `bootloader.hex`, regenerated `EfxSapphireSoc.v_toplevel_system_ramA_logic_ram_symbol{0..3}.bin`, and re-flashed `0x0`.
+  - Confirmed standalone boot on `SW1` (`CRST`) and `J4` power-cycle without OpenOCD: `D3` on, `D4` off, `D5` blinking at 1 Hz, UART0 banner + single SD mount (`D6` solidly on), clean hot-swap.
 
 ---
 
