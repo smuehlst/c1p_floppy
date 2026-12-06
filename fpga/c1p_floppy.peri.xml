@@ -149,19 +149,19 @@
             <efxpt:input_config name="t_rw" name_ddio_lo="" conn_type="normal" is_register="false" clock_name="" is_clock_inverted="false" pull_option="weak pulldown" is_schmitt_trigger="false" ddio_type="none"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_sd_cs" gpio_def="GPIOR_94" mode="output" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
-            <efxpt:output_config name="t_sd_cs" name_ddio_lo="" register_option="none" clock_name="" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
+            <efxpt:output_config name="t_sd_cs" name_ddio_lo="" register_option="register" clock_name="peri_clk" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_sd_d0" gpio_def="GPIOR_122" mode="input" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
-            <efxpt:input_config name="t_sd_d0" name_ddio_lo="" conn_type="normal" is_register="false" clock_name="" is_clock_inverted="false" pull_option="none" is_schmitt_trigger="false" ddio_type="none"/>
+            <efxpt:input_config name="t_sd_d0" name_ddio_lo="" conn_type="normal" is_register="true" clock_name="peri_clk" is_clock_inverted="false" pull_option="none" is_schmitt_trigger="false" ddio_type="none"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_sd_det_n" gpio_def="GPIOR_123" mode="input" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
             <efxpt:input_config name="t_sd_det_n" name_ddio_lo="" conn_type="normal" is_register="false" clock_name="" is_clock_inverted="false" pull_option="none" is_schmitt_trigger="false" ddio_type="none"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_sd_di" gpio_def="GPIOR_116" mode="output" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
-            <efxpt:output_config name="t_sd_di" name_ddio_lo="" register_option="none" clock_name="" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
+            <efxpt:output_config name="t_sd_di" name_ddio_lo="" register_option="register" clock_name="peri_clk" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_sd_sclk" gpio_def="GPIOR_117" mode="output" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
-            <efxpt:output_config name="t_sd_sclk" name_ddio_lo="" register_option="none" clock_name="" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
+            <efxpt:output_config name="t_sd_sclk" name_ddio_lo="" register_option="register" clock_name="peri_clk" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
         </efxpt:gpio>
         <efxpt:gpio name="t_user_led_1" gpio_def="GPIOL_74" mode="output" bus_name="" is_lvds_gpio="false" io_standard="3.3 V LVTTL / LVCMOS">
             <efxpt:output_config name="t_user_led_1" name_ddio_lo="" register_option="none" clock_name="" is_clock_inverted="false" is_slew_rate="false" tied_option="none" ddio_type="none" drive_strength="1"/>
@@ -183,7 +183,7 @@
     <efxpt:lvds_info/>
     <efxpt:jtag_info/>
     <efxpt:spi_flash_info>
-        <efxpt:spi_flash name="spi_flash" block_def="SPI_FLASH0" ena_oe="false" reg_en="false" clk_name="" mult_ctrl_en="false" rw_width="x1">
+        <efxpt:spi_flash name="spi_flash" block_def="SPI_FLASH0" ena_oe="false" reg_en="true" clk_name="peri_clk" mult_ctrl_en="false" rw_width="x1">
             <efxpt:gen_pin>
                 <efxpt:pin name="spi_flash_sclk" type_name="SCLK_OUT" is_bus="false"/>
                 <efxpt:pin name="spi_flash_SCLK_OE" type_name="SCLK_OE" is_bus="false"/>
