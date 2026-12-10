@@ -19,25 +19,25 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 
 | Phase | Description | Status | Date |
 |---|---|---|---|
-| Phase 0 | Visual Inspection & Hand-Soldered Parts | In progress / not logged | 2026-12-04 |
+| Phase 0 | Visual Inspection & Hand-Soldered Parts | **PASS** | 2026-12-04 |
 | Phase 1 | Cold Continuity & Short Checks (Unpowered) | **PASS** | 2026-12-04 |
 | Phase 2 | First Power-Up, Sequencing & 12 MHz Clock | **PASS** | 2026-12-05 |
 | Phase 3 | USB & FT4232H Bring-Up (`J2`, `U7`, `U8`, `U13`) | **PASS** | 2026-12-05 |
 | Phase 4 | FPGA Configuration, Internal Flash & Status LEDs | **PASS** | 2026-12-05 |
 | Phase 5 | Sapphire RISC-V Soft TAP, UART0 & microSD | **PASS** | 2026-12-06 |
-| Phase 6 | C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test | Pending | — |
+| Phase 6 | C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test | **PASS** | 2026-12-10 |
 | Phase 7 | Final Pre-Connection & First Power-On in Challenger 1P | Pending | — |
 
 ---
 
-## Phase 0: Visual Inspection & Hand-Soldered Parts
+## Phase 0: Visual Inspection & Hand-Soldered Parts — **PASS** (2026-12-04)
 
-- [ ] Fine-pitch solder joints (`U1`, `U7`, `U6`, `U11`) inspected
-- [ ] `U10` (SiT1602) orientation confirmed
-- [ ] IC orientations (`U7`, `U13`, `U14`, `U1`, `U2`, `U3`, `U8`, `U12`, `U15`) confirmed
-- [ ] Critical part markings (`U6`/`U11` Nexperia `74ALVC164245DGG-QJ`, `U9` open-drain `TPS37042A3OF`) confirmed
-- [ ] Polarized parts (`D1`, `D2`, `D7`, `D8`, `D3`–`D6`, `Q1`–`Q4`, `Q6`, `Q7`) confirmed
-- [x] Hand-soldered bench headers/test points installed (`J4`, `TP1`–`TP9`) *(J1 deferred until Phase 6)*
+- [x] Fine-pitch solder joints (`U1`, `U7`, `U6`, `U11`) inspected
+- [x] `U10` (SiT1602) orientation confirmed
+- [x] IC orientations (`U7`, `U13`, `U14`, `U1`, `U2`, `U3`, `U8`, `U12`, `U15`) confirmed
+- [x] Critical part markings (`U6`/`U11` Nexperia `74ALVC164245DGG-QJ`, `U9` open-drain `TPS37042A3OF`) confirmed
+- [x] Polarized parts (`D1`, `D2`, `D7`, `D8`, `D3`–`D6`, `Q1`–`Q4`, `Q6`, `Q7`) confirmed
+- [x] Hand-soldered bench headers/test points installed (`J4`, `TP1`–`TP9`, and `J1` in Phase 6)
 
 ---
 
@@ -161,12 +161,35 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 
 ---
 
-## Phase 6: C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test (Pending)
+## Phase 6: C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test — **PASS** (2026-12-10)
 
-- `J1.11` (`VIN_C1P`) power path: `TP4` = ___ V, `TP3` = ___ V, `J4.1` = ___ V *(0 V)*
-- High-Z idle check (`C1P_IRQ_N`, `C1P_NMI_N`, `C1P_DD_N`, `C1P_D0`–`D7`): ___
-- `c1p_bus_monitor` (`0xF8100000`) input verification (`A0`–`A15`, `RW`, `PHI2`): ___
-- `T_OE_N`, `T_DD`, `Q1` (`C1P_DD_N`) under 220 Ω / 390 Ω load: ___
+- **`J1.11` (`VIN_C1P`) power path (`F1`, `D7`, `D8`):** **PASS**
+  - Powered via `J1.11` (`VIN_C1P`) / `J1.8` (`GND`) at 4.99 V, **106 mA** (`0.106 A`), `J4` disconnected; board boots identically.
+  - Across `F1` (`J1.11` → `TP4`): **0.02 V** (~0.19 Ω at 106 mA, within `JK-nSMD075/6V` spec).
+  - After shortening the temporary bench wires to `J1.11`/`J1.8`: **`J1.11` = 4.78 V** (`TP4` ≈ 4.76 V; earlier longer clip leads read `TP4` = 4.67 V, `TP3` = 4.36 V, confirming `D7` drop ≈ 0.31 V).
+  - `J4.1` (`VIN_BENCH`): **1.51 V** unloaded (normal `D8` `SS24FL` Schottky reverse leakage into 10 MΩ DMM) → **0 V** across a 10 kΩ load (`J4.1`–`J4.2`), confirming `D8` blocks reverse feed.
+- **High-Z idle check (`C1P_IRQ_N`, `C1P_NMI_N`, `C1P_DD_N`, `C1P_D0`–`D7`):** **PASS**
+  - `TP8` (`T_OE_N`) = **3.32 V**, `TP9` (`T_DD`) = **0 V**.
+  - All 11 pins (`J1.1`–`J1.7`, `J1.33`–`J1.36`) cleanly follow a 10 kΩ pull-up to `+5V` (`TP4`) and 10 kΩ pull-down to `GND` (`TP1`).
+- **`c1p_bus_monitor` (`0xF8100000`) input verification (`A0`–`A15`, `RW`, `PHI2`):** **PASS**
+  - Baseline `LIVE` (`0xF8100000`) = `0x00000000` (CPU halted at `main()` via OpenOCD/GDB).
+  - Probing all 18 pins (`J1.12`–`J1.27`, `J1.31`, `J1.32`) with +5 V through 1 kΩ produced the exact expected single bit in `LIVE` for every pin (zero swaps, opens, or bridges).
+- **`T_OE_N`, `T_DD`, `Q1` (`C1P_DD_N`) under OSI 600 termination load (`200 Ω` to `TP4` / `400 Ω` to `GND`):** **PASS**
+  - Stimulus: 1.00 MHz (`1.00 µs` period) 0–5 V square wave on `J1.31` (`C1P_PHI2`), `10X` probes on `CH1` (`TP7` `T_PHI2`), `CH2` (`TP8` `T_OE_N`), `CH3` (`TP9` `T_DD`), `CH4` (`J1.3` `C1P_DD_N`).
+  - **Active read (`RW = +5V`, `$2000` with `A15=0, A14=0, A13=1`):** `TP8` (`T_OE_N`) solidly **0 V**; `TP9` (`T_DD`) pulses cleanly 0–3.3 V in phase with `TP7` (`T_PHI2`, ~10–15 ns delay, zero glitches); `J1.3` (`C1P_DD_N`) pulls cleanly to **< 0.2 V** when `T_DD` is high (sinking the full ~23 mA termination load via `Q1`, well below 0.4 V / 8T28 0.85 V) and sits at **~3.1 V** when `T_DD` is low.
+  - **Negative cases (all verified with 1 MHz `PHI2` running and `T_OE_N` low):** `TP9` (`T_DD`) stays completely flat at **0 V** and `J1.3` (`C1P_DD_N`) stays flat at **~3.1 V** with zero glitches for:
+    - `RW = GND` (write)
+    - `$0000` (`A15 = A14 = A13 = GND`)
+    - `$C000` (`A15 = A14 = +5V`, `A13 = GND`)
+  - **`T_OE_N` safe-state timing (`CH2` single trigger, `5 µs/div`):**
+    - **Turn-on:** `TP8` (`T_OE_N`) drops cleanly from 3.3 V to 0 V right after **16 `PHI2` falling edges** (~16 µs at 1 MHz), with `T_DD` / `C1P_DD_N` quiet beforehand and starting on the very next `PHI2` rising edge.
+    - **Turn-off:** `TP8` (`T_OE_N`) returns cleanly to 3.3 V **10.0 µs** (2.00 div at `5 µs/div`) after the last `PHI2` falling edge.
+
+  ![Phase 6 Continuous Read at $2000 (1 MHz PHI2)](phase6_dd_read_2000.jpg)
+
+  ![Phase 6 T_OE_N Turn-On After 16 PHI2 Falling Edges](phase6_oe_n_turn_on.jpg)
+
+  ![Phase 6 T_OE_N Turn-Off 10 us After PHI2 Stops](phase6_oe_n_turn_off.jpg)
 
 ---
 
