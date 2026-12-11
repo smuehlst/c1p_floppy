@@ -81,7 +81,16 @@ Use a multimeter with **no power and no USB connected**:
 - [ ] Raise `J4` current limit to **500 mA** and connect USB to `J2`.
 - [ ] Verify `TP15` (`FT_RESET_N`) rises to ~3.3 V (`VBUS` sense via `R44`/`R45`).
 - [ ] Confirm on the host (`lsusb` / `dmesg`) that FTDI **`0403:6011`** (FT4232H) enumerates cleanly with 4 channels.
-- [ ] Program `U8` (`93LC56BT`) with `FT_PROG` / `ftdi_eeprom` for **self-powered** mode (and optionally set a product description string to match `fpga/c1p_floppy_ft4232h.json` and `fpga/firmware/c1p_floppy_ft4232h.cfg`). Replug USB and confirm the settings persist.
+- [ ] Program `U8` (`93LC56BT`) via `ftdi_eeprom` using [`fpga/c1p_floppy_ft4232h_eeprom.conf`](../../fpga/c1p_floppy_ft4232h_eeprom.conf) (sets **self-powered** mode, `MaxPower = 0 mA`, and `product="C1P 610 Floppy Emulator"` to match `fpga/c1p_floppy_ft4232h.json`; increment `serial` e.g. `C1PF0001` → `C1PF0002` for each additional board):
+  ```bash
+  sudo ftdi_eeprom --read-eeprom  fpga/c1p_floppy_ft4232h_eeprom.conf
+  sudo ftdi_eeprom --flash-eeprom fpga/c1p_floppy_ft4232h_eeprom.conf
+  ```
+  Replug USB and verify the settings persist:
+  ```bash
+  lsusb -v -d 0403:6011 2>/dev/null | grep -E "iManufacturer|iProduct|iSerial|bmAttributes|MaxPower"
+  ```
+  *(Expect `iProduct` = `C1P 610 Floppy Emulator`, `bmAttributes` = `0xc0` Self Powered, `MaxPower` = `0mA`.)*
 
 ---
 
@@ -93,7 +102,9 @@ Use a multimeter with **no power and no USB connected**:
   - `TP11` (`NSTATUS`) stays high and red **`D4`** stays off.
   - **Safe-state check:** `TP8` (`T_OE_N`) = **3.3 V (high)** and `TP9` (`T_DD`) = **0 V (low)** *(confirms `c1p_bus_if` stays tri-stated with no `PHI2` activity)*.
   - Record total 5 V operating current (expected ~0.3–0.45 A max).
-- [ ] **Internal SPI flash boot:** Program the bitstream to internal flash at `0x0` (Active SPI x1).
+- [ ] **Internal SPI flash boot:** Program `fpga/outflow/c1p_floppy.hex` to internal flash at **`0x000000`** in Efinity Programmer:
+  - Programming Mode: **`SPI Active using JTAG Bridge`** (`Erase Before Programming` enabled)
+  - JTAG Bridge Bitstream: **`u00210A79_t20.bit`** (matching T20Q100F3C4 Device ID `0x00210A79`, in Efinity's `pgm/bitstream/` directory)
   - Press `SW1` (`CRST`): `D3` turns off and lights again on release.
   - Power-cycle `J4` with USB disconnected: FPGA self-boots from internal flash (`D3` on, `D4` off).
 - [ ] **Optional `NSTATUS` error LED test:** Flash a 1-byte-corrupted image once to verify red `D4` lights with `CDONE` low, then restore the valid bitstream.
@@ -113,7 +124,9 @@ Use a multimeter with **no power and no USB connected**:
     - Remove card → `"No card"`, **`D6`** off.
     - Test a FAT16 card and an unformatted/exFAT card (expects clean `FR_NO_FILESYSTEM`).
     - If using a microSD extender cable, confirm card retention and stable reads at `SD_FAST_DIV = 4` (5 MHz).
-- [ ] **Standalone flash boot:** Program `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` to internal flash at `0x180000` (next to the bitstream at `0x0`), power-cycle without OpenOCD, and confirm the bootloader starts the application automatically.
+- [ ] **Standalone flash boot:** Program `fpga/outflow/c1p_floppy_fw.hex` to internal flash at **`0x180000`** (next to the bitstream at `0x000000`) using **`SPI Active using JTAG Bridge`** with bridge bitstream **`u00210A79_t20.bit`** and `Erase Before Programming` enabled.
+  - *(If rebuilding release firmware, regenerate `fpga/outflow/c1p_floppy_fw.hex` from `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` via Efinity Programmer's **File → Combine Multiple Image Files** → `Generic Image Combination` at offset `0x0`.)*
+  - Power-cycle without OpenOCD and confirm the bootloader starts the application automatically (`D3` on, `D4` off, `D5` blinking, UART0 banner).
 
 ---
 
