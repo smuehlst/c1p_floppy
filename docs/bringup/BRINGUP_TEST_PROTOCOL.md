@@ -26,7 +26,7 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 | Phase 4 | FPGA Configuration, Internal Flash & Status LEDs | **PASS** | 2026-12-05 |
 | Phase 5 | Sapphire RISC-V Soft TAP, UART0 & microSD | **PASS** | 2026-12-06 |
 | Phase 6 | C1P Bus Safety, Translators & `Q1`–`Q3` Bench Test | **PASS** | 2026-12-10 |
-| Phase 7 | Final Pre-Connection & First Power-On in Challenger 1P | Pending | — |
+| Phase 7 | Final Pre-Connection & First Power-On in Challenger 1P | **In Progress** *(First Power-On PASS)* | 2026-12-11 |
 
 ---
 
@@ -193,9 +193,15 @@ Test log accompanying [BRINGUP_TEST_PLAN.md](BRINGUP_TEST_PLAN.md) for the `c1p_
 
 ---
 
-## Phase 7: Final Pre-Connection & First Power-On in Challenger 1P (Pending)
+## Phase 7: Final Pre-Connection & First Power-On in Challenger 1P — **In Progress** (2026-12-11)
 
-- OSI 600 pin-11 5 V mod check (uninstalled): ___ V
-- Mechanical fit & clearance: ___
-- In-system `J1.11` (`VIN_C1P`) under load: ___ V *(≥ 4.75 V)*
-- In-system sequencing & RAM `$2000–$9FFF` test (`65V` monitor / `MEMORY SIZE?`): ___
+- **OSI 600 pin-11 5 V mod check (board uninstalled):** **4.88 V** (`J1.11` vs. `GND`) — **PASS**
+- **Mechanical fit & clearance:** Mounted onto OSI 600 board cleanly — **PASS**
+- **First power-on & RAM `$2000–$9FFF` check:** **PASS**
+  - Challenger 1P booted cleanly to the `D/C/W/M` prompt.
+  - Entered `C` (Cold start) and `ENTER` twice (`MEMORY SIZE?` / `TERMINAL WIDTH?`): BASIC reported **`40191 BYTES FREE`** (`$A000` = 40960 − 769 = **40191**, exact to the byte for 8 KB onboard `$0000–$1FFF` + 32 KB FPGA expansion RAM `$2000–$9FFF`).
+- **In-system `+5V` under load (`TP4` vs. `J1.40`/`GND`):** **4.87 V** *(only 0.01 V drop from unloaded 4.88 V across pin-11 wire + `J1` + `F1`; spec ≥ 4.75 V)* — **PASS**
+- **Remaining Phase 7 checks:**
+  - Thermal check (`F1`, `J1` socket, pin-11 wire stay cool): ___
+  - In-system `VCC`/`VCCIO` sequencing (`TP6`/`TP5`) on the 600's 5 V rail: ___
+  - Extended RAM test (`$2000–$9FFF`) / `c1p_bus_monitor` (`COUNT`, `LAST`): ___
