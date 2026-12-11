@@ -35,9 +35,9 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
   `c1p_floppy.peri.xml`; a record only, re-running it overwrites the GUI edits.
 - `tools/pincheck.py` — compares `outflow/c1p_floppy.pinout.csv` with a schematic netlist
   export; run it after any pinout change (usage in the file header).
-- `firmware/c1p_floppy/` — the Sapphire application (bring-up firmware: card detect, FatFs,
-  root listing on UART0), an Efinity RISC-V IDE project (see "Firmware" below). `build/` is
-  ignored by git.
+- `firmware/c1p_floppy/` — the Sapphire application (card detect, FatFs, line-based serial
+  console and YMODEM upload on UART0), an Efinity RISC-V IDE project (see "Firmware" below).
+  `build/` is ignored by git.
 - `firmware/c1p_floppy_ft4232h.cfg` — OpenOCD adapter config for the soft TAP on FT4232H
   channel A (see "Firmware").
 - `firmware/bootloader/` — the project's SPI flash bootloader (makefile project, see "Firmware").
@@ -112,13 +112,15 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
   formatter (profile set in the workspace `.metadata`, not in git). Third-party code keeps its
   own style and is never reformatted: `src/fatfs/` (ChaN's FatFs and xprintf) and the
   generated BSP/drivers in `embedded_sw/`.
-- Application (`firmware/c1p_floppy/src/`): `c1p_floppy.c` (main loop: LED1 blinks, LED2 =
-  card mounted, card detect debounced 50 ms, on insertion mount and list `/`; UART commands
-  `l` = mount and list again, `?` = help), `board.h` (GPIO0 bits), `sd_spi.c/.h` (SD/SDHC in
-  SPI mode on SPI1, own driver: init at 397 kHz, then `SD_FAST_DIV` = 4 → 5 MHz; every receive
-  sends 0xFF because `top.vhd` ignores the SPI master's write enable), `diskio.c` (FatFs glue,
-  card detect → `STA_NODISK`). Output with ChaN's `xprintf` (`bsp_printf` has no widths or
-  `%u`).
+- Application (`firmware/c1p_floppy/src/`): `c1p_floppy.c` (main loop: LED1 blinks and toggles
+  per packet during YMODEM, LED2 = card mounted, card detect debounced 50 ms, on insertion mount
+  and list `/`; non-blocking line-based UART0 console with `ls`/`l`, `mount`, `rx` YMODEM upload
+  with `FA_CREATE_NEW` refusing overwrites, `rm <file>` with `[y/N]` prompt, `mv <old> <new>`,
+  `help`/`?`), `ymodem.c/.h` (transport-agnostic YMODEM-128/1K CRC-16 receiver with callback
+  I/O and sink), `board.h` (GPIO0 bits), `sd_spi.c/.h` (SD/SDHC in SPI mode on SPI1, own driver:
+  init at 397 kHz, then `SD_FAST_DIV` = 4 → 5 MHz; every receive sends 0xFF because `top.vhd`
+  ignores the SPI master's write enable), `diskio.c` (FatFs glue, card detect → `STA_NODISK`).
+  Output with ChaN's `xprintf` (`bsp_printf` has no widths or `%u`).
 - `src/fatfs/` is ChaN's FatFs **R0.16 w/patch 2** (`ff16.zip` from elm-chan.org/fsw/ff/,
   then `patch/ff16p1.diff` and `patch/ff16p2.diff` on `ff.c`; patch-2 fixes CVE-2026-6682/6683/
   6687, malformed FAT/exFAT boot sectors). Files unchanged except CRLF → LF (the patches are LF)
@@ -129,10 +131,10 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
   includes `"ffconf.h"` from its own directory. `xprintf.c/.h` (ChaN, 2021) come from the
   BSP's `app/fatfs` with Efinix's `bsp.h` include and `bsp_read()` removed; `xprintf.h`: input,
   dump and long long off.
-- Size (2026-11-14, bring-up firmware): `DEBUG=no` 12 170 bytes `.bin` (text 9 878, data
-  2 290), RAM used 19.4 KB of 48 KB including the 6 KB stack; default build 14 098 bytes. Of the
-  code: FatFs ~5.9 KB, code page 437 ~1.4 KB, main ~2.9 KB, SD driver ~1.6 KB, xprintf ~1 KB,
-  libc ~1.1 KB.
+- Size (2026-12-11, console + YMODEM): `DEBUG=no` 19 410 bytes `.bin`, RAM used 27 696 B
+  (56.4%) of 48 KB including the 6 KB stack; default debug build 22 810 bytes `.bin`, RAM used
+  31 088 B (63.3%). (Increase over the 12 170-byte bring-up image is mostly FatFs write/rename/
+  unlink/stat support plus `ymodem.c` and the line console.)
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
   own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated

@@ -1,15 +1,17 @@
 /*
- * c1p_floppy: minimal bring-up firmware.
+ * c1p_floppy: Sapphire RISC-V firmware with serial console and YMODEM upload.
  *
  * - Console on UART0 (FT4232H channel C, 115200 8N1).
- * - LED1 blinks as an alive indicator; LED2 is on while a card is mounted.
+ * - LED1 blinks as an alive indicator (and toggles per packet during YMODEM);
+ *   LED2 is on while a microSD card is mounted.
  * - Watches the microSD card detect; on insertion it initializes the card,
  *   mounts it with FatFs and lists the root directory.
- * - Commands: 'l' remounts and lists again (needed with the microSD extender,
- *   whose card detect always reads "present"), '?' prints the help.
+ * - Console commands: ls (l), mount, rx, rm, mv, help (?).
  */
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "bsp.h"
 #include "uart.h"
@@ -19,13 +21,17 @@
 
 #include "board.h"
 #include "sd_spi.h"
+#include "ymodem.h"
 
 #define TICKS_PER_MS     (SYSTEM_CLINT_HZ / 1000u)
 #define DEBOUNCE_MS      50u
 #define BLINK_MS         500u
+#define CMD_BUF_SIZE     96u
+#define NAME_BUF_SIZE    64u
 
 static FATFS fs;
 static bool mounted;
+static bool led1_state;
 
 static char const *const fresult_names[] =
 { "FR_OK", "FR_DISK_ERR", "FR_INT_ERR", "FR_NOT_READY", "FR_NO_FILE",
@@ -56,7 +62,13 @@ static uint32_t now_ticks(void)
 
 static void print_help(void)
 {
-	xputs("Commands: l = mount and list the card again, ? = help\n");
+	xputs("Commands:\n"
+			"  ls (l)          list files on /\n"
+			"  mount           remount the microSD card and list /\n"
+			"  rx              upload a file to / via YMODEM (no overwrite)\n"
+			"  rm <file>       delete a file (prompts for confirmation)\n"
+			"  mv <old> <new>  rename a file\n"
+			"  help (?)        show this help\n");
 }
 
 static void print_card_info(void)
@@ -185,21 +197,355 @@ static void card_changed(bool const present)
 	}
 }
 
+/* ---- YMODEM UART transport and FatFs sink --------------------------------- */
+
+static void ym_uart_putc(void *const ctx, uint8_t const ch)
+{
+	(void) ctx;
+	uart_write(BSP_UART_TERMINAL, ch);
+}
+
+static bool ym_uart_getc(void *const ctx, uint8_t *const out,
+		uint32_t const timeout_ms)
+{
+	(void) ctx;
+	uint32_t const start = now_ticks();
+	uint32_t const limit = timeout_ms * TICKS_PER_MS;
+	for (;;)
+	{
+		if (uart_readOccupancy(BSP_UART_TERMINAL) != 0u)
+		{
+			*out = (uint8_t) uart_read(BSP_UART_TERMINAL);
+			return true;
+		}
+		if ((now_ticks() - start) >= limit)
+		{
+			return false;
+		}
+	}
+}
+
+static void ym_on_packet(void *const ctx)
+{
+	(void) ctx;
+	led1_state = !led1_state;
+	board_led(BOARD_LED1, led1_state);
+}
+
+typedef struct
+{
+	FIL file;
+	bool file_open;
+	bool name_too_long;
+	FRESULT last_err;
+	char name[NAME_BUF_SIZE];
+} sd_sink_ctx_t;
+
+static bool sd_sink_open(void *const ctx, char const *const name,
+		uint32_t const size, bool const has_size)
+{
+	(void) size;
+	(void) has_size;
+	sd_sink_ctx_t *const s = (sd_sink_ctx_t *) ctx;
+
+	size_t const len = strlen(name);
+	if ((len == 0u) || (len >= sizeof s->name))
+	{
+		s->name_too_long = true;
+		return false;
+	}
+	memcpy(s->name, name, len + 1u);
+
+	FRESULT const res = f_open(&s->file, s->name, FA_CREATE_NEW | FA_WRITE);
+	if (res != FR_OK)
+	{
+		s->last_err = res;
+		return false;
+	}
+	s->file_open = true;
+	return true;
+}
+
+static bool sd_sink_write(void *const ctx, uint8_t const *const data,
+		size_t const len)
+{
+	sd_sink_ctx_t *const s = (sd_sink_ctx_t *) ctx;
+	UINT written = 0u;
+	FRESULT const res = f_write(&s->file, data, (UINT) len, &written);
+	if ((res != FR_OK) || (written != (UINT) len))
+	{
+		s->last_err = (res != FR_OK) ? res : FR_DISK_ERR;
+		return false;
+	}
+	return true;
+}
+
+static bool sd_sink_close(void *const ctx, bool const ok)
+{
+	sd_sink_ctx_t *const s = (sd_sink_ctx_t *) ctx;
+	if (!s->file_open)
+	{
+		return true;
+	}
+	FRESULT const res = f_close(&s->file);
+	s->file_open = false;
+	if (!ok)
+	{
+		f_unlink(s->name);
+		return true;
+	}
+	if (res != FR_OK)
+	{
+		s->last_err = res;
+		return false;
+	}
+	return true;
+}
+
+/* ---- console commands ----------------------------------------------------- */
+
+static bool require_mounted(void)
+{
+	if (!mounted)
+	{
+		xputs("No card mounted (insert card or run 'mount')\n");
+		return false;
+	}
+	return true;
+}
+
+static bool confirm_yes(char const *const action, char const *const target)
+{
+	xprintf("%s '%s'? [y/N] ", action, target);
+	uint32_t blink_at = now_ticks();
+	for (;;)
+	{
+		uint32_t const t = now_ticks();
+		if ((t - blink_at) >= BLINK_MS * TICKS_PER_MS)
+		{
+			blink_at = t;
+			led1_state = !led1_state;
+			board_led(BOARD_LED1, led1_state);
+		}
+		if (uart_readOccupancy(BSP_UART_TERMINAL) != 0u)
+		{
+			char const c = (char) uart_read(BSP_UART_TERMINAL);
+			if ((c == 'y') || (c == 'Y'))
+			{
+				xputs("y\n");
+				return true;
+			}
+			if (c == 0x03)
+			{
+				xputs("^C\n");
+				return false;
+			}
+			xputs("n\n");
+			return false;
+		}
+	}
+}
+
+static void cmd_rx(void)
+{
+	if (!require_mounted())
+	{
+		return;
+	}
+
+	xputs("Waiting for YMODEM sender (Ctrl-X twice to cancel)...\n");
+
+	static ymodem_io_t const io =
+	{ ym_uart_putc, ym_uart_getc, ym_on_packet };
+	static ymodem_sink_t const sink =
+	{ sd_sink_open, sd_sink_write, sd_sink_close };
+
+	sd_sink_ctx_t sctx;
+	memset(&sctx, 0, sizeof sctx);
+	uint32_t received = 0u;
+
+	ymodem_result_t const res = ymodem_receive(&io, NULL, &sink, &sctx,
+			&received);
+
+	xputc('\n');
+	if (res == YMODEM_OK)
+	{
+		xprintf("Saved '%s' (%lu bytes)\n", sctx.name, received);
+	}
+	else if ((res == YMODEM_ERR_SINK) && sctx.name_too_long)
+	{
+		xputs("Upload rejected: filename too long\n");
+	}
+	else if ((res == YMODEM_ERR_SINK) && (sctx.last_err == FR_EXIST))
+	{
+		xprintf("Upload refused: '%s' already exists (use 'rm' first)\n",
+				sctx.name);
+	}
+	else if (res == YMODEM_ERR_SINK)
+	{
+		xprintf("Upload failed: %s\n", fresult_str(sctx.last_err));
+	}
+	else
+	{
+		xprintf("Upload failed: %s\n", ymodem_result_str(res));
+	}
+}
+
+static void cmd_rm(char const *const name)
+{
+	if (!require_mounted())
+	{
+		return;
+	}
+	if (name == NULL)
+	{
+		xputs("Usage: rm <file>\n");
+		return;
+	}
+
+	FILINFO fno;
+	FRESULT res = f_stat(name, &fno);
+	if (res != FR_OK)
+	{
+		xprintf("rm '%s': %s\n", name, fresult_str(res));
+		return;
+	}
+
+	if (!confirm_yes("Delete", name))
+	{
+		xputs("Aborted\n");
+		return;
+	}
+
+	res = f_unlink(name);
+	if (res != FR_OK)
+	{
+		xprintf("rm '%s': %s\n", name, fresult_str(res));
+		return;
+	}
+	xprintf("Deleted '%s'\n", name);
+}
+
+static void cmd_mv(char const *const old_name, char const *const new_name)
+{
+	if (!require_mounted())
+	{
+		return;
+	}
+	if ((old_name == NULL) || (new_name == NULL))
+	{
+		xputs("Usage: mv <old> <new>\n");
+		return;
+	}
+
+	FRESULT const res = f_rename(old_name, new_name);
+	if (res != FR_OK)
+	{
+		xprintf("mv: %s\n", fresult_str(res));
+		return;
+	}
+	xprintf("Renamed '%s' -> '%s'\n", old_name, new_name);
+}
+
+static char* next_token(char **const cursor)
+{
+	char *p = *cursor;
+	while ((*p == ' ') || (*p == '\t'))
+	{
+		p++;
+	}
+	if (*p == '\0')
+	{
+		*cursor = p;
+		return NULL;
+	}
+	char *const start = p;
+	while ((*p != '\0') && (*p != ' ') && (*p != '\t'))
+	{
+		p++;
+	}
+	if (*p != '\0')
+	{
+		*p = '\0';
+		p++;
+	}
+	*cursor = p;
+	return start;
+}
+
+static void run_command(char *line)
+{
+	char *cursor = line;
+	char const *const cmd = next_token(&cursor);
+	if (cmd == NULL)
+	{
+		return;
+	}
+
+	char const *const arg1 = next_token(&cursor);
+	char const *const arg2 = next_token(&cursor);
+
+	if ((strcmp(cmd, "ls") == 0) || (strcmp(cmd, "l") == 0))
+	{
+		if (mounted)
+		{
+			list_root();
+		}
+		else
+		{
+			mount_and_list();
+		}
+	}
+	else if (strcmp(cmd, "mount") == 0)
+	{
+		mount_and_list();
+	}
+	else if (strcmp(cmd, "rx") == 0)
+	{
+		cmd_rx();
+	}
+	else if (strcmp(cmd, "rm") == 0)
+	{
+		cmd_rm(arg1);
+	}
+	else if (strcmp(cmd, "mv") == 0)
+	{
+		cmd_mv(arg1, arg2);
+	}
+	else if ((strcmp(cmd, "help") == 0) || (strcmp(cmd, "?") == 0))
+	{
+		print_help();
+	}
+	else
+	{
+		xprintf("Unknown command '%s' (type 'help')\n", cmd);
+	}
+}
+
+static void print_prompt(void)
+{
+	xputs("> ");
+}
+
 int main(void)
 {
 	bsp_init();
 	board_init();
 	xdev_out(console_putc);
 
-	xputs("\nc1p_floppy bring-up firmware, built " __DATE__ " " __TIME__ "\n");
+	xputs("\nc1p_floppy firmware, built " __DATE__ " " __TIME__ "\n");
 	print_help();
 
 	bool stable = board_card_present();
 	bool last_raw = stable;
 	uint32_t changed_at = now_ticks();
 	uint32_t blink_at = now_ticks();
-	bool led1 = false;
 	card_changed(stable);
+	print_prompt();
+
+	char cmd_buf[CMD_BUF_SIZE];
+	size_t cmd_len = 0u;
+	bool prev_cr = false;
 
 	for (;;)
 	{
@@ -216,28 +562,65 @@ int main(void)
 				&& ((t - changed_at) >= DEBOUNCE_MS * TICKS_PER_MS))
 		{
 			stable = raw;
+			xputc('\n');
 			card_changed(stable);
+			print_prompt();
+			if (cmd_len > 0u)
+			{
+				cmd_buf[cmd_len] = '\0';
+				xputs(cmd_buf);
+			}
 		}
 
 		/* alive indicator */
 		if ((t - blink_at) >= BLINK_MS * TICKS_PER_MS)
 		{
 			blink_at = t;
-			led1 = !led1;
-			board_led(BOARD_LED1, led1);
+			led1_state = !led1_state;
+			board_led(BOARD_LED1, led1_state);
 		}
 
-		/* console commands */
+		/* non-blocking line input */
 		if (uart_readOccupancy(BSP_UART_TERMINAL) != 0u)
 		{
-			char const c = uart_read(BSP_UART_TERMINAL);
-			if ((c == 'l') || (c == 'L'))
+			char const c = (char) uart_read(BSP_UART_TERMINAL);
+			if ((c == '\n') && prev_cr)
 			{
-				mount_and_list();
+				prev_cr = false;
+				continue;
 			}
-			else if (c == '?')
+			prev_cr = (c == '\r');
+
+			if ((c == '\r') || (c == '\n'))
 			{
-				print_help();
+				xputc('\n');
+				cmd_buf[cmd_len] = '\0';
+				run_command(cmd_buf);
+				cmd_len = 0u;
+				print_prompt();
+			}
+			else if (c == 0x03)
+			{
+				xputs("^C\n");
+				cmd_len = 0u;
+				print_prompt();
+			}
+			else if ((c == '\b') || (c == 0x7F))
+			{
+				if (cmd_len > 0u)
+				{
+					cmd_len--;
+					xputs("\b \b");
+				}
+			}
+			else if ((c >= 0x20) && (c <= 0x7E))
+			{
+				if (cmd_len + 1u < sizeof cmd_buf)
+				{
+					cmd_buf[cmd_len] = c;
+					cmd_len++;
+					xputc(c);
+				}
 			}
 		}
 	}

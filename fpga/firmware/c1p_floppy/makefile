@@ -7,6 +7,7 @@ BSP ?= efinix/EfxSapphireSoc
 SRCS = 	src/c1p_floppy.c \
 		src/sd_spi.c \
 		src/diskio.c \
+		src/ymodem.c \
 		src/fatfs/ff.c \
 		src/fatfs/ffunicode.c \
 		src/fatfs/xprintf.c \
