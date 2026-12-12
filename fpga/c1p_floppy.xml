@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<efx:project name="c1p_floppy" description="" sw_version="2026.1.132.5.14" xmlns:efx="http://www.efinixinc.com/enf_proj" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.efinixinc.com/enf_proj enf_proj.xsd">
+<efx:project xmlns:efx="http://www.efinixinc.com/enf_proj" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="c1p_floppy" description="" sw_version="2026.2.305.1.7" xsi:schemaLocation="http://www.efinixinc.com/enf_proj enf_proj.xsd">
     <efx:device_info>
         <efx:family name="Trion"/>
         <efx:device name="T20Q100F3"/>
         <efx:timing_model name="C4"/>
     </efx:device_info>
-    <efx:design_info def_veri_version="verilog_2k" def_vhdl_version="vhdl_2008" unified_flow="false" partition_interface_allowed_off_perimeter="true">
+    <efx:design_info def_veri_version="verilog_2k" def_vhdl_version="vhdl_2008" unified_flow="false" partition_interface_allowed_off_perimeter="true" msg_config_enabled="true">
         <efx:top_module name="c1p_floppy"/>
         <efx:design_file name="top.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_bus_monitor.vhd" version="default" library="default"/>
@@ -13,9 +13,11 @@
         <efx:design_file name="c1p_ram.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_bus_if.vhd" version="default" library="default"/>
         <efx:top_vhdl_arch name="top"/>
+        <efx:hdl_include_dir name="ip/sapphire"/>
         <efx:msg_config name=""/>
         <efx:partition_definitions name=""/>
         <efx:partition_interface_assignments name=""/>
+        <efx:user_hook name=""/>
     </efx:design_info>
     <efx:interface_info>
         <efx:default_peri_file name="c1p_floppy.peri.xml"/>
@@ -70,15 +72,15 @@
         <efx:param name="max_threads" value="-1" value_type="e_integer"/>
         <efx:param name="mult_input_regs_packing" value="1" value_type="e_option"/>
         <efx:param name="mult_output_regs_packing" value="1" value_type="e_option"/>
-        <efx:param name="include" value="ip/sapphire" value_type="e_string"/>
     </efx:synthesis>
-    <efx:place_and_route tool_name="efx_pnr">
+    <efx:place_and_route tool_name="efx_pnr" split_pnr_flow="false">
         <efx:param name="work_dir" value="work_pnr" value_type="e_string"/>
         <efx:param name="verbose" value="off" value_type="e_string"/>
         <efx:param name="seed" value="1" value_type="e_integer"/>
         <efx:param name="placer_effort_level" value="2" value_type="e_option"/>
         <efx:param name="max_threads" value="-1" value_type="e_integer"/>
         <efx:param name="print_critical_path" value="10" value_type="e_integer"/>
+        <efx:param name="terminate_on_read_sdc_error" value="off" value_type="e_option"/>
     </efx:place_and_route>
     <efx:bitstream_generation tool_name="efx_pgm">
         <efx:param name="mode" value="active" value_type="e_string"/>
@@ -98,6 +100,7 @@
         <efx:param name="generate_bitbin" value="off" value_type="e_bool"/>
         <efx:param name="generate_hex" value="on" value_type="e_bool"/>
         <efx:param name="generate_hexbin" value="off" value_type="e_bool"/>
+        <efx:param name="timestamp" value="off" value_type="e_bool"/>
     </efx:bitstream_generation>
     <efx:debugger>
         <efx:param name="work_dir" value="work_dbg" value_type="e_string"/>
