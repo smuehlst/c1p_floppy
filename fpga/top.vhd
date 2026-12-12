@@ -4,7 +4,8 @@
 -- Minimal design: the Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M ->
 -- 75 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
 -- c1p_bus_monitor on APB slave 0. c1p_bus_if serves the 32 KB RAM extension
--- at $2000-$9FFF on the C1P bus.
+-- at $2000-$9FFF and the 6820 PIA at $C000-$C00F (mirrored at $C040/$C080/
+-- $C0C0) on the C1P bus.
 -- SPI0 reaches the internal flash, SPI1 the microSD card.
 --
 -- Port names match the Interface Designer file c1p_floppy.peri.xml; the pin
@@ -138,13 +139,24 @@ architecture top of c1p_floppy is
     signal spi0_ss         : std_logic_vector(0 to 0);
     signal spi1_ss         : std_logic_vector(0 to 0);
 
+    signal phi2_rise       : std_logic;
+    signal phi2_fall       : std_logic;
+    signal io_wdata        : std_logic_vector(7 downto 0);
+    signal pia_rs          : std_logic_vector(1 downto 0);
+    signal pia_rdata       : std_logic_vector(7 downto 0);
+    signal pia_wr_stb      : std_logic;
+    signal pia_rd_stb      : std_logic;
+    signal pia_pa_in       : std_logic_vector(7 downto 0);
+    signal pia_pa_out      : std_logic_vector(7 downto 0);
+    signal pia_pa_ddr      : std_logic_vector(7 downto 0);
+
 begin
 
     pll_rstn    <= '1';
     async_reset <= not pll_locked;
 
-    -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension). No
-    -- interrupts yet.
+    -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension + PIA).
+    -- No interrupts (OS-65D polls).
     t_irq   <= '0';
     t_nmi   <= '0';
 
@@ -161,19 +173,55 @@ begin
         t_dd        => t_dd,
         t_oe_n      => t_oe_n,
         bus_active  => open,
-        phi2_rise   => open,
-        phi2_fall   => open,
-        io_wdata    => open,
-        pia_en      => '0',
-        pia_rs      => open,
-        pia_rdata   => (others => '0'),
-        pia_wr_stb  => open,
-        pia_rd_stb  => open,
+        phi2_rise   => phi2_rise,
+        phi2_fall   => phi2_fall,
+        io_wdata    => io_wdata,
+        pia_en      => '1',
+        pia_rs      => pia_rs,
+        pia_rdata   => pia_rdata,
+        pia_wr_stb  => pia_wr_stb,
+        pia_rd_stb  => pia_rd_stb,
         acia_en     => '0',
         acia_rs     => open,
         acia_rdata  => (others => '0'),
         acia_wr_stb => open,
         acia_rd_stb => open
+    );
+
+    -- 6820 PIA ($C000-$C00F, mirrored at $C040/$C080/$C0C0).
+    -- Until the drive model is connected (step 4), model pulled-up peripheral
+    -- pins: Port A inputs read '1' (inactive drive status) and outputs read
+    -- back ORA; Port B inputs tie '1' (pia6820 reads back ORB on outputs).
+    -- CA1/CA2/CB1/CB2 stay inactive high.
+    pia_pa_in <= (pia_pa_out and pia_pa_ddr) or (not pia_pa_ddr);
+
+    u_pia : entity work.pia6820
+    port map (
+        clk     => peri_clk,
+        reset   => peri_reset,
+        rs      => pia_rs,
+        wdata   => io_wdata,
+        rdata   => pia_rdata,
+        wr_stb  => pia_wr_stb,
+        rd_stb  => pia_rd_stb,
+        e_rise  => phi2_rise,
+        e_fall  => phi2_fall,
+        irqa_n  => open,
+        irqb_n  => open,
+        pa_in   => pia_pa_in,
+        pa_out  => pia_pa_out,
+        pa_ddr  => pia_pa_ddr,
+        pb_in   => (others => '1'),
+        pb_out  => open,
+        pb_ddr  => open,
+        ca1     => '1',
+        ca2_in  => '1',
+        ca2_out => open,
+        ca2_oe  => open,
+        cb1     => '1',
+        cb2_in  => '1',
+        cb2_out => open,
+        cb2_oe  => open
     );
 
     -- SPI0 on the internal flash, single data line: the bootloader

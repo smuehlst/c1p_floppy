@@ -7,9 +7,11 @@
 -- sampled 20-40 ns before PHI2 fell, well inside the 6502's data-valid window.
 --
 -- Register map (byte offsets in the APB slave window, word access):
---   0x000 LIVE   [15:0] A, [23:16] D, [24] RW, [25] PHI2   synchronized pins now
---   0x004 LAST   same layout, latched at the last PHI2 falling edge
---   0x008 COUNT  number of PHI2 falling edges (wraps)
+--   0x000 LIVE      [15:0] A, [23:16] D, [24] RW, [25] PHI2   synchronized pins now
+--   0x004 LAST      same layout, latched at the last PHI2 falling edge
+--   0x008 COUNT     number of PHI2 falling edges (wraps)
+--   0x010 LAST_IO   same layout, latched at the last $C0xx PHI2 falling edge
+--   0x014 IO_COUNT  number of $C0xx PHI2 falling edges (wraps)
 -- Writes are ignored.
 --------------------------------------------------------------------------------
 library ieee;
@@ -49,6 +51,8 @@ architecture rtl of c1p_bus_monitor is
     signal bus_s4   : bus_word_t;
     signal bus_last : bus_word_t;
     signal count    : unsigned(31 downto 0);
+    signal io_last  : bus_word_t;
+    signal io_count : unsigned(31 downto 0);
 
     attribute async_reg : boolean;
     attribute async_reg of bus_s1 : signal is true;
@@ -74,18 +78,26 @@ begin
         if reset = '1' then
             bus_last <= (others => '0');
             count    <= (others => '0');
+            io_last  <= (others => '0');
+            io_count <= (others => '0');
         elsif rising_edge(clk) then
             if bus_s2(25) = '0' and bus_s3(25) = '1' then
                 bus_last <= bus_s4;
                 count    <= count + 1;
+                if bus_s4(15 downto 8) = x"C0" then
+                    io_last  <= bus_s4;
+                    io_count <= io_count + 1;
+                end if;
             end if;
         end if;
     end process capture;
 
-    with apb_paddr(3 downto 2) select apb_prdata <=
-        "000000" & bus_s2               when "00",
-        "000000" & bus_last             when "01",
-        std_logic_vector(count)         when "10",
+    with apb_paddr(4 downto 2) select apb_prdata <=
+        "000000" & bus_s2               when "000",
+        "000000" & bus_last             when "001",
+        std_logic_vector(count)         when "010",
+        "000000" & io_last              when "100",
+        std_logic_vector(io_count)      when "101",
         (others => '0')                 when others;
 
     apb_pready  <= '1';

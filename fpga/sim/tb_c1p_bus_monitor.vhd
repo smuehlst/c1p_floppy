@@ -1,14 +1,15 @@
 --------------------------------------------------------------------------------
 -- tb_c1p_bus_monitor: APB3 register checks against c1p_bus_monitor.
 --
--- Word layout for LIVE (0x000) and LAST (0x004):
+-- Word layout for LIVE (0x000), LAST (0x004), and LAST_IO (0x010):
 --   [15:0]  A
 --   [23:16] D
 --   [24]    RW
 --   [25]    PHI2
 --   [31:26] "000000"
--- COUNT (0x008) counts synchronized PHI2 falling edges; unmapped offsets read 0
--- and APB writes are ignored.
+-- COUNT (0x008) counts synchronized PHI2 falling edges; LAST_IO (0x010) and
+-- IO_COUNT (0x014) capture $C0xx cycles only. Unmapped offsets read 0 and APB
+-- writes are ignored.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -153,6 +154,12 @@ begin
         apb_read(x"008", rdata);
         assert rdata = x"00000000"
             report "COUNT non-zero after reset: " & to_hstring(rdata) severity error;
+        apb_read(x"010", rdata);
+        assert rdata = x"00000000"
+            report "LAST_IO non-zero after reset: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000000"
+            report "IO_COUNT non-zero after reset: " & to_hstring(rdata) severity error;
 
         -- 2. Check LIVE bit positions explicitly ([15:0]=A, [23:16]=D, [24]=RW, [25]=PHI2)
         t_a    <= x"CAFE";
@@ -195,20 +202,87 @@ begin
         assert rdata = x"00000003"
             report "COUNT mismatch after edge 3: " & to_hstring(rdata) severity error;
 
-        -- 4. Unmapped offset returns 0; APB writes are ignored
+        -- 4. $C0xx capture (LAST_IO / IO_COUNT) ignores non-$C0xx cycles and
+        --    persists across subsequent non-$C0xx traffic
+        apb_read(x"010", rdata);
+        assert rdata = x"00000000"
+            report "LAST_IO updated by non-$C0xx cycle: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000000"
+            report "IO_COUNT updated by non-$C0xx cycle: " & to_hstring(rdata) severity error;
+
+        bus_cycle(x"BFFF", x"11", '1');
+        bus_cycle(x"C100", x"22", '0');
+        apb_read(x"014", rdata);
+        assert rdata = x"00000000"
+            report "IO_COUNT updated by $BFFF/$C100: " & to_hstring(rdata) severity error;
+
+        -- Write to PIA $C000
+        bus_cycle(x"C000", x"5A", '0');
+        apb_read(x"010", rdata);
+        assert rdata = pack_bus(x"C000", x"5A", '0', '1')
+            report "LAST_IO mismatch after $C000 write: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000001"
+            report "IO_COUNT mismatch after $C000 write: " & to_hstring(rdata) severity error;
+
+        -- Subsequent non-$C0xx cycle overwrites LAST but preserves LAST_IO
+        bus_cycle(x"FE00", x"EA", '1');
+        apb_read(x"004", rdata);
+        assert rdata = pack_bus(x"FE00", x"EA", '1', '1')
+            report "LAST mismatch after $FE00 read: " & to_hstring(rdata) severity error;
+        apb_read(x"010", rdata);
+        assert rdata = pack_bus(x"C000", x"5A", '0', '1')
+            report "LAST_IO clobbered by $FE00 read: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000001"
+            report "IO_COUNT clobbered by $FE00 read: " & to_hstring(rdata) severity error;
+
+        -- Read from PIA $C003 and edge of $C0xx page ($C0FF)
+        bus_cycle(x"C003", x"04", '1');
+        apb_read(x"010", rdata);
+        assert rdata = pack_bus(x"C003", x"04", '1', '1')
+            report "LAST_IO mismatch after $C003 read: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000002"
+            report "IO_COUNT mismatch after $C003 read: " & to_hstring(rdata) severity error;
+
+        bus_cycle(x"C0FF", x"A5", '1');
+        apb_read(x"010", rdata);
+        assert rdata = pack_bus(x"C0FF", x"A5", '1', '1')
+            report "LAST_IO mismatch after $C0FF read: " & to_hstring(rdata) severity error;
+        apb_read(x"014", rdata);
+        assert rdata = x"00000003"
+            report "IO_COUNT mismatch after $C0FF read: " & to_hstring(rdata) severity error;
+
+        -- 5. Unmapped offsets return 0; APB writes are ignored
         apb_read(x"00C", rdata);
         assert rdata = x"00000000"
             report "offset 0x00C non-zero: " & to_hstring(rdata) severity error;
+        apb_read(x"018", rdata);
+        assert rdata = x"00000000"
+            report "offset 0x018 non-zero: " & to_hstring(rdata) severity error;
+        apb_read(x"01C", rdata);
+        assert rdata = x"00000000"
+            report "offset 0x01C non-zero: " & to_hstring(rdata) severity error;
 
         apb_write(x"000", x"FFFFFFFF");
         apb_write(x"004", x"FFFFFFFF");
         apb_write(x"008", x"FFFFFFFF");
+        apb_write(x"010", x"FFFFFFFF");
+        apb_write(x"014", x"FFFFFFFF");
         apb_read(x"004", rdata);
-        assert rdata = pack_bus(x"8765", x"C3", '0', '1')
+        assert rdata = pack_bus(x"C0FF", x"A5", '1', '1')
             report "LAST modified by APB write" severity error;
         apb_read(x"008", rdata);
+        assert rdata = x"00000009"
+            report "COUNT modified by APB write: " & to_hstring(rdata) severity error;
+        apb_read(x"010", rdata);
+        assert rdata = pack_bus(x"C0FF", x"A5", '1', '1')
+            report "LAST_IO modified by APB write" severity error;
+        apb_read(x"014", rdata);
         assert rdata = x"00000003"
-            report "COUNT modified by APB write" severity error;
+            report "IO_COUNT modified by APB write" severity error;
 
         report "tb_c1p_bus_monitor: done";
         done <= true;

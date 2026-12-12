@@ -12,8 +12,8 @@
         <efx:design_file name="c1p_addr_decode.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_ram.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_bus_if.vhd" version="default" library="default"/>
+        <efx:design_file name="pia6820.vhd" version="default" library="default"/>
         <efx:top_vhdl_arch name="top"/>
-        <efx:hdl_include_dir name="ip/sapphire"/>
         <efx:msg_config name=""/>
         <efx:partition_definitions name=""/>
         <efx:partition_interface_assignments name=""/>

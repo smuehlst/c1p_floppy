@@ -6,7 +6,7 @@
  *   LED2 is on while a microSD card is mounted.
  * - Watches the microSD card detect; on insertion it initializes the card,
  *   mounts it with FatFs and lists the root directory.
- * - Console commands: ls (l), mount, rx, rm, mv, help (?).
+ * - Console commands: ls (l), mount, rx, rm, mv, bus, help (?).
  */
 #include <stdbool.h>
 #include <stddef.h>
@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "bsp.h"
+#include "io.h"
 #include "uart.h"
 
 #include "ff.h"
@@ -26,8 +27,16 @@
 #define TICKS_PER_MS     (SYSTEM_CLINT_HZ / 1000u)
 #define DEBOUNCE_MS      50u
 #define BLINK_MS         500u
+#define BUS_SAMPLE_MS    100u
 #define CMD_BUF_SIZE     96u
 #define NAME_BUF_SIZE    64u
+
+#define BUS_MON_BASE     IO_APB_SLAVE_0_INPUT
+#define BUS_MON_LIVE     (BUS_MON_BASE + 0x00u)
+#define BUS_MON_LAST     (BUS_MON_BASE + 0x04u)
+#define BUS_MON_COUNT    (BUS_MON_BASE + 0x08u)
+#define BUS_MON_LAST_IO  (BUS_MON_BASE + 0x10u)
+#define BUS_MON_IO_COUNT (BUS_MON_BASE + 0x14u)
 
 static FATFS fs;
 static bool mounted;
@@ -68,6 +77,7 @@ static void print_help(void)
 			"  rx              upload a file to / via YMODEM (no overwrite)\n"
 			"  rm <file>       delete a file (prompts for confirmation)\n"
 			"  mv <old> <new>  rename a file\n"
+			"  bus             show C1P bus monitor (LIVE, LAST, COUNT, $C0xx)\n"
 			"  help (?)        show this help\n");
 }
 
@@ -447,6 +457,46 @@ static void cmd_mv(char const *const old_name, char const *const new_name)
 	xprintf("Renamed '%s' -> '%s'\n", old_name, new_name);
 }
 
+static void print_bus_word(char const *const label, uint32_t const w)
+{
+	uint32_t const addr = w & 0xFFFFu;
+	uint32_t const data = (w >> 16) & 0xFFu;
+	char const rw = ((w & (1u << 24)) != 0u) ? 'R' : 'W';
+	uint32_t const phi2 = (w >> 25) & 1u;
+	xprintf("%-8s A=$%04lX D=$%02lX %c PHI2=%lu  (0x%08lX)\n", label, addr,
+			data, rw, phi2, w);
+}
+
+static void cmd_bus(void)
+{
+	uint32_t const live = read_u32(BUS_MON_LIVE);
+	uint32_t const last = read_u32(BUS_MON_LAST);
+	uint32_t const count0 = read_u32(BUS_MON_COUNT);
+	uint32_t const t0 = now_ticks();
+	while ((now_ticks() - t0) < BUS_SAMPLE_MS * TICKS_PER_MS)
+	{
+	}
+	uint32_t const count1 = read_u32(BUS_MON_COUNT);
+	uint32_t const last_io = read_u32(BUS_MON_LAST_IO);
+	uint32_t const io_count = read_u32(BUS_MON_IO_COUNT);
+	uint32_t const edges = count1 - count0;
+	uint32_t const khz_x10 = edges / 10u; /* edges in 100 ms -> 0.1 kHz */
+
+	print_bus_word("LIVE:", live);
+	print_bus_word("LAST:", last);
+	xprintf("COUNT:   %lu (PHI2 ~%lu.%lu kHz)\n", count1, khz_x10 / 10u,
+			khz_x10 % 10u);
+	if (io_count == 0u)
+	{
+		xputs("LAST_IO: (none)\n");
+	}
+	else
+	{
+		print_bus_word("LAST_IO:", last_io);
+	}
+	xprintf("IO_CNT:  %lu\n", io_count);
+}
+
 static char* next_token(char **const cursor)
 {
 	char *p = *cursor;
@@ -511,6 +561,10 @@ static void run_command(char *line)
 	else if (strcmp(cmd, "mv") == 0)
 	{
 		cmd_mv(arg1, arg2);
+	}
+	else if (strcmp(cmd, "bus") == 0)
+	{
+		cmd_bus();
 	}
 	else if ((strcmp(cmd, "help") == 0) || (strcmp(cmd, "?") == 0))
 	{
