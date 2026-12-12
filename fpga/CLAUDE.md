@@ -155,6 +155,24 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
 - After rebuilding the bootloader, regenerate the Sapphire in the IP Manager (it reads the
   `.hex` again), then compile or use the BRAM Initial Content Updater (see "Custom RAM
   contents" below). The IDE build and the command-line build give the same `bootloader.bin`.
+- Flashing firmware to internal SPI flash (Efinity Programmer, without recompiling the FPGA;
+  see also `../docs/riscv-sapphire-ug-v8.2.pdf` pp. 52–55):
+  1. Build the release image (`make DEBUG=no` or Eclipse **Release** configuration). In addition
+     to `c1p_floppy.bin` (and `standalone.mk`'s Intel-HEX `c1p_floppy.hex`, which Efinity
+     Programmer rejects), the makefile automatically generates
+     `firmware/c1p_floppy/build/release/c1p_floppy_fw.hex` in Efinix raw hex format (one uppercase
+     hex byte per line, identical to **Combine Multiple Image Files** output).
+  2. In Efinity Programmer, select USB Target **C1P Floppy Board (FT4232H)** (channel B,
+     `c1p_floppy_ft4232h.json`), Image `firmware/c1p_floppy/build/release/c1p_floppy_fw.hex`,
+     Programming Mode **`SPI Active using JTAG Bridge`** with JTAG Bridge image
+     **`u00210A79_t20.bit`** (in Efinity's `pgm/bitstream/` directory), **Starting Flash Address
+     `0x180000`**, and **`Erase Before Programming`** enabled (erases only the target address
+     range, leaving the bitstream at `0x0` intact). Click **Start Program** / **Program Flash**,
+     then press `SW1` (`CRST`) or power-cycle to boot.
+  - To program bitstream and firmware in a single pass instead, open **File → Combine Multiple
+    Image Files** (**Mode: Generic Image Combination**), add `outflow/c1p_floppy.hex` at `0x0`
+    and `build/release/c1p_floppy.bin` at `0x180000`, and program the combined `.hex` at Starting
+    Flash Address `0x0`.
 - Debugging: `firmware/c1p_floppy/c1p_floppy_softTap.launch` (GDB Hardware Debugging with
   "GNU MCU OpenOCD", created by the IDE with the project). It starts the IDE's OpenOCD
   (`${eclipse_home}/../openocd/bin/openocd`) with `-c 'set bsp_loc {…/embedded_sw/sapphire}'`
@@ -211,11 +229,10 @@ SoC through the IP Manager and regenerate, never by editing the generated Verilo
   project's bootloader (top 1 KB of the RAM, `0xF900BC00`). After configuration it reads 0xBC00
   bytes from flash address `0x180000` through SPI0 into `0xF9000000` and jumps there. The
   application is therefore not part of the bitstream: `firmware/c1p_floppy/build/release/c1p_floppy.bin`
-  goes into the internal flash at `0x180000`, next to the bitstream at `0x0` (~663 KB
-  compressed, 2 MB flash), and changing the firmware needs no FPGA compile (writing it there is
-  still open, `../TODO.md` "Boot path"). Until then the bootloader copies erased flash and
-  jumps into it; the debugger loads the ELF into RAM over it. Efinix's default bootloader
-  (only written while the option is off) reads from `0x380000`, beyond the 2 MB flash.
+  is written to the internal flash at `0x180000` via Efinity Programmer (see "Flashing firmware"
+  under "Firmware" above), next to the bitstream at `0x0` (~663 KB compressed, 2 MB flash), so
+  changing the firmware needs no FPGA compile. Efinix's default bootloader (only written while
+  the option is off) reads from `0x380000`, beyond the 2 MB flash.
 - Custom RAM contents (Sapphire UG, "Modify the Bootloader", `../docs/riscv-sapphire-ug-v8.2.pdf`
   pp. 25–31): in the IP Manager's Cache/Memory tab, turn on **Custom On-Chip RAM Application**
   and select a `.hex` (`settings.json`: `HexFile_PathEnable`, `HexFile_Path`, stored relative).

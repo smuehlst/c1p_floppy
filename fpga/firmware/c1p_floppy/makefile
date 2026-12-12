@@ -51,7 +51,12 @@ $(OBJS): makefile
 # flash 0x180000 into the on-chip RAM, so the image must not be larger.
 MAX_BIN_SIZE = 48128
 
-all: check-size
+all: check-size $(OBJDIR)/$(PROJ_NAME)_fw.hex
+
+# Raw hex (one uppercase byte per line) for Efinity Programmer SPI Active flash
+# programming at 0x180000; standalone.mk's .hex is Intel HEX and rejected by it.
+$(OBJDIR)/$(PROJ_NAME)_fw.hex: $(OBJDIR)/$(PROJ_NAME).bin
+	@hexdump -v -e '1/1 "%02X\n"' $< > $@
 
 .PHONY: check-size
 check-size: $(OBJDIR)/$(PROJ_NAME).bin
