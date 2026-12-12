@@ -1,8 +1,10 @@
 # Floppy emulator — design plan
 
 Plan for emulating the OSI 610 floppy disk interface (6820 PIA + 6850 ACIA) and the disk drives
-on the c1p_floppy board. The 610's memory expansion is out of scope here. Status: design only,
-nothing of this is implemented yet (2026-10-27) except the bus interface (section 3).
+on the c1p_floppy board. The 610's memory expansion is out of scope here. Status (2026-12-12):
+the bus interface (`c1p_bus_if` + `c1p_addr_decode` for RAM, section 3) and the firmware SD/FatFs/
+UART0 console foundation (section 7) are implemented; the PIA, ACIA, drive model and disk-image
+firmware are not implemented yet.
 
 Facts marked **(verify)** still have to be checked before the design relies on them. The 610 facts
 were checked on 2026-10-27 against `../docs/osi/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
@@ -121,10 +123,10 @@ effects and the interrupt routing.
 - **Safe states** (`../TODO.md`, L6 items): `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
   PHI2 has been seen toggling; back to that state when it stops. `T_DD`, `T_IRQ`, `T_NMI` and
   `T_OE_N` are always driven.
-- **Interrupts:** on the 610, the PIA's IRQA and IRQB are tied together and reach the bus only
-  through an optional jumper, to IRQ or to NMI (sheet 7, dashed). The ACIA's IRQ pin is not
-  connected (pin 7 not drawn on sheet 8). OS-65D polls. So: the PIA IRQ drives `T_IRQ` or `T_NMI`
-  only when the firmware enables it (CTRL register, off by default); the ACIA IRQ goes nowhere.
+- **Interrupts & interval timer:** on the 610, the PIA's IRQA and IRQB are tied together and reach
+  the bus only through an optional jumper, to IRQ or to NMI (sheet 7, dashed); the ACIA's IRQ pin
+  is not connected (pin 7 not drawn on sheet 8). OS-65D polls. Decision: leave `T_IRQ` and `T_NMI`
+  tied `'0'` and leave `sel_timer` (`$C020–$C0FF`) unconnected for now.
 
 ## 4. 6820 PIA (`pia6820`)
 
@@ -156,17 +158,21 @@ back from J3 through 220/390 Ω terminators (sheet 7). Meanings from `DiskDriver
 | 0 | Drive 1 ready (0 = ready) | 24 | Write enable (0 = write) | 8 |
 | 1 | Track 0 (0 = head on track 0) | 23 | Erase enable (0 = erase) | 7 |
 | 2 | Fault (0 = fault) | 22 | Direction (0 = to track 39, 1 = to track 0) | 6 |
-| 3 | Unknown; PCjs: sector hole **(verify)** | 21 | Step (moves on 1 → 0) | 5 |
+| 3 | Unused on soft-sectored OSI disks (PCjs: sector hole); tied `'1'` (inactive) | 21 | Step (moves on 1 → 0) | 5 |
 | 4 | Drive 2 ready (0 = ready) | 20 | Fault reset (0 = reset) | 4 |
-| 5 | Write protect (0 = protected) | 19 | Drive enable (0 = no drive selected) | via U67 |
-| 6 | Drive select (1 = drive 1, 0 = drive 2) | via U67 | Low current, or motor on on 5.25″ drives (W_osi: `MOTOR_ON`) **(verify)** | 2 |
+| 5 | Write protect (0 = protected) | 19 | Drive enable (0 = no drive selected), or side select in double-sided mode | via U67 |
+| 6 | Drive select (1 = drive 1, 0 = drive 2) | via U67 | Low current (8″) / motor on (W_osi); ignored by drive model | 2 |
 | 7 | Index (0 = index hole) | 17 | Head load (0 = head on disk) | 1 |
 
-- **Drive select** (U67/U69): J3-3 (drive 1) is active when PB5 = 1 and PA6 = 1, J3-18 (drive 2)
-  when PB5 = 1 and PA6 = 0. PA6 has no J3 input; left as an input (DDRA bit 6 = 0, as the
-  bootstrap does) it reads high, so the bootstrap boots drive 1. With dual-sided drives, jumpers
-  turn PB5 into side select. The drive model takes the select from the port outputs, with an
-  input PA6 counting as 1.
+- **Drive select & double-sided** (U67/U69): in single-sided mode, J3-3 (drive 1) is active when
+  PB5 = 1 and PA6 = 1, J3-18 (drive 2) when PB5 = 1 and PA6 = 0. PA6 has no J3 input; left as an
+  input (DDRA bit 6 = 0, as the bootstrap does) it reads high, so the bootstrap boots drive 1. In
+  double-sided mode (selected via `CTRL`), PB5 acts as side select (as with the 610's jumpers)
+  while PA6 selects drive 1 vs. drive 2. The drive model takes the select from the port outputs,
+  with an input PA6 counting as 1.
+- **PB6 and PA3:** PB6 is ignored (the emulated disk spins whenever an image is mounted; gating
+  rotation on PB6 = 0 would hang the C1P boot ROM, which keeps PB6 = 1). PA3 is tied `'1'`
+  (inactive, matching soft-sectored drives).
 - **CA1/CA2/CB1/CB2** have nothing to do with the disk: jumpers can connect them to a φ2-derived
   timer chain with 10 µs … 1 s outputs (U9–U11, sheet 6). Leave them inactive at first; a timer
   source for them is a later option.
@@ -199,20 +205,20 @@ shifter reproduces that without special cases.
 
 - **Rotation:** a bit-cell counter wrapping at the track length; an index pulse of a few ms from
   position 0.
-- **Bit clock = φ2 ÷ 8** (÷ 4 for 8″), counted from the synchronized falling φ2 edges the bus
-  interface detects anyway (the bus monitor's COUNT). The 610 writes at φ2 ÷ 8, and OS-65D's delays
-  and read loops count 6502 cycles; a bit clock locked to φ2 keeps the disk timing in the same
-  relation to the CPU as on the real machine. The C1P's φ2 is close to, but not exactly, 1 MHz
-  **(verify** the 600's crystal); a free-running 125 kHz from `peri_clk` would drift against it.
-  Without φ2 (C1P off) the disk stands still, which is harmless.
+- **Bit clock = φ2 ÷ 8** (5.25″) or **φ2 ÷ 4** (8″), counted from the synchronized falling φ2 edges
+  the bus interface detects anyway. The 610 writes at φ2 ÷ 8 (or ÷ 4), and OS-65D's delays and read
+  loops count 6502 cycles; a bit clock locked to φ2 keeps serial framing and disk timing in the same
+  relation to the CPU regardless of the host's exact crystal frequency. Without φ2 (C1P off) the
+  disk stands still, which is harmless.
 
   | Drive | Bit clock | Speed | Bits per track (at φ2 = 1 MHz) | Track buffer |
   |---|---|---|---|---|
-  | 5.25″ | φ2 ÷ 8 = 125 kHz | 300 rpm | 25,000 | ~3.1 KB (7 blocks) |
-  | 8″ | φ2 ÷ 4 = 250 kHz | 360 rpm | ~41,700 | ~5.2 KB (11 blocks) |
+  | 5.25″ | φ2 ÷ 8 = 125 kHz | 300 rpm | 25,000 | ~3.1 KB |
+  | 8″ | φ2 ÷ 4 = 250 kHz | 360 rpm | ~41,700 | ~5.2 KB (8 KB / 16 blocks allocated) |
 
-  Bits per track = revolution time × bit clock; TRACKLEN is a register, so the firmware sets it
-  from the drive type and the measured φ2 rate (the bus monitor's COUNT over a known time).
+  `TRACKLEN` is a firmware-writable register set to a fixed value per drive/image type (no runtime
+  φ2 measurement via `COUNT` is needed: the ~1.7% difference between 983.04 kHz and 1 MHz is
+  smaller than real drive motor tolerance and invisible to the 6502).
 - **Head:** a step is counted on the 1 → 0 change of PB3 (with PB2 for the direction), while the
   drive is selected; track 0 on PA1 as soon as the head is there (the bootstrap tests it right after
   its 30 ms step delay). Head load is PB7 = 0.
@@ -220,62 +226,52 @@ shifter reproduces that without special cases.
   ACIA only about 25 cycles later, with no timeouts anywhere (`c1p_disk_bootstrap.md`). Track 0 has
   to stay idle (1) from the index pulse until well after that; the image conversion puts the gap
   there.
-- **Track buffer:** one dual-port BRAM, one bit per bit cell, holding the decoded NRZ level the
-  ACIA sees after the data separator. No FM encoding or decoding in the FPGA. Port A belongs to
-  the drive model, port B to the APB side.
+- **Track buffer:** one dual-port BRAM (8 KB = 16 blocks, enough for 8″ and 5.25″), one bit per
+  bit cell, holding the decoded NRZ level the ACIA sees after the data separator. No FM encoding or
+  decoding in the FPGA. Port A belongs to the drive model, port B to the APB side. Double-sided
+  drives need no extra BRAM because only one side of one drive is active at a time.
 - **Read:** buffer[pos] → ACIA RxD, plus the bit-clock tick.
-- **Write:** while write enable is active, ACIA TxD → buffer[pos]; set the dirty flag.
-- **Per-drive state (2 drives):** head position, mounted, ready, write protect. Track 0 comes from
-  the head position. A step moves the head and raises a "track changed" event; so does a change of
-  the drive select (PB5/PA6).
-- **Fault:** stays inactive unless a write is attempted on a write-protected disk (to decide);
-  cleared by fault reset.
-- **While a track loads:** the buffer reads as all ones (idle line, no start bits), which looks to
-  the 6502 like a drive that is still settling.
+- **Write:** while write enable is active (and `track_valid = 1` and not write-protected), ACIA
+  TxD → buffer[pos]; set the dirty flag. (Kept in gateware for future write-back; firmware keeps
+  drives write-protected for the initial read-only milestone.)
+- **Per-drive state (2 drives, single- or double-sided):** head position, side, mounted, ready,
+  write protect. Track 0 comes from the head position. A step, a drive-select change, or a
+  side-select change raises a "track changed" event and immediately clears `track_valid`.
+- **Fault:** stays inactive unless a write is attempted on a write-protected disk; cleared by fault
+  reset.
+- **While a track loads (`track_valid = 0`):** buffer writes are blocked and reads return all ones
+  (idle line, no start bits), which looks to the 6502 like a drive that is still settling.
 
 **BRAM budget** (`CLAUDE.md`): 90 of 204 blocks are free after the SoC. The 32 KB RAM expansion
-takes 64, leaving 26 blocks (~13 KB). One track buffer fits for either drive size; two (double
-buffering) would fit for 5.25″ only and are not needed (see section 7).
+takes 64, leaving 26 blocks (~13 KB). One 8 KB track buffer (16 blocks) covers both 5.25″ and 8″,
+single- or double-sided, leaving 10 blocks free.
 
 ## 7. Firmware
 
-- **Images:** FatFs on the microSD over SPI1; images are mounted to drive 1/2 (registers
-  DRIVE0/DRIVE1) from a menu on UART0 (FT4232H channel C).
-- **SD card layer:** the BSP's `app/fatfs` is not an SPI port. Its `diskio.c` drives Efinix's SD
-  Host Controller IP core (`efx_mmc_driver.h`, `sd_send_cmd()`); the SPI helpers in it are
-  declared only. It also reads an RTC from Efinix's devkit and calls `malloc` on every read and
-  write. The project's `diskio.c` comes from ChaN's sample package (`ffsample.zip` on
-  elm-chan.org): `generic/sdmm.c` (SD over bit-banged SPI, a porting template) or
-  `avr/mmc_avr_spi.c` (hardware SPI). Its pin and port accesses are replaced by the Sapphire SPI
-  driver on SPI1: byte exchange, CS on `T_SD_CS`, ≤ 400 kHz SCLK for card init and fast after it,
-  and a ms timer. `get_fattime()` returns a fixed date, since the board has no RTC.
-  - **SCLK:** `peri_clk / ((clkDivider + 1) × 2)`, so `clkDivider` ≥ 62 for init (≤ 397 kHz),
-    then 1 (12.5 MHz) or 0 (25 MHz, the SPI-mode maximum).
-  - **MOSI high while receiving:** the card expects 0xFF on MOSI while the host only reads.
-    `spi_read()` sends a read-only command, and `top.vhd` ignores
-    `system_spi_1_io_data_0_writeEnable`, so `t_sd_di` then carries whatever the SPI master
-    leaves on `data_0_write` (not checked in the SpinalHDL source, probably 0). Receive with
-    `spi_writeRead(SPI1, 0xFF)` (ChaN's `xchg_spi(0xFF)` pattern), or drive `t_sd_di` high in the
-    gateware while `writeEnable` is low.
-  - **Reference:** Efinix's Xyloni out-of-the-box application (`Xyloni_SelfTest`, `sd_ctrl.c`)
-    shows the Sapphire SPI calls for an SD card, but only reads CID/CSD and its init is not
-    spec-conforming (dummy clocks with CS low, no CMD58, ~610 kHz init clock at 50 MHz).
-- **Why not the SD Host Controller IP:** it has no SPI mode, and DAT1/DAT2 only go to R48/R49,
-  so the board allows only 1-bit SD mode (CMD and DAT0 bidirectional, DAT3 driven high). That
-  mode gives no speed gain that matters for one track: Efinix's 4-bit example reads ~0.5 MB/s,
-  limited by the CPU. The core takes ~3,600 LUTs and 16 memory blocks (UG v1.5, T120), which is
-  most of the 26 blocks left after the C1P RAM (section 6), and it needs an AXI4-Lite connection.
-- **Track change:** on a "track changed" event, write the old track back if dirty, convert the new
-  track from the image into the bit buffer, then mark it valid. A track is 3–5 KB over SPI, a few
-  ms, below the step rate plus head-settle time OS65D waits anyway.
-- **Event signal:** User Interrupt A of the Sapphire (IP Manager, User Interrupt tab; Sapphire UG
-  Table 10, `userInterruptDemo`), or polling a sticky status bit at first.
-- **Write-back:** also when the head unloads, on drive deselect, and after a timeout, so a power-off
-  loses as little as possible.
+- **Images & auto-mount:** FatFs on the microSD over SPI1 and the non-blocking UART0 console are
+  already implemented in `firmware/c1p_floppy/` (`sd_spi.c/.h`, `diskio.c`, ChaN's FatFs R0.16,
+  `c1p_floppy.c`). Boot-time auto-mount is driven by a human-editable plain-text configuration file
+  on the SD card (e.g. `/c1p_floppy.cfg` with simple `key=value` lines for `drive0`, `drive1`,
+  drive type / sides), which can also be modified and saved via the UART0 serial CLI.
+- **SD card layer** *(implemented)*: `sd_spi.c/.h` + `diskio.c` on SPI1 (init at 397 kHz, fast at
+  5 MHz; every receive sends `0xFF` because `top.vhd` ignores `writeEnable`; fixed date for
+  `FF_FS_NORTC`). Kept out of the SD Host Controller IP because the board only wires 1-bit/SPI and
+  the IP core would consume ~3,600 LUTs and 16 BRAM blocks.
+- **Track change:** on a "track changed" event, write the old `(drive, track, side)` back if dirty
+  (once write-back is implemented), convert the new track from the image into the bit buffer, then
+  mark `track_valid`. A track is 3–5 KB over SPI, a few ms, below the step rate plus head-settle
+  time OS-65D waits anyway. During multi-track seeks, firmware should re-check `head_pos` (and/or
+  debounce briefly) so it does not waste time loading intermediate tracks.
+- **Event handling:** poll the sticky `STATUS` register in the non-blocking main loop (keeps the
+  Sapphire IP unchanged; FatFs/SPI1 is not reentrant anyway). The floppy APB block exposes an
+  `irq_o` output (left `open` in `top.vhd`) in case Sapphire User Interrupt A is ever wanted later.
+- **Write-back** *(phase 2)*: initially read-only (drives report write-protected). Later, write
+  back dirty tracks on track/side/drive change, head unload, drive deselect, and after a timeout.
 - **Image formats:** because the buffer holds bit cells, the logic does not depend on the image
   format; converting is firmware work.
-  - OSI byte-level track images: add the start, parity and stop bits, gaps and sync.
-  - Flux images (HFE from Greaseweazle or HxC): FM-decode the bit cells.
+  - **First:** raw OSI byte-level track images as in W_osi (`.img`, `.65d`, `.os5`, `.os8`,
+    5.25″ and 8″, single- and double-sided): add start, even parity, stop bits, gaps and sync.
+  - **Later:** flux/bitstream images (HFE from Greaseweazle or HxC): FM-decode the bit cells.
 
 ### APB register map (proposal)
 
@@ -284,9 +280,9 @@ offset inside the same window.
 
 | Offset | Register | Contents |
 |---|---|---|
-| `0x000` | CTRL | enables (C1P interface; PIA IRQ to `T_IRQ` / `T_NMI` / off), drive type (bit clock φ2 ÷ 8 or ÷ 4) |
-| `0x004` | STATUS | events (sticky, write 1 to clear): track changed, drive select changed, written |
-| `0x008` | DRIVE0 | mounted, write protect, head position (read), track valid |
+| `0x000` | CTRL | C1P floppy interface enable, drive type (5.25″ φ2 ÷ 8 or 8″ φ2 ÷ 4), double-sided mode (PB5 as side select) |
+| `0x004` | STATUS | events (sticky, write 1 to clear): track changed, drive select changed, side changed, written |
+| `0x008` | DRIVE0 | mounted, write protect, head position (read), side (read), track valid |
 | `0x00C` | DRIVE1 | same for drive 1 |
 | `0x010` | TRACKLEN | bits per track |
 | `0x014` | BUFADDR | buffer word address, auto-increment |
@@ -299,20 +295,30 @@ to 64 KB in the IP Manager.
 
 ## 8. Steps
 
-1. **`acia6850` and `pia6820`** as standalone VHDL cores, each with a testbench checking the
+1. **`acia6850` and `pia6820`** as standalone VHDL cores, each with a GHDL testbench checking the
    datasheet behavior: flags, read side effects, word formats, CA/CB modes.
-2. **`c1p_bus_if`:** decode, `T_DD`, tri-state and safe states; testbench with a 6502 bus-cycle
-   model at real timing, asynchronous to `peri_clk`.
+2. **`c1p_bus_if`:** *(RAM decode, `T_DD`, tri-state, safe states and testbench are done)* — wire
+   PIA and ACIA selects, read data mux, write strobes, and read side effects at `phi2_fall`.
 3. **PIA on hardware:** the 6502 writes and reads `$C000–$C003` from the C1P monitor ROM;
    `c1p_bus_monitor` and TP9 (`T_DD`) confirm the timing.
-4. **Drive model** with a fixed test track in the BRAM initialization; read loop on the C1P.
-5. **Firmware:** microSD, image loading, track change, write-back; then boot OS65D.
+4. **Drive model (`floppy_drive`) + APB wrapper:** 8 KB track buffer, rotation/index, step/side/
+   select logic, merged with `c1p_bus_monitor` in APB slave 0; verify with a fixed test track in
+   BRAM and a read loop on the C1P.
+5. **Firmware (read-only first):** raw OSI image parser (5.25″/8″, single-/double-sided), boot-time
+   auto-mount, UART0 mount/unmount/status commands, polled track loading; then boot OS-65D.
+6. **Later:** write-back to raw OSI images and/or HFE image support.
 
-## 9. Open decisions
+## 9. Decisions & remaining open items
 
-- Drive types: 5.25″ only, or 8″ as well (buffer size, data rate).
-- Which image formats to support first.
-- Whether the PIA IRQ option (`T_IRQ` / `T_NMI`) is needed at all; the ACIA IRQ is unconnected on
-  the 610.
-- Still **(verify)**: PB6 (low current or motor on), PA3, the 600's φ2 frequency, and what the
-  drive puts on J3-10/J3-11 (only relevant for reading real disks, not for the emulator).
+Settled (2026-12-12):
+- **Drive types & geometry:** 5.25″ and 8″, single- and double-sided (one 8 KB / 16-block track
+  buffer).
+- **Image format & write support:** raw OSI images (as in W_osi), read-only first.
+- **Interrupts & timer:** leave `T_IRQ`, `T_NMI` tied `'0'` and `sel_timer` unused for now.
+- **PB6 & PA3:** ignore PB6 (spin whenever mounted); tie PA3 = `'1'` (inactive).
+- **φ2 timing:** fixed `TRACKLEN` per drive/image type; do not measure φ2 at runtime.
+- **Firmware events:** poll APB `STATUS` in the main loop (leave `irq_o` unconnected for now).
+- **Mounting:** auto-mount at boot time from a human-editable plain-text config file on the SD card,
+  also modifiable via the UART0 serial CLI.
+
+No open design decisions remain for steps 1–5.
