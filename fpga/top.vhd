@@ -150,17 +150,30 @@ begin
 
     u_bus_if : entity work.c1p_bus_if
     port map (
-        clk        => peri_clk,
-        reset      => peri_reset,
-        t_a        => t_a,
-        t_d_in     => t_d_in,
-        t_d_out    => t_d_out,
-        t_d_oe     => t_d_oe,
-        t_phi2     => t_phi2,
-        t_rw       => t_rw,
-        t_dd       => t_dd,
-        t_oe_n     => t_oe_n,
-        bus_active => open
+        clk         => peri_clk,
+        reset       => peri_reset,
+        t_a         => t_a,
+        t_d_in      => t_d_in,
+        t_d_out     => t_d_out,
+        t_d_oe      => t_d_oe,
+        t_phi2      => t_phi2,
+        t_rw        => t_rw,
+        t_dd        => t_dd,
+        t_oe_n      => t_oe_n,
+        bus_active  => open,
+        phi2_rise   => open,
+        phi2_fall   => open,
+        io_wdata    => open,
+        pia_en      => '0',
+        pia_rs      => open,
+        pia_rdata   => (others => '0'),
+        pia_wr_stb  => open,
+        pia_rd_stb  => open,
+        acia_en     => '0',
+        acia_rs     => open,
+        acia_rdata  => (others => '0'),
+        acia_wr_stb => open,
+        acia_rd_stb => open
     );
 
     -- SPI0 on the internal flash, single data line: the bootloader

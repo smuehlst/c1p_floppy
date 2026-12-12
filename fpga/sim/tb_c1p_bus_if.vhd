@@ -1,10 +1,12 @@
 --------------------------------------------------------------------------------
--- tb_c1p_bus_if: 6502 bus cycles against c1p_bus_if (RAM extension).
+-- tb_c1p_bus_if: 6502 bus cycles against c1p_bus_if with RAM, pia6820, and
+-- acia6850 connected.
 --
 -- phi2 about 0.983 MHz (phi1 509 ns, phi2 508 ns), asynchronous to the 50 MHz
 -- clk. Address and RW change 100 ns after phi2 falls; write data appears
--- 150 ns after phi2 rises and is held 20 ns after it falls (0 ns in one test).
--- Read data and T_DD are checked 100 ns before phi2 falls (6502 data setup).
+-- 150 ns after phi2 rises and is held 20 ns after it falls (0 ns in phase
+-- sweep tests). Read data and T_DD are checked 100 ns before phi2 falls
+-- (6502 data setup).
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -15,48 +17,149 @@ entity tb_c1p_bus_if is
 end entity tb_c1p_bus_if;
 
 architecture sim of tb_c1p_bus_if is
-    constant CLK_PERIOD : time := 20 ns;
-    constant PHI1_TIME     : time := 509 ns;
-    constant PHI2_TIME     : time := 508 ns;
-    constant ADDR_DELAY     : time := 100 ns;   -- A/RW valid after phi2 falls
-    constant WDATA_DELAY    : time := 150 ns;   -- write data valid after phi2 rises
-    constant WDATA_HOLD     : time := 20 ns;    -- write data hold after phi2 falls
-    constant RDATA_SETUP    : time := 100 ns;   -- read data needed before phi2 falls
+    constant CLK_PERIOD  : time := 20 ns;
+    constant PHI1_TIME   : time := 509 ns;
+    constant PHI2_TIME   : time := 508 ns;
+    constant ADDR_DELAY  : time := 100 ns;   -- A/RW valid after phi2 falls
+    constant WDATA_DELAY : time := 150 ns;   -- write data valid after phi2 rises
+    constant WDATA_HOLD  : time := 20 ns;    -- write data hold after phi2 falls
+    constant RDATA_SETUP : time := 100 ns;   -- read data needed before phi2 falls
 
-    signal clk        : std_logic := '0';
-    signal reset      : std_logic := '1';
-    signal t_a        : std_logic_vector(15 downto 0) := (others => '0');
-    signal t_d_in     : std_logic_vector(7 downto 0) := (others => '0');
-    signal t_d_out    : std_logic_vector(7 downto 0);
-    signal t_d_oe     : std_logic_vector(7 downto 0);
-    signal t_phi2     : std_logic := '0';
-    signal t_rw       : std_logic := '1';
-    signal t_dd       : std_logic;
-    signal t_oe_n     : std_logic;
-    signal bus_active : std_logic;
+    signal clk         : std_logic := '0';
+    signal reset       : std_logic := '1';
+    signal t_a         : std_logic_vector(15 downto 0) := (others => '0');
+    signal t_d_in      : std_logic_vector(7 downto 0) := (others => '0');
+    signal t_d_out     : std_logic_vector(7 downto 0);
+    signal t_d_oe      : std_logic_vector(7 downto 0);
+    signal t_phi2      : std_logic := '0';
+    signal t_rw        : std_logic := '1';
+    signal t_dd        : std_logic;
+    signal t_oe_n      : std_logic;
+    signal bus_active  : std_logic;
+    signal phi2_rise   : std_logic;
+    signal phi2_fall   : std_logic;
+    signal io_wdata    : std_logic_vector(7 downto 0);
 
-    signal done       : boolean := false;
+    -- PIA signals
+    signal pia_en      : std_logic := '0';
+    signal pia_rs      : std_logic_vector(1 downto 0);
+    signal pia_rdata   : std_logic_vector(7 downto 0);
+    signal pia_wr_stb  : std_logic;
+    signal pia_rd_stb  : std_logic;
+    signal pia_irqa_n  : std_logic;
+    signal pia_irqb_n  : std_logic;
+    signal pa_in       : std_logic_vector(7 downto 0) := (others => '1');
+    signal pa_out      : std_logic_vector(7 downto 0);
+    signal pa_ddr      : std_logic_vector(7 downto 0);
+    signal pb_in       : std_logic_vector(7 downto 0) := (others => '1');
+    signal pb_out      : std_logic_vector(7 downto 0);
+    signal pb_ddr      : std_logic_vector(7 downto 0);
+    signal ca1         : std_logic := '1';
+    signal ca2_in      : std_logic := '1';
+    signal ca2_out     : std_logic;
+    signal ca2_oe      : std_logic;
+    signal cb1         : std_logic := '1';
+    signal cb2_in      : std_logic := '1';
+    signal cb2_out     : std_logic;
+    signal cb2_oe      : std_logic;
+
+    -- ACIA signals
+    signal acia_en     : std_logic := '0';
+    signal acia_rs     : std_logic;
+    signal acia_rdata  : std_logic_vector(7 downto 0);
+    signal acia_wr_stb : std_logic;
+    signal acia_rd_stb : std_logic;
+    signal acia_irq_n  : std_logic;
+    signal acia_rx_ce  : std_logic := '0';
+    signal acia_rxd    : std_logic := '1';
+    signal acia_tx_ce  : std_logic := '0';
+    signal acia_txd    : std_logic;
+    signal acia_dcd_n  : std_logic := '0';
+    signal acia_cts_n  : std_logic := '0';
+    signal acia_rts_n  : std_logic;
+
+    signal done        : boolean := false;
 begin
     clk <= not clk after CLK_PERIOD / 2 when not done;
 
     dut : entity work.c1p_bus_if
     port map (
-        clk        => clk,
-        reset      => reset,
-        t_a        => t_a,
-        t_d_in     => t_d_in,
-        t_d_out    => t_d_out,
-        t_d_oe     => t_d_oe,
-        t_phi2     => t_phi2,
-        t_rw       => t_rw,
-        t_dd       => t_dd,
-        t_oe_n     => t_oe_n,
-        bus_active => bus_active
+        clk         => clk,
+        reset       => reset,
+        t_a         => t_a,
+        t_d_in      => t_d_in,
+        t_d_out     => t_d_out,
+        t_d_oe      => t_d_oe,
+        t_phi2      => t_phi2,
+        t_rw        => t_rw,
+        t_dd        => t_dd,
+        t_oe_n      => t_oe_n,
+        bus_active  => bus_active,
+        phi2_rise   => phi2_rise,
+        phi2_fall   => phi2_fall,
+        io_wdata    => io_wdata,
+        pia_en      => pia_en,
+        pia_rs      => pia_rs,
+        pia_rdata   => pia_rdata,
+        pia_wr_stb  => pia_wr_stb,
+        pia_rd_stb  => pia_rd_stb,
+        acia_en     => acia_en,
+        acia_rs     => acia_rs,
+        acia_rdata  => acia_rdata,
+        acia_wr_stb => acia_wr_stb,
+        acia_rd_stb => acia_rd_stb
+    );
+
+    u_pia : entity work.pia6820
+    port map (
+        clk     => clk,
+        reset   => reset,
+        rs      => pia_rs,
+        wdata   => io_wdata,
+        rdata   => pia_rdata,
+        wr_stb  => pia_wr_stb,
+        rd_stb  => pia_rd_stb,
+        e_rise  => phi2_rise,
+        e_fall  => phi2_fall,
+        irqa_n  => pia_irqa_n,
+        irqb_n  => pia_irqb_n,
+        pa_in   => pa_in,
+        pa_out  => pa_out,
+        pa_ddr  => pa_ddr,
+        pb_in   => pb_in,
+        pb_out  => pb_out,
+        pb_ddr  => pb_ddr,
+        ca1     => ca1,
+        ca2_in  => ca2_in,
+        ca2_out => ca2_out,
+        ca2_oe  => ca2_oe,
+        cb1     => cb1,
+        cb2_in  => cb2_in,
+        cb2_out => cb2_out,
+        cb2_oe  => cb2_oe
+    );
+
+    u_acia : entity work.acia6850
+    port map (
+        clk    => clk,
+        reset  => reset,
+        rs     => acia_rs,
+        wdata  => io_wdata,
+        rdata  => acia_rdata,
+        wr_stb => acia_wr_stb,
+        rd_stb => acia_rd_stb,
+        irq_n  => acia_irq_n,
+        rx_ce  => acia_rx_ce,
+        rxd    => acia_rxd,
+        tx_ce  => acia_tx_ce,
+        txd    => acia_txd,
+        dcd_n  => acia_dcd_n,
+        cts_n  => acia_cts_n,
+        rts_n  => acia_rts_n
     );
 
     -- T_DD and T_D_OE are the same signal; T_DD is never high in phi1 or during
-    -- a write. Checked at every clock edge, which samples phi1 and phi2 hundreds
-    -- of times per cycle.
+    -- a write; no peripheral strobes or PHI2 edges fire while bus_active = '0'.
     monitor : process (clk)
     begin
         if rising_edge(clk) then
@@ -66,11 +169,19 @@ begin
                 report "t_dd high during phi1" severity error;
             assert not (t_rw = '0' and t_dd = '1')
                 report "t_dd high during write" severity error;
+            assert not (bus_active = '0' and (pia_wr_stb = '1' or pia_rd_stb = '1' or
+                                              acia_wr_stb = '1' or acia_rd_stb = '1' or
+                                              phi2_rise = '1' or phi2_fall = '1'))
+                report "peripheral strobe or phi2 edge while bus_active = '0'" severity error;
+            assert not (pia_wr_stb = '1' and pia_rd_stb = '1')
+                report "pia_wr_stb and pia_rd_stb both high" severity error;
+            assert not (acia_wr_stb = '1' and acia_rd_stb = '1')
+                report "acia_wr_stb and acia_rd_stb both high" severity error;
         end if;
     end process monitor;
 
     stim : process
-        -- Write data hold after phi2 falls; one test sets it to 0 ns.
+        -- Write data hold after phi2 falls; phase-sweep tests set it to 0 ns.
         variable hold_time : time := WDATA_HOLD;
 
         -- One bus cycle, starting at a falling phi2 edge (or at idle).
@@ -120,6 +231,95 @@ begin
             cycle(addr, '1', x"00", expect_dd, expect_data);
         end procedure rd;
 
+        -- Shift one 8E1 byte into the ACIA in /1 mode (synchronous to clk).
+        -- Runs in ~220 ns (well inside a single phi1 or idle interval).
+        procedure acia_rx_8e1(byte_val : in std_logic_vector(7 downto 0)) is
+            variable parity : std_logic := '0';
+        begin
+            for b in 0 to 7 loop
+                parity := parity xor byte_val(b);
+            end loop;
+
+            -- Start bit (0)
+            wait until falling_edge(clk);
+            acia_rxd   <= '0';
+            acia_rx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_rx_ce <= '0';
+
+            -- 8 data bits LSB first
+            for b in 0 to 7 loop
+                acia_rxd   <= byte_val(b);
+                acia_rx_ce <= '1';
+                wait until rising_edge(clk);
+                wait until falling_edge(clk);
+                acia_rx_ce <= '0';
+            end loop;
+
+            -- Even parity bit
+            acia_rxd   <= parity;
+            acia_rx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_rx_ce <= '0';
+
+            -- Stop bit (1)
+            acia_rxd   <= '1';
+            acia_rx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_rx_ce <= '0';
+        end procedure acia_rx_8e1;
+
+        -- Clock out one 8E1 frame from ACIA TX in /1 mode and check bits.
+        procedure acia_tx_check_8e1(expected : in std_logic_vector(7 downto 0)) is
+            variable parity : std_logic := '0';
+        begin
+            for b in 0 to 7 loop
+                parity := parity xor expected(b);
+            end loop;
+
+            -- Start bit
+            wait until falling_edge(clk);
+            acia_tx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_tx_ce <= '0';
+            assert acia_txd = '0' report "ACIA TX expected start bit 0" severity error;
+
+            -- 8 data bits LSB first
+            for b in 0 to 7 loop
+                acia_tx_ce <= '1';
+                wait until rising_edge(clk);
+                wait until falling_edge(clk);
+                acia_tx_ce <= '0';
+                assert acia_txd = expected(b)
+                    report "ACIA TX bit " & integer'image(b) & " mismatch" severity error;
+            end loop;
+
+            -- Even parity bit
+            acia_tx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_tx_ce <= '0';
+            assert acia_txd = parity report "ACIA TX parity mismatch" severity error;
+
+            -- Stop bit
+            acia_tx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_tx_ce <= '0';
+            assert acia_txd = '1' report "ACIA TX expected stop bit 1" severity error;
+
+            -- Return to idle
+            acia_tx_ce <= '1';
+            wait until rising_edge(clk);
+            wait until falling_edge(clk);
+            acia_tx_ce <= '0';
+            assert acia_txd = '1' report "ACIA TX expected idle 1" severity error;
+        end procedure acia_tx_check_8e1;
+
         type addr_list_t is array (natural range <>) of std_logic_vector(15 downto 0);
         type data_list_t is array (natural range <>) of std_logic_vector(7 downto 0);
         constant ADDRS : addr_list_t := (
@@ -128,6 +328,7 @@ begin
         constant DATAS : data_list_t := (
             x"11",   x"40",   x"41",   x"42",   x"A5",   x"7E",   x"80",   x"C3"
         );
+        variable saved_ddra : std_logic_vector(7 downto 0);
     begin
         wait for 100 ns;
         reset <= '0';
@@ -172,7 +373,7 @@ begin
         wr(x"3000", x"5B");
         rd(x"3000", '1', x"5B");
 
-        -- 3. Writes, then read back
+        -- 3. Writes, then read back (with pia_en = '0', acia_en = '0')
         for i in ADDRS'range loop
             wr(ADDRS(i), DATAS(i));
         end loop;
@@ -189,6 +390,10 @@ begin
         for i in ADDRS'range loop
             rd(ADDRS(i), '1', DATAS(i));
         end loop;
+        -- While pia_en = '0', the earlier write to $C000 must not have touched DDRA
+        assert pa_ddr = x"00"
+            report "PIA DDRA modified while pia_en = '0'" severity error;
+
         -- Back-to-back: write and read the same address in consecutive cycles
         wr(x"4321", x"3C");
         rd(x"4321", '1', x"3C");
@@ -223,10 +428,7 @@ begin
         end loop;
         hold_time := WDATA_HOLD;
 
-        -- 4. No T_DD outside the RAM range
-        -- Note: $C0xx reads (PIA at $C000 and mirrors $C040/$C080/$C0C0, ACIA at
-        -- $C010 and mirrors $C050/$C090/$C0D0, and timer clear at $C020 where A5=1)
-        -- expect_dd = '0' only until the PIA/ACIA are connected.
+        -- 4. No T_DD outside the RAM range while pia_en = '0' and acia_en = '0'
         rd(x"1FFF", '0', x"00");
         rd(x"A000", '0', x"00");
         rd(x"C000", '0', x"00");
@@ -289,6 +491,295 @@ begin
             rd(x"1FFF", '0', x"00");
         end loop;
         rd(x"2000", '1', x"12");
+
+        ------------------------------------------------------------------------
+        -- 6. PIA integration through c1p_bus_if (pia_en = '1', acia_en = '0')
+        ------------------------------------------------------------------------
+        pia_en <= '1';
+        -- One cycle so pia_en latches at phi2_fall
+        rd(x"1FFF", '0', x"00");
+
+        -- ACIA still disabled while PIA is enabled
+        rd(x"C010", '0', x"00");
+        rd(x"C020", '0', x"00");
+
+        -- Write DDRA and DDRB, read back directly and via mirrors
+        wr(x"C000", x"F0");
+        wr(x"C002", x"0F");
+        rd(x"C000", '1', x"F0");
+        rd(x"C040", '1', x"F0");
+        rd(x"C084", '1', x"F0");
+        rd(x"C0CC", '1', x"F0");
+        rd(x"C002", '1', x"0F");
+        rd(x"C082", '1', x"0F");
+        assert pa_ddr = x"F0" and pb_ddr = x"0F"
+            report "PIA DDR outputs mismatch" severity error;
+
+        -- Select Port A/B data registers (CRA = $05: IRQA1 enabled, falling CA1; CRB = $04)
+        wr(x"C001", x"05");
+        wr(x"C003", x"04");
+        rd(x"C001", '1', x"05");
+        rd(x"C045", '1', x"05");
+        rd(x"C003", '1', x"04");
+        rd(x"C0C7", '1', x"04");
+
+        -- Port A readback returns pa_in; Port B returns ORB on outputs, pb_in on inputs
+        pa_in <= x"A5";
+        pb_in <= x"B7";
+        wr(x"C000", x"3C");
+        wr(x"C002", x"96");
+        rd(x"C000", '1', x"A5");
+        rd(x"C0C4", '1', x"A5");
+        rd(x"C002", '1', x"B6");
+        rd(x"C046", '1', x"B6");
+        assert pa_out = x"3C" and pb_out = x"96"
+            report "PIA ORA/ORB outputs mismatch" severity error;
+
+        -- Read side-effect timing on PIA: trigger CA1 falling edge -> IRQA1 = 1
+        ca1 <= '0';
+        wait for 60 ns;
+        assert pia_irqa_n = '0' report "PIA IRQA_N did not assert on CA1 fall" severity error;
+        ca1 <= '1';
+
+        -- Reading CRA must show IRQA1 = 1 and NOT clear it
+        rd(x"C001", '1', x"85");
+        wait for 100 ns;
+        assert pia_irqa_n = '0' report "Reading CRA cleared IRQA1" severity error;
+
+        -- Reading Port A must NOT clear IRQA1 before PHI2 falls, and MUST clear it after
+        wait for ADDR_DELAY;
+        t_a    <= x"C000";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for PHI2_TIME - 10 ns;
+        assert t_dd = '1' and t_d_out = x"A5"
+            report "PIA Port A read mismatch during PHI2 high" severity error;
+        assert pia_irqa_n = '0'
+            report "PIA IRQA1 cleared early (before PHI2 fell)" severity error;
+        wait for 10 ns;
+        t_phi2 <= '0';
+        wait for 100 ns;
+        assert pia_irqa_n = '1'
+            report "PIA IRQA1 not cleared after PHI2 fell" severity error;
+        -- Confirm via CRA read on the next cycle
+        rd(x"C001", '1', x"05");
+
+        -- CA2 E-restore pulse mode (CRA = $2C): goes low after Port A read phi2_fall,
+        -- restores high on the next phi2_fall
+        wr(x"C001", x"2C");
+        wait for 100 ns;
+        assert ca2_oe = '1' and ca2_out = '1'
+            report "PIA CA2 E-restore idle state wrong" severity error;
+        wait for ADDR_DELAY;
+        t_a    <= x"C000";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for PHI2_TIME - 10 ns;
+        assert ca2_out = '1'
+            report "PIA CA2 pulsed low before PHI2 fell" severity error;
+        wait for 10 ns;
+        t_phi2 <= '0';
+        wait for 100 ns;
+        assert ca2_out = '0'
+            report "PIA CA2 did not pulse low after Port A read" severity error;
+        rd(x"1FFF", '0', x"00");
+        wait for 100 ns;
+        assert ca2_out = '1'
+            report "PIA CA2 did not restore high on next phi2_fall" severity error;
+
+        -- CB2 E-restore pulse mode (CRB = $2C): goes low on first phi2_rise after
+        -- Port B write, restores high on the following phi2_rise
+        wr(x"C003", x"2C");
+        wait for 100 ns;
+        assert cb2_oe = '1' and cb2_out = '1'
+            report "PIA CB2 E-restore idle state wrong" severity error;
+        wr(x"C002", x"55");
+        wait for 100 ns;
+        assert cb2_out = '1'
+            report "PIA CB2 went low before next phi2_rise" severity error;
+        -- Cycle 1 after write: CB2 goes low after phi2_rise
+        wait for ADDR_DELAY;
+        t_a    <= x"1FFF";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for 120 ns;
+        assert cb2_out = '0'
+            report "PIA CB2 did not go low on first phi2_rise after write" severity error;
+        wait for PHI2_TIME - 120 ns;
+        t_phi2 <= '0';
+        -- Cycle 2 after write: CB2 restores high after next phi2_rise
+        wait for ADDR_DELAY;
+        t_a    <= x"1FFF";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for 120 ns;
+        assert cb2_out = '1'
+            report "PIA CB2 did not restore high on second phi2_rise" severity error;
+        wait for PHI2_TIME - 120 ns;
+        t_phi2 <= '0';
+
+        -- 20-cycle phase sweep with 0 ns write hold time on PIA DDRA
+        wr(x"C001", x"00");
+        hold_time := 0 ns;
+        for i in 0 to 19 loop
+            wr(x"C000", std_logic_vector(to_unsigned(16#10# + i, 8)));
+            rd(x"C040", '1', std_logic_vector(to_unsigned(16#10# + i, 8)));
+        end loop;
+        hold_time := WDATA_HOLD;
+        saved_ddra := std_logic_vector(to_unsigned(16#10# + 19, 8));
+
+        ------------------------------------------------------------------------
+        -- 7. ACIA integration through c1p_bus_if (pia_en = '1', acia_en = '1')
+        ------------------------------------------------------------------------
+        acia_en <= '1';
+        rd(x"1FFF", '0', x"00");
+
+        -- Master reset, then /1, 8E1, RX IRQ enabled (CR = $98)
+        wr(x"C010", x"03");
+        wr(x"C010", x"98");
+        -- Status: TDRE=1, RDRF=0, IRQ=0 -> $02; verify mirrors too
+        rd(x"C010", '1', x"02");
+        rd(x"C012", '1', x"02");
+        rd(x"C050", '1', x"02");
+        rd(x"C094", '1', x"02");
+        rd(x"C0DE", '1', x"02");
+
+        -- Receive 0x5A on serial RX and verify read side-effect timing
+        acia_rx_8e1(x"5A");
+        wait for 40 ns;
+        assert acia_irq_n = '0' report "ACIA IRQ_N did not assert on RDRF" severity error;
+
+        -- Reading status shows IRQ=1, TDRE=1, RDRF=1 ($83) and does not clear RDRF
+        rd(x"C010", '1', x"83");
+        wait for 100 ns;
+        assert acia_irq_n = '0' report "Reading ACIA status cleared RDRF" severity error;
+
+        -- Reading RDR ($C011) must NOT clear RDRF before PHI2 falls, and MUST clear after
+        wait for ADDR_DELAY;
+        t_a    <= x"C011";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for PHI2_TIME - 10 ns;
+        assert t_dd = '1' and t_d_out = x"5A"
+            report "ACIA RDR read mismatch during PHI2 high" severity error;
+        assert acia_irq_n = '0'
+            report "ACIA RDRF cleared early (before PHI2 fell)" severity error;
+        wait for 10 ns;
+        t_phi2 <= '0';
+        wait for 100 ns;
+        assert acia_irq_n = '1'
+            report "ACIA RDRF not cleared after PHI2 fell" severity error;
+        rd(x"C010", '1', x"02");
+
+        -- Deferred OVRN through c1p_bus_if (including ACIA mirrors)
+        acia_rx_8e1(x"11");
+        acia_rx_8e1(x"22");
+        rd(x"C010", '1', x"83"); -- RDRF=1, OVRN=0 (deferred)
+        rd(x"C051", '1', x"11"); -- first byte intact; phi2_fall exposes OVRN + $22
+        rd(x"C010", '1', x"A3"); -- IRQ=1, OVRN=1, TDRE=1, RDRF=1
+        rd(x"C0D1", '1', x"22"); -- overrun byte; phi2_fall clears RDRF and OVRN
+        rd(x"C010", '1', x"02"); -- clean again
+
+        -- TX through c1p_bus_if (write TDR, check TDRE=0, shift out 8E1, check TDRE=1)
+        wr(x"C011", x"A3");
+        rd(x"C010", '1', x"00"); -- TDRE=0
+        acia_tx_check_8e1(x"A3");
+        rd(x"C010", '1', x"02"); -- TDRE=1
+
+        -- Timer range ($C020-$C03F, $C060, $C0E0) still never asserts T_DD
+        rd(x"C020", '0', x"00");
+        rd(x"C03F", '0', x"00");
+        rd(x"C060", '0', x"00");
+        rd(x"C0E0", '0', x"00");
+
+        -- RAM at $4000/$4010 was never disturbed by PIA/ACIA accesses at $C000/$C010
+        rd(x"4000", '1', x"40");
+        rd(x"4010", '1', x"41");
+
+        ------------------------------------------------------------------------
+        -- 8. Glitch-free pia_en switching mid-PHI2-high
+        ------------------------------------------------------------------------
+        -- Turn PIA off mid-cycle during an active $C000 read: T_DD must stay '1'
+        -- until PHI2 falls, then drop to '0' on the following cycle.
+        wait for ADDR_DELAY;
+        t_a    <= x"C000";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for 100 ns;
+        assert t_dd = '1' report "t_dd low before mid-cycle pia_en=0" severity error;
+        pia_en <= '0';
+        wait for 150 ns;
+        assert t_dd = '1'
+            report "t_dd glitched low mid-PHI2-high when pia_en dropped" severity error;
+        wait for PHI2_TIME - 250 ns;
+        t_phi2 <= '0';
+        -- Next cycle: pia_en_r is now '0', so T_DD must stay '0'
+        -- Turn PIA back on mid-cycle: T_DD must stay '0' until PHI2 falls
+        wait for ADDR_DELAY;
+        t_a    <= x"C000";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for 100 ns;
+        assert t_dd = '0' report "t_dd high after pia_en dropped" severity error;
+        pia_en <= '1';
+        wait for 150 ns;
+        assert t_dd = '0'
+            report "t_dd glitched high mid-PHI2-high when pia_en rose" severity error;
+        wait for PHI2_TIME - 250 ns;
+        t_phi2 <= '0';
+        -- Next cycle: pia_en_r is '1' again
+        rd(x"C000", '1', saved_ddra);
+
+        ------------------------------------------------------------------------
+        -- 9. Mid-cycle PHI2 dropout safety on ACIA read and PIA write
+        ------------------------------------------------------------------------
+        -- ACIA read dropout: RDRF must NOT be cleared by the late falling edge
+        acia_rx_8e1(x"77");
+        wait for ADDR_DELAY;
+        t_a    <= x"C011";
+        t_rw   <= '1';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for 100 ns;
+        assert t_dd = '1' and t_d_out = x"77"
+            report "ACIA RDR read wrong before dropout" severity error;
+        wait for 15 us;
+        assert bus_active = '0' and t_oe_n = '1' and t_dd = '0'
+            report "not in safe state after ACIA read PHI2 dropout" severity error;
+        t_phi2 <= '0';
+        wait for 100 ns;
+        for i in 1 to 16 loop
+            rd(x"1FFF", '0', x"00");
+        end loop;
+        rd(x"C010", '1', x"83"); -- RDRF still set!
+        rd(x"C011", '1', x"77"); -- byte still intact!
+
+        -- PIA write dropout: DDRA must NOT be overwritten by the late falling edge
+        wait for ADDR_DELAY;
+        t_a    <= x"C000";
+        t_rw   <= '0';
+        wait for PHI1_TIME - ADDR_DELAY;
+        t_phi2 <= '1';
+        wait for WDATA_DELAY;
+        t_d_in <= x"EE";
+        wait for 15 us;
+        assert bus_active = '0' and t_oe_n = '1'
+            report "not in safe state after PIA write PHI2 dropout" severity error;
+        t_phi2 <= '0';
+        wait for WDATA_HOLD;
+        t_d_in <= x"00";
+        t_rw   <= '1';
+        for i in 1 to 16 loop
+            rd(x"1FFF", '0', x"00");
+        end loop;
+        rd(x"C000", '1', saved_ddra);
 
         report "tb_c1p_bus_if: done";
         done <= true;
