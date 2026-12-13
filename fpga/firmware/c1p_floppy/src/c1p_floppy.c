@@ -1,11 +1,14 @@
 /*
- * c1p_floppy: Sapphire RISC-V firmware with serial console and YMODEM upload.
+ * c1p_floppy: Sapphire RISC-V firmware for the OSI 610 floppy emulator.
  *
  * - Console on UART0 (FT4232H channel C, 115200 8N1).
  * - LED1 blinks as an alive indicator (and toggles per packet during YMODEM);
  *   LED2 is on while a microSD card is mounted.
  * - Watches the microSD card detect; on insertion it initializes the card,
- *   mounts it with FatFs and lists the root directory.
+ *   mounts it with FatFs, lists `/` and auto-mounts images from
+ *   /c1p_floppy.cfg.
+ * - Polls APB STATUS events in the main loop and streams raw OSI tracks from
+ *   microSD into the 8 KB BRAM track buffer.
  * - Console commands: ls (l), mount, rx, rm, mv, bus, fdc, help (?).
  */
 #include <stdbool.h>
@@ -21,7 +24,9 @@
 #include "xprintf.h"
 
 #include "board.h"
+#include "floppy_mgr.h"
 #include "floppy_regs.h"
+#include "osi_disk.h"
 #include "sd_spi.h"
 #include "ymodem.h"
 
@@ -36,21 +41,9 @@ static FATFS fs;
 static bool mounted;
 static bool led1_state;
 
-static char const *const fresult_names[] =
-{ "FR_OK", "FR_DISK_ERR", "FR_INT_ERR", "FR_NOT_READY", "FR_NO_FILE",
-		"FR_NO_PATH", "FR_INVALID_NAME", "FR_DENIED", "FR_EXIST",
-		"FR_INVALID_OBJECT", "FR_WRITE_PROTECTED", "FR_INVALID_DRIVE",
-		"FR_NOT_ENABLED", "FR_NO_FILESYSTEM", "FR_MKFS_ABORTED", "FR_TIMEOUT",
-		"FR_LOCKED", "FR_NOT_ENOUGH_CORE", "FR_TOO_MANY_OPEN_FILES",
-		"FR_INVALID_PARAMETER" };
-
-static char const* fresult_str(FRESULT const res)
+static char const *fresult_str(FRESULT const res)
 {
-	if ((unsigned) res < sizeof fresult_names / sizeof fresult_names[0])
-	{
-		return fresult_names[res];
-	}
-	return "FR_?";
+	return floppy_fresult_str(res);
 }
 
 static void console_putc(int c)
@@ -67,12 +60,24 @@ static void print_help(void)
 {
 	xputs("Commands:\n"
 			"  ls (l)          list files on /\n"
-			"  mount           remount the microSD card and list /\n"
+			"  mount           remount microSD, list /, auto-mount cfg\n"
 			"  rx              upload a file to / via YMODEM (no overwrite)\n"
 			"  rm <file>       delete a file (prompts for confirmation)\n"
 			"  mv <old> <new>  rename a file\n"
 			"  bus             show C1P bus monitor (LIVE, LAST, COUNT, $C0xx)\n"
-			"  fdc [test|valid|clear|off]  floppy drive status / test track\n"
+			"  fdc [status]    show floppy controller and drive status\n"
+			"  fdc mount <0|1> <file> [525|8] [ss|ds]\n"
+			"                  mount raw OSI disk image read-only\n"
+			"  fdc unmount <0|1|all>\n"
+			"                  unmount floppy drive image(s)\n"
+			"  fdc config|save|reload\n"
+			"                  show, save or reload /c1p_floppy.cfg\n"
+			"  fdc type <auto|525|8> | sides <auto|1|2>\n"
+			"                  set default drive geometry for cfg/mount\n"
+			"  fdc trace [on|off]\n"
+			"                  toggle track-load trace logging\n"
+			"  fdc test|valid|clear|off\n"
+			"                  hardware test track / debug helpers\n"
 			"  help (?)        show this help\n");
 }
 
@@ -159,6 +164,7 @@ static void list_root(void)
 
 static void unmount(void)
 {
+	floppy_mgr_unmount_all();
 	if (mounted)
 	{
 		f_unmount("");
@@ -186,6 +192,7 @@ static void mount_and_list(void)
 	print_card_info();
 	print_volume_info();
 	list_root();
+	floppy_mgr_load_config();
 }
 
 static void card_changed(bool const present)
@@ -407,6 +414,11 @@ static void cmd_rm(char const *const name)
 		xputs("Usage: rm <file>\n");
 		return;
 	}
+	if (floppy_mgr_is_file_mounted(name))
+	{
+		xprintf("rm '%s': image is mounted (use 'fdc unmount' first)\n", name);
+		return;
+	}
 
 	FILINFO fno;
 	FRESULT res = f_stat(name, &fno);
@@ -440,6 +452,12 @@ static void cmd_mv(char const *const old_name, char const *const new_name)
 	if ((old_name == NULL) || (new_name == NULL))
 	{
 		xputs("Usage: mv <old> <new>\n");
+		return;
+	}
+	if (floppy_mgr_is_file_mounted(old_name))
+	{
+		xprintf("mv '%s': image is mounted (use 'fdc unmount' first)\n",
+				old_name);
 		return;
 	}
 
@@ -492,14 +510,6 @@ static void cmd_bus(void)
 	xprintf("IO_CNT:  %lu\n", io_count);
 }
 
-static uint8_t even_parity(uint8_t const b)
-{
-	uint8_t p = b ^ (uint8_t) (b >> 4);
-	p ^= (uint8_t) (p >> 2);
-	p ^= (uint8_t) (p >> 1);
-	return p & 1u;
-}
-
 typedef struct
 {
 	uint32_t word;
@@ -530,58 +540,15 @@ static void bw_push_byte_8e1(bit_writer_t *const bw, uint8_t const byte)
 	{
 		bw_push_bit(bw, ((uint32_t) byte >> i) & 1u);
 	}
-	bw_push_bit(bw, even_parity(byte));
+	bw_push_bit(bw, osi_even_parity(byte));
 	bw_push_bit(bw, 1u); /* stop bit */
-}
-
-static void print_drive_reg(uint32_t const idx, uint32_t const reg)
-{
-	uint32_t const trk = (reg >> FLOPPY_DRV_TRACK_SHIFT)
-			& FLOPPY_DRV_TRACK_MASK;
-	xprintf("DRIVE%lu:  trk=%2lu side=%lu mnt=%lu wp=%lu valid=%lu flt=%lu"
-			"  (0x%08lX)\n", idx, trk,
-			(reg & FLOPPY_DRV_SIDE) != 0u ? 1ul : 0ul,
-			(reg & FLOPPY_DRV_MOUNTED) != 0u ? 1ul : 0ul,
-			(reg & FLOPPY_DRV_WP) != 0u ? 1ul : 0ul,
-			(reg & FLOPPY_DRV_VALID) != 0u ? 1ul : 0ul,
-			(reg & FLOPPY_DRV_FAULT) != 0u ? 1ul : 0ul, reg);
-}
-
-static void cmd_fdc_status(void)
-{
-	uint32_t const ctrl = read_u32(FLOPPY_CTRL);
-	uint32_t const st = read_u32(FLOPPY_STATUS);
-	uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
-	uint32_t const d1 = read_u32(FLOPPY_DRIVE1);
-	uint32_t const tlen = read_u32(FLOPPY_TRACKLEN);
-	uint32_t const bitpos = (st >> FLOPPY_ST_BITPOS_SHIFT)
-			& FLOPPY_ST_BITPOS_MASK;
-
-	xprintf("CTRL:    en=%lu %s %s  (0x%08lX)\n",
-			(ctrl & FLOPPY_CTRL_EN) != 0u ? 1ul : 0ul,
-			(ctrl & FLOPPY_CTRL_8INCH) != 0u ? "8\"" : "5.25\"",
-			(ctrl & FLOPPY_CTRL_DS) != 0u ? "DS" : "SS", ctrl);
-	xprintf("STATUS:  ev=[%c%c%c%c] drv=%lu side=%lu den=%lu hd=%lu wr=%lu"
-			" idx=%lu val=%lu bus=%lu pos=%lu\n",
-			(st & FLOPPY_EV_TRACK) != 0u ? 'T' : '-',
-			(st & FLOPPY_EV_DRIVE) != 0u ? 'D' : '-',
-			(st & FLOPPY_EV_SIDE) != 0u ? 'S' : '-',
-			(st & FLOPPY_EV_WRITTEN) != 0u ? 'W' : '-',
-			(st & FLOPPY_ST_CUR_DRIVE) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_CUR_SIDE) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_DRIVE_EN) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_HEAD_LOAD) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_WRITE_EN) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_INDEX) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_TRACK_VALID) != 0u ? 1ul : 0ul,
-			(st & FLOPPY_ST_BUS_ACTIVE) != 0u ? 1ul : 0ul, bitpos);
-	print_drive_reg(0u, d0);
-	print_drive_reg(1u, d1);
-	xprintf("TRKLEN:  %lu bits\n", tlen);
 }
 
 static void cmd_fdc_test(void)
 {
+	/* Unmount any SD images so polled track loading will not overwrite test */
+	floppy_mgr_unmount_all();
+
 	/* Disable valid flag while filling the 8 KB track buffer */
 	write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, FLOPPY_DRIVE0);
 	write_u32(FLOPPY_TRACKLEN_525, FLOPPY_TRACKLEN);
@@ -622,46 +589,10 @@ static void cmd_fdc_test(void)
 	xprintf("Loaded 5.25\" test track: 1000-bit gap + $00..$FF (8E1),"
 			" %lu words (end=%lu w0=0x%08lX)\n", bw.words_written, end_addr,
 			w0);
-	cmd_fdc_status();
+	floppy_mgr_print_status();
 }
 
-static void cmd_fdc(char const *const sub)
-{
-	if ((sub == NULL) || (strcmp(sub, "status") == 0))
-	{
-		cmd_fdc_status();
-	}
-	else if (strcmp(sub, "test") == 0)
-	{
-		cmd_fdc_test();
-	}
-	else if (strcmp(sub, "valid") == 0)
-	{
-		uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
-		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
-		write_u32(d0 | FLOPPY_DRV_MOUNTED | FLOPPY_DRV_VALID, FLOPPY_DRIVE0);
-		cmd_fdc_status();
-	}
-	else if (strcmp(sub, "clear") == 0)
-	{
-		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
-		cmd_fdc_status();
-	}
-	else if (strcmp(sub, "off") == 0)
-	{
-		write_u32(0u, FLOPPY_CTRL);
-		write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE0);
-		write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE1);
-		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
-		cmd_fdc_status();
-	}
-	else
-	{
-		xputs("Usage: fdc [status|test|valid|clear|off]\n");
-	}
-}
-
-static char* next_token(char **const cursor)
+static char *next_token(char **const cursor)
 {
 	char *p = *cursor;
 	while ((*p == ' ') || (*p == '\t'))
@@ -687,6 +618,228 @@ static char* next_token(char **const cursor)
 	return start;
 }
 
+static void cmd_fdc_mount(char **const cursor)
+{
+	if (!require_mounted())
+	{
+		return;
+	}
+	char const *const drv_s = next_token(cursor);
+	char const *const file_s = next_token(cursor);
+	if ((drv_s == NULL) || (file_s == NULL))
+	{
+		xputs("Usage: fdc mount <0|1> <file> [525|8] [ss|ds]\n");
+		return;
+	}
+
+	uint8_t drv_idx = 0u;
+	if (strcmp(drv_s, "0") == 0)
+	{
+		drv_idx = 0u;
+	}
+	else if (strcmp(drv_s, "1") == 0)
+	{
+		drv_idx = 1u;
+	}
+	else
+	{
+		xputs("Drive must be 0 or 1\n");
+		return;
+	}
+
+	int8_t hint_8inch = -1;
+	uint8_t hint_sides = 0u;
+	for (;;)
+	{
+		char const *const opt = next_token(cursor);
+		if (opt == NULL)
+		{
+			break;
+		}
+		if ((strcmp(opt, "525") == 0) || (strcmp(opt, "5.25") == 0))
+		{
+			hint_8inch = 0;
+		}
+		else if (strcmp(opt, "8") == 0)
+		{
+			hint_8inch = 1;
+		}
+		else if ((strcmp(opt, "ss") == 0) || (strcmp(opt, "1") == 0))
+		{
+			hint_sides = 1u;
+		}
+		else if ((strcmp(opt, "ds") == 0) || (strcmp(opt, "2") == 0))
+		{
+			hint_sides = 2u;
+		}
+		else
+		{
+			xprintf("Unknown option '%s' (expected 525, 8, ss, ds)\n", opt);
+			return;
+		}
+	}
+
+	floppy_mgr_mount(drv_idx, file_s, hint_8inch, hint_sides);
+}
+
+static void cmd_fdc_unmount(char **const cursor)
+{
+	char const *const drv_s = next_token(cursor);
+	if (drv_s == NULL)
+	{
+		xputs("Usage: fdc unmount <0|1|all>\n");
+		return;
+	}
+	if (strcmp(drv_s, "0") == 0)
+	{
+		floppy_mgr_unmount(0u);
+		xputs("DRIVE0: unmounted\n");
+	}
+	else if (strcmp(drv_s, "1") == 0)
+	{
+		floppy_mgr_unmount(1u);
+		xputs("DRIVE1: unmounted\n");
+	}
+	else if (strcmp(drv_s, "all") == 0)
+	{
+		floppy_mgr_unmount_all();
+		xputs("All drives unmounted\n");
+	}
+	else
+	{
+		xputs("Usage: fdc unmount <0|1|all>\n");
+	}
+}
+
+static void cmd_fdc(char **const cursor)
+{
+	char const *const sub = next_token(cursor);
+	if ((sub == NULL) || (strcmp(sub, "status") == 0))
+	{
+		floppy_mgr_print_status();
+	}
+	else if (strcmp(sub, "mount") == 0)
+	{
+		cmd_fdc_mount(cursor);
+	}
+	else if ((strcmp(sub, "unmount") == 0) || (strcmp(sub, "umount") == 0))
+	{
+		cmd_fdc_unmount(cursor);
+	}
+	else if (strcmp(sub, "config") == 0)
+	{
+		floppy_mgr_print_config();
+	}
+	else if (strcmp(sub, "save") == 0)
+	{
+		if (require_mounted())
+		{
+			floppy_mgr_save_config();
+		}
+	}
+	else if (strcmp(sub, "reload") == 0)
+	{
+		if (require_mounted())
+		{
+			floppy_mgr_load_config();
+		}
+	}
+	else if (strcmp(sub, "type") == 0)
+	{
+		char const *const val = next_token(cursor);
+		if (val == NULL)
+		{
+			xputs("Usage: fdc type <auto|525|8>\n");
+		}
+		else if (strcmp(val, "auto") == 0)
+		{
+			floppy_mgr_set_cfg_type(-1);
+		}
+		else if ((strcmp(val, "525") == 0) || (strcmp(val, "5.25") == 0))
+		{
+			floppy_mgr_set_cfg_type(0);
+		}
+		else if (strcmp(val, "8") == 0)
+		{
+			floppy_mgr_set_cfg_type(1);
+		}
+		else
+		{
+			xputs("Usage: fdc type <auto|525|8>\n");
+		}
+	}
+	else if (strcmp(sub, "sides") == 0)
+	{
+		char const *const val = next_token(cursor);
+		if (val == NULL)
+		{
+			xputs("Usage: fdc sides <auto|1|2|ss|ds>\n");
+		}
+		else if (strcmp(val, "auto") == 0)
+		{
+			floppy_mgr_set_cfg_sides(0u);
+		}
+		else if ((strcmp(val, "1") == 0) || (strcmp(val, "ss") == 0))
+		{
+			floppy_mgr_set_cfg_sides(1u);
+		}
+		else if ((strcmp(val, "2") == 0) || (strcmp(val, "ds") == 0))
+		{
+			floppy_mgr_set_cfg_sides(2u);
+		}
+		else
+		{
+			xputs("Usage: fdc sides <auto|1|2|ss|ds>\n");
+		}
+	}
+	else if (strcmp(sub, "trace") == 0)
+	{
+		char const *const val = next_token(cursor);
+		if (val == NULL)
+		{
+			floppy_mgr_set_trace(!floppy_mgr_get_trace());
+		}
+		else if (strcmp(val, "on") == 0)
+		{
+			floppy_mgr_set_trace(true);
+		}
+		else if (strcmp(val, "off") == 0)
+		{
+			floppy_mgr_set_trace(false);
+		}
+		else
+		{
+			xputs("Usage: fdc trace [on|off]\n");
+		}
+	}
+	else if (strcmp(sub, "test") == 0)
+	{
+		cmd_fdc_test();
+	}
+	else if (strcmp(sub, "valid") == 0)
+	{
+		uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		write_u32(d0 | FLOPPY_DRV_MOUNTED | FLOPPY_DRV_VALID, FLOPPY_DRIVE0);
+		floppy_mgr_print_status();
+	}
+	else if (strcmp(sub, "clear") == 0)
+	{
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		floppy_mgr_print_status();
+	}
+	else if (strcmp(sub, "off") == 0)
+	{
+		floppy_mgr_unmount_all();
+		floppy_mgr_print_status();
+	}
+	else
+	{
+		xputs("Usage: fdc [status|mount|unmount|config|save|reload|"
+				"type|sides|trace|test|valid|clear|off]\n");
+	}
+}
+
 static void run_command(char *line)
 {
 	char *cursor = line;
@@ -695,9 +848,6 @@ static void run_command(char *line)
 	{
 		return;
 	}
-
-	char const *const arg1 = next_token(&cursor);
-	char const *const arg2 = next_token(&cursor);
 
 	if ((strcmp(cmd, "ls") == 0) || (strcmp(cmd, "l") == 0))
 	{
@@ -720,10 +870,13 @@ static void run_command(char *line)
 	}
 	else if (strcmp(cmd, "rm") == 0)
 	{
+		char const *const arg1 = next_token(&cursor);
 		cmd_rm(arg1);
 	}
 	else if (strcmp(cmd, "mv") == 0)
 	{
+		char const *const arg1 = next_token(&cursor);
+		char const *const arg2 = next_token(&cursor);
 		cmd_mv(arg1, arg2);
 	}
 	else if (strcmp(cmd, "bus") == 0)
@@ -732,7 +885,7 @@ static void run_command(char *line)
 	}
 	else if (strcmp(cmd, "fdc") == 0)
 	{
-		cmd_fdc(arg1);
+		cmd_fdc(&cursor);
 	}
 	else if ((strcmp(cmd, "help") == 0) || (strcmp(cmd, "?") == 0))
 	{
@@ -753,6 +906,7 @@ int main(void)
 {
 	bsp_init();
 	board_init();
+	floppy_mgr_init();
 	xdev_out(console_putc);
 
 	xputs("\nc1p_floppy firmware, built " __DATE__ " " __TIME__ "\n");
@@ -772,6 +926,9 @@ int main(void)
 	for (;;)
 	{
 		uint32_t const t = now_ticks();
+
+		/* poll floppy drive step/select/side events and load tracks */
+		floppy_mgr_poll(t);
 
 		/* card detect with debouncing */
 		bool const raw = board_card_present();

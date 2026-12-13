@@ -5,6 +5,8 @@ BSP ?= efinix/EfxSapphireSoc
 
 # Every source file is listed explicitly; add new ones here.
 SRCS = 	src/c1p_floppy.c \
+		src/floppy_mgr.c \
+		src/osi_disk.c \
 		src/sd_spi.c \
 		src/diskio.c \
 		src/ymodem.c \

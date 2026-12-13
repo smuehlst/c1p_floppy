@@ -1,0 +1,888 @@
+/*
+ * floppy_mgr: Floppy drive image manager, /c1p_floppy.cfg auto-mount config,
+ * and polled track loader for c1p_floppy_apb (read-only phase).
+ */
+#include "floppy_mgr.h"
+
+#include <stddef.h>
+#include <string.h>
+
+#include "bsp.h"
+#include "io.h"
+
+#include "xprintf.h"
+
+#include "floppy_regs.h"
+#include "osi_disk.h"
+
+#define TICKS_PER_MS            (SYSTEM_CLINT_HZ / 1000u)
+#define SEEK_DEBOUNCE_MS        2u
+#define SEEK_DEBOUNCE_TICKS     (SEEK_DEBOUNCE_MS * TICKS_PER_MS)
+#define MAX_LOAD_RETRIES        8u
+#define CFG_BUF_SIZE            512u
+
+typedef struct
+{
+	bool mounted;
+	char path[FLOPPY_NAME_MAX];
+	FIL file;
+	osi_geom_t geom;
+	uint32_t tracks_loaded;
+} floppy_slot_t;
+
+typedef struct
+{
+	floppy_slot_t drives[FLOPPY_NUM_DRIVES];
+	int8_t cfg_8inch;       /* -1 = auto, 0 = 5.25", 1 = 8" */
+	uint8_t cfg_sides;      /*  0 = auto, 1 = SS, 2 = DS */
+	bool ctrl_8inch;
+	bool ctrl_ds;
+	uint32_t track_len;
+	int8_t loaded_drive;    /* -1 = none, 0 or 1 */
+	uint8_t loaded_track;
+	uint8_t loaded_side;
+	bool seek_pending;
+	uint32_t seek_event_at;
+	bool load_failed;
+	bool trace;
+} floppy_mgr_t;
+
+static floppy_mgr_t mgr;
+
+static char const *const fresult_names[] =
+{ "FR_OK", "FR_DISK_ERR", "FR_INT_ERR", "FR_NOT_READY", "FR_NO_FILE",
+		"FR_NO_PATH", "FR_INVALID_NAME", "FR_DENIED", "FR_EXIST",
+		"FR_INVALID_OBJECT", "FR_WRITE_PROTECTED", "FR_INVALID_DRIVE",
+		"FR_NOT_ENABLED", "FR_NO_FILESYSTEM", "FR_MKFS_ABORTED", "FR_TIMEOUT",
+		"FR_LOCKED", "FR_NOT_ENOUGH_CORE", "FR_TOO_MANY_OPEN_FILES",
+		"FR_INVALID_PARAMETER" };
+
+char const *floppy_fresult_str(FRESULT const res)
+{
+	if ((unsigned) res < sizeof fresult_names / sizeof fresult_names[0])
+	{
+		return fresult_names[res];
+	}
+	return "FR_?";
+}
+
+static uint32_t now_ticks(void)
+{
+	return clint_getTimeLow(BSP_CLINT);
+}
+
+static uint32_t drive_reg_addr(uint8_t const drv_idx)
+{
+	return (drv_idx == 0u) ? FLOPPY_DRIVE0 : FLOPPY_DRIVE1;
+}
+
+static char ascii_lower(char const c)
+{
+	if ((c >= 'A') && (c <= 'Z'))
+	{
+		return (char) (c + ('a' - 'A'));
+	}
+	return c;
+}
+
+static bool streq_ci(char const *a, char const *b)
+{
+	while ((*a != '\0') && (*b != '\0'))
+	{
+		if (ascii_lower(*a) != ascii_lower(*b))
+		{
+			return false;
+		}
+		a++;
+		b++;
+	}
+	return (*a == '\0') && (*b == '\0');
+}
+
+static char const *strip_leading_slash(char const *const path)
+{
+	if ((path != NULL) && (path[0] == '/'))
+	{
+		return path + 1;
+	}
+	return path;
+}
+
+static char const *ds_layout_str(osi_ds_layout_t const layout)
+{
+	if (layout == OSI_DS_CYL_INTERLEAVED)
+	{
+		return "cyl-int";
+	}
+	if (layout == OSI_DS_SIDE_SEQ)
+	{
+		return "side-seq";
+	}
+	return "ss";
+}
+
+static char const *cfg_type_str(int8_t const hint_8inch)
+{
+	if (hint_8inch == 0)
+	{
+		return "525";
+	}
+	if (hint_8inch == 1)
+	{
+		return "8";
+	}
+	return "auto";
+}
+
+static char const *cfg_sides_str(uint8_t const hint_sides)
+{
+	if (hint_sides == 1u)
+	{
+		return "1";
+	}
+	if (hint_sides == 2u)
+	{
+		return "2";
+	}
+	return "auto";
+}
+
+static bool fatfs_read_at(void *const ctx, uint32_t const offset,
+		uint8_t *const buf, size_t const len)
+{
+	FIL *const fp = (FIL *) ctx;
+	if (f_lseek(fp, offset) != FR_OK)
+	{
+		return false;
+	}
+	UINT br = 0u;
+	FRESULT const res = f_read(fp, buf, (UINT) len, &br);
+	return (res == FR_OK) && (br == (UINT) len);
+}
+
+static void apb_write_word(void *const ctx, uint32_t const word)
+{
+	(void) ctx;
+	write_u32(word, FLOPPY_BUFDATA);
+}
+
+static void apply_ctrl_regs(bool const enable)
+{
+	uint32_t ctrl = 0u;
+	if (enable)
+	{
+		ctrl |= FLOPPY_CTRL_EN;
+	}
+	if (mgr.ctrl_8inch)
+	{
+		ctrl |= FLOPPY_CTRL_8INCH;
+	}
+	if (mgr.ctrl_ds)
+	{
+		ctrl |= FLOPPY_CTRL_DS;
+	}
+	write_u32(mgr.track_len, FLOPPY_TRACKLEN);
+	write_u32(ctrl, FLOPPY_CTRL);
+}
+
+static void update_ctrl_for_drive(floppy_slot_t const *const slot)
+{
+	bool const want_8inch = slot->geom.is_8inch;
+	uint32_t const want_len = slot->geom.bit_track_len;
+	bool const want_ds = (mgr.cfg_sides == 2u)
+			|| (mgr.drives[0].mounted && (mgr.drives[0].geom.sides > 1u))
+			|| (mgr.drives[1].mounted && (mgr.drives[1].geom.sides > 1u));
+
+	if ((want_8inch != mgr.ctrl_8inch) || (want_ds != mgr.ctrl_ds)
+			|| (want_len != mgr.track_len))
+	{
+		mgr.ctrl_8inch = want_8inch;
+		mgr.ctrl_ds = want_ds;
+		mgr.track_len = want_len;
+		apply_ctrl_regs(true);
+	}
+}
+
+static bool stream_track_to_bram(floppy_slot_t *const slot, uint8_t const track,
+		uint8_t const side, osi_encode_stats_t *const stats_out)
+{
+	write_u32(0u, FLOPPY_BUFADDR);
+
+	if ((track >= slot->geom.tracks) || (side >= slot->geom.sides))
+	{
+		osi_disk_encode_track(&slot->geom, track, NULL, NULL, 0u,
+				apb_write_word, NULL, stats_out);
+		return true;
+	}
+
+	uint32_t const offset = osi_disk_track_offset(&slot->geom, track, side);
+	bool const ok = osi_disk_encode_track(&slot->geom, track, fatfs_read_at,
+			&slot->file, offset, apb_write_word, NULL, stats_out);
+	if (!ok)
+	{
+		xprintf("[fdc] SD read error: '%s' trk=%u side=%u\n", slot->path,
+				(unsigned) track, (unsigned) side);
+	}
+	return ok;
+}
+
+static void load_active_track(void)
+{
+	for (uint32_t attempt = 0u; attempt < MAX_LOAD_RETRIES; attempt++)
+	{
+		uint32_t const st0 = read_u32(FLOPPY_STATUS);
+		uint8_t const drv_idx = ((st0 & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
+		uint8_t const side = ((st0 & FLOPPY_ST_CUR_SIDE) != 0u) ? 1u : 0u;
+		floppy_slot_t *const slot = &mgr.drives[drv_idx];
+		if (!slot->mounted)
+		{
+			return;
+		}
+
+		uint32_t const drv_reg0 = read_u32(drive_reg_addr(drv_idx));
+		uint8_t const track = (uint8_t) ((drv_reg0 >> FLOPPY_DRV_TRACK_SHIFT)
+				& FLOPPY_DRV_TRACK_MASK);
+
+		/* Clear nav events BEFORE reading SD so any mid-load step is caught */
+		write_u32(FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE | FLOPPY_EV_SIDE,
+				FLOPPY_STATUS);
+
+		update_ctrl_for_drive(slot);
+
+		/* Keep TRACK_VALID clear while refilling BRAM (drive sends idle '1') */
+		write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+
+		osi_encode_stats_t estats;
+		bool const ok = stream_track_to_bram(slot, track, side, &estats);
+		if (!ok)
+		{
+			mgr.load_failed = true;
+			return;
+		}
+
+		/* Verify head/drive/side did not move while reading from microSD */
+		uint32_t const st1 = read_u32(FLOPPY_STATUS);
+		uint8_t const drv1 = ((st1 & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
+		uint8_t const side1 = ((st1 & FLOPPY_ST_CUR_SIDE) != 0u) ? 1u : 0u;
+		uint32_t const drv_reg1 = read_u32(drive_reg_addr(drv1));
+		uint8_t const track1 = (uint8_t) ((drv_reg1 >> FLOPPY_DRV_TRACK_SHIFT)
+				& FLOPPY_DRV_TRACK_MASK);
+
+		if (((st1 & (FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE | FLOPPY_EV_SIDE)) != 0u)
+				|| (drv1 != drv_idx) || (side1 != side) || (track1 != track))
+		{
+			continue;
+		}
+
+		write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP | FLOPPY_DRV_VALID,
+				drive_reg_addr(drv_idx));
+		mgr.loaded_drive = (int8_t) drv_idx;
+		mgr.loaded_track = track;
+		mgr.loaded_side = side;
+		mgr.load_failed = false;
+		slot->tracks_loaded++;
+
+		if (mgr.trace)
+		{
+			xprintf("[fdc] d%u t%u s%u: kind=%u sec=%u bytes=%u%s\n",
+					(unsigned) drv_idx, (unsigned) track, (unsigned) side,
+					(unsigned) estats.kind, (unsigned) estats.sectors,
+					(unsigned) estats.bytes_encoded,
+					estats.truncated ? " TRUNC" : "");
+		}
+		return;
+	}
+
+	/* Still stepping rapidly: yield to main loop and retry shortly */
+	mgr.seek_pending = true;
+	mgr.seek_event_at = now_ticks();
+}
+
+void floppy_mgr_init(void)
+{
+	memset(&mgr, 0, sizeof mgr);
+	mgr.cfg_8inch = -1;
+	mgr.cfg_sides = 0u;
+	mgr.track_len = FLOPPY_TRACKLEN_525;
+	mgr.loaded_drive = -1;
+
+	write_u32(0u, FLOPPY_CTRL);
+	write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+	write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE1);
+	write_u32(FLOPPY_TRACKLEN_525, FLOPPY_TRACKLEN);
+	write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+}
+
+bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
+		int8_t const hint_8inch, uint8_t const hint_sides)
+{
+	if ((drv_idx >= FLOPPY_NUM_DRIVES) || (filename == NULL))
+	{
+		return false;
+	}
+
+	char const *const clean = strip_leading_slash(filename);
+	size_t const len = strlen(clean);
+	if ((len == 0u) || (len >= FLOPPY_NAME_MAX))
+	{
+		xputs("Image filename empty or too long\n");
+		return false;
+	}
+
+	floppy_slot_t *const slot = &mgr.drives[drv_idx];
+
+	/* Close any previously mounted image in this slot first */
+	if (slot->mounted)
+	{
+		floppy_mgr_unmount(drv_idx);
+	}
+
+	FRESULT const res = f_open(&slot->file, clean, FA_READ);
+	if (res != FR_OK)
+	{
+		xprintf("DRIVE%u: cannot open '%s': %s\n", (unsigned) drv_idx, clean,
+				floppy_fresult_str(res));
+		return false;
+	}
+
+	uint32_t const fsize = (uint32_t) f_size(&slot->file);
+	int8_t const eff_8inch = (hint_8inch >= 0) ? hint_8inch : mgr.cfg_8inch;
+	uint8_t const eff_sides = (hint_sides != 0u) ? hint_sides : mgr.cfg_sides;
+
+	osi_geom_t geom;
+	if (!osi_disk_detect_geom(clean, fsize, fatfs_read_at, &slot->file,
+			eff_8inch, eff_sides, &geom))
+	{
+		f_close(&slot->file);
+		xprintf("DRIVE%u: unrecognized OSI image '%s' (%lu bytes)\n",
+				(unsigned) drv_idx, clean, (unsigned long) fsize);
+		return false;
+	}
+
+	memcpy(slot->path, clean, len + 1u);
+	slot->geom = geom;
+	slot->mounted = true;
+	slot->tracks_loaded = 0u;
+
+	uint8_t const other = (drv_idx == 0u) ? 1u : 0u;
+	if (mgr.drives[other].mounted
+			&& (mgr.drives[other].geom.is_8inch != geom.is_8inch))
+	{
+		xputs("Note: drive0 and drive1 differ in 5.25\"/8\" speed; "
+				"bus clock follows active drive\n");
+	}
+
+	/* Configure controller & mark drive mounted (write-protected) */
+	mgr.ctrl_ds = (mgr.cfg_sides == 2u)
+			|| (mgr.drives[0].mounted && (mgr.drives[0].geom.sides > 1u))
+			|| (mgr.drives[1].mounted && (mgr.drives[1].geom.sides > 1u));
+	if (!mgr.drives[other].mounted)
+	{
+		mgr.ctrl_8inch = geom.is_8inch;
+		mgr.track_len = geom.bit_track_len;
+	}
+
+	write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+	apply_ctrl_regs(true);
+
+	xprintf("DRIVE%u: mounted '%s' (%s %s, %u trk, %u B/trk%s%s)\n",
+			(unsigned) drv_idx, slot->path, geom.is_8inch ? "8\"" : "5.25\"",
+			(geom.sides > 1u) ? "DS" : "SS", (unsigned) geom.tracks,
+			(unsigned) geom.raw_track_bytes,
+			(geom.sides > 1u) ? ", " : "",
+			(geom.sides > 1u) ? ds_layout_str(geom.ds_layout) : "");
+
+	/* Preload active track immediately if this drive is currently selected */
+	uint32_t const st = read_u32(FLOPPY_STATUS);
+	uint8_t const cur_drv = ((st & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
+	if (cur_drv == drv_idx)
+	{
+		mgr.seek_pending = false;
+		mgr.load_failed = false;
+		load_active_track();
+	}
+	return true;
+}
+
+void floppy_mgr_unmount(uint8_t const drv_idx)
+{
+	if (drv_idx >= FLOPPY_NUM_DRIVES)
+	{
+		return;
+	}
+
+	floppy_slot_t *const slot = &mgr.drives[drv_idx];
+	if (slot->mounted)
+	{
+		f_close(&slot->file);
+		slot->mounted = false;
+		slot->path[0] = '\0';
+		slot->tracks_loaded = 0u;
+	}
+
+	write_u32(FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+	if (mgr.loaded_drive == (int8_t) drv_idx)
+	{
+		mgr.loaded_drive = -1;
+	}
+
+	bool const any_mounted = mgr.drives[0].mounted || mgr.drives[1].mounted;
+	mgr.ctrl_ds = (mgr.cfg_sides == 2u)
+			|| (mgr.drives[0].mounted && (mgr.drives[0].geom.sides > 1u))
+			|| (mgr.drives[1].mounted && (mgr.drives[1].geom.sides > 1u));
+	if (!any_mounted)
+	{
+		mgr.seek_pending = false;
+		mgr.load_failed = false;
+		write_u32(0u, FLOPPY_CTRL);
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+	}
+	else
+	{
+		uint8_t const other = (drv_idx == 0u) ? 1u : 0u;
+		mgr.ctrl_8inch = mgr.drives[other].geom.is_8inch;
+		mgr.track_len = mgr.drives[other].geom.bit_track_len;
+		apply_ctrl_regs(true);
+	}
+}
+
+void floppy_mgr_unmount_all(void)
+{
+	for (uint8_t i = 0u; i < FLOPPY_NUM_DRIVES; i++)
+	{
+		if (mgr.drives[i].mounted)
+		{
+			f_close(&mgr.drives[i].file);
+			mgr.drives[i].mounted = false;
+			mgr.drives[i].path[0] = '\0';
+			mgr.drives[i].tracks_loaded = 0u;
+		}
+		write_u32(FLOPPY_DRV_WP, drive_reg_addr(i));
+	}
+	mgr.loaded_drive = -1;
+	mgr.seek_pending = false;
+	mgr.load_failed = false;
+	write_u32(0u, FLOPPY_CTRL);
+	write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+}
+
+/* ---- /c1p_floppy.cfg parser & writer -------------------------------------- */
+
+static char *trim_ws(char *s)
+{
+	while ((*s == ' ') || (*s == '\t'))
+	{
+		s++;
+	}
+	size_t len = strlen(s);
+	while ((len > 0u) && ((s[len - 1u] == ' ') || (s[len - 1u] == '\t')
+			|| (s[len - 1u] == '\r') || (s[len - 1u] == '\n')))
+	{
+		len--;
+		s[len] = '\0';
+	}
+	return s;
+}
+
+static bool parse_type_value(char const *const val, int8_t *const out)
+{
+	if (streq_ci(val, "auto"))
+	{
+		*out = -1;
+		return true;
+	}
+	if (streq_ci(val, "525") || streq_ci(val, "5.25"))
+	{
+		*out = 0;
+		return true;
+	}
+	if (streq_ci(val, "8") || streq_ci(val, "8inch"))
+	{
+		*out = 1;
+		return true;
+	}
+	return false;
+}
+
+static bool parse_sides_value(char const *const val, uint8_t *const out)
+{
+	if (streq_ci(val, "auto"))
+	{
+		*out = 0u;
+		return true;
+	}
+	if (streq_ci(val, "1") || streq_ci(val, "ss"))
+	{
+		*out = 1u;
+		return true;
+	}
+	if (streq_ci(val, "2") || streq_ci(val, "ds"))
+	{
+		*out = 2u;
+		return true;
+	}
+	return false;
+}
+
+void floppy_mgr_load_config(void)
+{
+	floppy_mgr_unmount_all();
+	mgr.cfg_8inch = -1;
+	mgr.cfg_sides = 0u;
+
+	FIL cfg_file;
+	FRESULT const res = f_open(&cfg_file, FLOPPY_CFG_PATH, FA_READ);
+	if (res == FR_NO_FILE)
+	{
+		xputs("No " FLOPPY_CFG_PATH " (no disk images auto-mounted)\n");
+		return;
+	}
+	if (res != FR_OK)
+	{
+		xprintf("Cannot open %s: %s\n", FLOPPY_CFG_PATH,
+				floppy_fresult_str(res));
+		return;
+	}
+
+	char buf[CFG_BUF_SIZE];
+	UINT br = 0u;
+	FRESULT const rres = f_read(&cfg_file, buf, sizeof buf - 1u, &br);
+	f_close(&cfg_file);
+	if (rres != FR_OK)
+	{
+		xprintf("Read error on %s: %s\n", FLOPPY_CFG_PATH,
+				floppy_fresult_str(rres));
+		return;
+	}
+	buf[br] = '\0';
+
+	char d0_name[FLOPPY_NAME_MAX];
+	char d1_name[FLOPPY_NAME_MAX];
+	d0_name[0] = '\0';
+	d1_name[0] = '\0';
+
+	char *p = buf;
+	while (*p != '\0')
+	{
+		char *const line = p;
+		while ((*p != '\0') && (*p != '\n'))
+		{
+			p++;
+		}
+		if (*p == '\n')
+		{
+			*p = '\0';
+			p++;
+		}
+
+		/* Strip '#' or ';' comments */
+		char *scan = line;
+		while (*scan != '\0')
+		{
+			if ((*scan == '#') || (*scan == ';'))
+			{
+				*scan = '\0';
+				break;
+			}
+			scan++;
+		}
+
+		char *const trimmed = trim_ws(line);
+		if (*trimmed == '\0')
+		{
+			continue;
+		}
+
+		char *const eq = strchr(trimmed, '=');
+		if (eq == NULL)
+		{
+			continue;
+		}
+		*eq = '\0';
+		char const *const key = trim_ws(trimmed);
+		char const *const val = trim_ws(eq + 1);
+
+		if (streq_ci(key, "drive0"))
+		{
+			size_t const vlen = strlen(val);
+			if (vlen < sizeof d0_name)
+			{
+				memcpy(d0_name, val, vlen + 1u);
+			}
+		}
+		else if (streq_ci(key, "drive1"))
+		{
+			size_t const vlen = strlen(val);
+			if (vlen < sizeof d1_name)
+			{
+				memcpy(d1_name, val, vlen + 1u);
+			}
+		}
+		else if (streq_ci(key, "type"))
+		{
+			int8_t v = -1;
+			if (parse_type_value(val, &v))
+			{
+				mgr.cfg_8inch = v;
+			}
+		}
+		else if (streq_ci(key, "sides"))
+		{
+			uint8_t v = 0u;
+			if (parse_sides_value(val, &v))
+			{
+				mgr.cfg_sides = v;
+			}
+		}
+	}
+
+	xprintf("Loaded %s (type=%s, sides=%s)\n", FLOPPY_CFG_PATH,
+			cfg_type_str(mgr.cfg_8inch), cfg_sides_str(mgr.cfg_sides));
+	if (d0_name[0] != '\0')
+	{
+		floppy_mgr_mount(0u, d0_name, -1, 0u);
+	}
+	if (d1_name[0] != '\0')
+	{
+		floppy_mgr_mount(1u, d1_name, -1, 0u);
+	}
+}
+
+static bool append_str(char *const dst, size_t const cap, size_t *const pos,
+		char const *const src)
+{
+	size_t const slen = strlen(src);
+	if ((*pos + slen) >= cap)
+	{
+		return false;
+	}
+	memcpy(dst + *pos, src, slen);
+	*pos += slen;
+	dst[*pos] = '\0';
+	return true;
+}
+
+bool floppy_mgr_save_config(void)
+{
+	char buf[CFG_BUF_SIZE];
+	size_t pos = 0u;
+	buf[0] = '\0';
+
+	append_str(buf, sizeof buf, &pos,
+			"# c1p_floppy auto-mount configuration\n");
+
+	if (mgr.drives[0].mounted)
+	{
+		append_str(buf, sizeof buf, &pos, "drive0=");
+		append_str(buf, sizeof buf, &pos, mgr.drives[0].path);
+		append_str(buf, sizeof buf, &pos, "\n");
+	}
+	else
+	{
+		append_str(buf, sizeof buf, &pos, "#drive0=\n");
+	}
+
+	if (mgr.drives[1].mounted)
+	{
+		append_str(buf, sizeof buf, &pos, "drive1=");
+		append_str(buf, sizeof buf, &pos, mgr.drives[1].path);
+		append_str(buf, sizeof buf, &pos, "\n");
+	}
+	else
+	{
+		append_str(buf, sizeof buf, &pos, "#drive1=\n");
+	}
+
+	append_str(buf, sizeof buf, &pos, "type=");
+	append_str(buf, sizeof buf, &pos, cfg_type_str(mgr.cfg_8inch));
+	append_str(buf, sizeof buf, &pos, "\nsides=");
+	append_str(buf, sizeof buf, &pos, cfg_sides_str(mgr.cfg_sides));
+	append_str(buf, sizeof buf, &pos, "\n");
+
+	FIL cfg_file;
+	FRESULT res = f_open(&cfg_file, FLOPPY_CFG_PATH,
+			FA_CREATE_ALWAYS | FA_WRITE);
+	if (res != FR_OK)
+	{
+		xprintf("Cannot create %s: %s\n", FLOPPY_CFG_PATH,
+				floppy_fresult_str(res));
+		return false;
+	}
+
+	UINT bw = 0u;
+	res = f_write(&cfg_file, buf, (UINT) pos, &bw);
+	FRESULT const cres = f_close(&cfg_file);
+	if ((res != FR_OK) || (bw != (UINT) pos) || (cres != FR_OK))
+	{
+		xprintf("Write failed on %s: %s\n", FLOPPY_CFG_PATH,
+				floppy_fresult_str((res != FR_OK) ? res : cres));
+		return false;
+	}
+
+	xprintf("Saved %s (%u bytes)\n", FLOPPY_CFG_PATH, (unsigned) bw);
+	return true;
+}
+
+void floppy_mgr_print_config(void)
+{
+	xprintf("Config (%s):\n", FLOPPY_CFG_PATH);
+	xprintf("  drive0 = %s\n",
+			mgr.drives[0].mounted ? mgr.drives[0].path : "(none)");
+	xprintf("  drive1 = %s\n",
+			mgr.drives[1].mounted ? mgr.drives[1].path : "(none)");
+	xprintf("  type   = %s\n", cfg_type_str(mgr.cfg_8inch));
+	xprintf("  sides  = %s\n", cfg_sides_str(mgr.cfg_sides));
+}
+
+void floppy_mgr_set_cfg_type(int8_t const hint_8inch)
+{
+	mgr.cfg_8inch = hint_8inch;
+	xprintf("Config type = %s (remount or 'fdc save' to persist)\n",
+			cfg_type_str(mgr.cfg_8inch));
+}
+
+void floppy_mgr_set_cfg_sides(uint8_t const hint_sides)
+{
+	mgr.cfg_sides = hint_sides;
+	xprintf("Config sides = %s (remount or 'fdc save' to persist)\n",
+			cfg_sides_str(mgr.cfg_sides));
+}
+
+void floppy_mgr_set_trace(bool const enable)
+{
+	mgr.trace = enable;
+	xprintf("FDC track trace: %s\n", mgr.trace ? "on" : "off");
+}
+
+bool floppy_mgr_get_trace(void)
+{
+	return mgr.trace;
+}
+
+bool floppy_mgr_is_file_mounted(char const *const filename)
+{
+	char const *const clean = strip_leading_slash(filename);
+	if (clean == NULL)
+	{
+		return false;
+	}
+	for (uint8_t i = 0u; i < FLOPPY_NUM_DRIVES; i++)
+	{
+		if (mgr.drives[i].mounted && streq_ci(mgr.drives[i].path, clean))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+static void print_drive_reg(uint8_t const idx, uint32_t const reg)
+{
+	uint32_t const trk = (reg >> FLOPPY_DRV_TRACK_SHIFT)
+			& FLOPPY_DRV_TRACK_MASK;
+	floppy_slot_t const *const slot = &mgr.drives[idx];
+
+	xprintf("DRIVE%u:  trk=%2lu side=%lu mnt=%lu wp=%lu valid=%lu flt=%lu"
+			"  (0x%08lX)\n", (unsigned) idx, trk,
+			(reg & FLOPPY_DRV_SIDE) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_MOUNTED) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_WP) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_VALID) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_FAULT) != 0u ? 1ul : 0ul, reg);
+
+	if (slot->mounted)
+	{
+		xprintf("         image='%s' (%s %s, %u trk, %u B/trk, loads=%lu)\n",
+				slot->path, slot->geom.is_8inch ? "8\"" : "5.25\"",
+				(slot->geom.sides > 1u) ? "DS" : "SS",
+				(unsigned) slot->geom.tracks,
+				(unsigned) slot->geom.raw_track_bytes,
+				(unsigned long) slot->tracks_loaded);
+	}
+}
+
+void floppy_mgr_print_status(void)
+{
+	uint32_t const ctrl = read_u32(FLOPPY_CTRL);
+	uint32_t const st = read_u32(FLOPPY_STATUS);
+	uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
+	uint32_t const d1 = read_u32(FLOPPY_DRIVE1);
+	uint32_t const tlen = read_u32(FLOPPY_TRACKLEN);
+	uint32_t const bitpos = (st >> FLOPPY_ST_BITPOS_SHIFT)
+			& FLOPPY_ST_BITPOS_MASK;
+
+	xprintf("CTRL:    en=%lu %s %s  (0x%08lX)\n",
+			(ctrl & FLOPPY_CTRL_EN) != 0u ? 1ul : 0ul,
+			(ctrl & FLOPPY_CTRL_8INCH) != 0u ? "8\"" : "5.25\"",
+			(ctrl & FLOPPY_CTRL_DS) != 0u ? "DS" : "SS", ctrl);
+	xprintf("STATUS:  ev=[%c%c%c%c] drv=%lu side=%lu den=%lu hd=%lu wr=%lu"
+			" idx=%lu val=%lu bus=%lu pos=%lu\n",
+			(st & FLOPPY_EV_TRACK) != 0u ? 'T' : '-',
+			(st & FLOPPY_EV_DRIVE) != 0u ? 'D' : '-',
+			(st & FLOPPY_EV_SIDE) != 0u ? 'S' : '-',
+			(st & FLOPPY_EV_WRITTEN) != 0u ? 'W' : '-',
+			(st & FLOPPY_ST_CUR_DRIVE) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_CUR_SIDE) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_DRIVE_EN) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_HEAD_LOAD) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_WRITE_EN) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_INDEX) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_TRACK_VALID) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_BUS_ACTIVE) != 0u ? 1ul : 0ul, bitpos);
+	print_drive_reg(0u, d0);
+	print_drive_reg(1u, d1);
+	xprintf("TRKLEN:  %lu bits  BUF: ", tlen);
+	if (mgr.loaded_drive >= 0)
+	{
+		xprintf("d%d t%u s%u\n", (int) mgr.loaded_drive,
+				(unsigned) mgr.loaded_track, (unsigned) mgr.loaded_side);
+	}
+	else
+	{
+		xputs("(none)\n");
+	}
+}
+
+void floppy_mgr_poll(uint32_t const now)
+{
+	if ((!mgr.drives[0].mounted && !mgr.drives[1].mounted)
+			|| ((read_u32(FLOPPY_CTRL) & FLOPPY_CTRL_EN) == 0u))
+	{
+		return;
+	}
+
+	uint32_t const st = read_u32(FLOPPY_STATUS);
+	uint32_t const nav_ev = st
+			& (FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE | FLOPPY_EV_SIDE);
+	if (nav_ev != 0u)
+	{
+		write_u32(nav_ev, FLOPPY_STATUS);
+		mgr.seek_pending = true;
+		mgr.seek_event_at = now;
+		mgr.load_failed = false;
+		return;
+	}
+
+	uint8_t const cur_drv = ((st & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
+	if (!mgr.drives[cur_drv].mounted)
+	{
+		mgr.seek_pending = false;
+		mgr.load_failed = false;
+		return;
+	}
+
+	uint32_t const drv_reg = read_u32(drive_reg_addr(cur_drv));
+	bool const hw_valid = (drv_reg & FLOPPY_DRV_VALID) != 0u;
+	if ((!mgr.seek_pending && hw_valid) || mgr.load_failed)
+	{
+		return;
+	}
+
+	if (mgr.seek_pending && ((now - mgr.seek_event_at) < SEEK_DEBOUNCE_TICKS))
+	{
+		return;
+	}
+
+	mgr.seek_pending = false;
+	load_active_track();
+}
