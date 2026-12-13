@@ -4,7 +4,7 @@
  * Based on embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/linker/default.ld.
  * efx_soc 4.0.1 (Efinity 2026.2) only offers power-of-two LDSize values in the
  * IP Manager (32K / 64K) and caps 48 KB OCR at 32K with a 16K default stack.
- * Keeping this script in the project restores the full 48K RAM and 6 KB stack
+ * Keeping this script in the project restores the full 48K RAM and 4 KB stack
  * and prevents IP regeneration from overwriting it.
  */
 
@@ -24,7 +24,7 @@ PHDRS
 
 SECTIONS
 {
-  __stack_size = DEFINED(__stack_size) ? __stack_size : 6144;
+  __stack_size = DEFINED(__stack_size) ? __stack_size : 4096;
 
   .init           :
   {

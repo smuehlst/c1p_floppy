@@ -41,7 +41,7 @@ include ${STANDALONE}/common/bsp.mk
 include ${STANDALONE}/common/riscv64-unknown-elf.mk
 include ${STANDALONE}/common/standalone.mk
 
-# Project-local linker script (48K RAM, 6 KB stack; efx_soc 4.0.1 caps 48K OCR at 32K).
+# Project-local linker script (48K RAM, 4 KB stack; efx_soc 4.0.1 caps 48K OCR at 32K).
 LDSCRIPT = c1p_floppy.ld
 
 # Header dependencies from the .d files (see -MMD above). Objects also depend on
