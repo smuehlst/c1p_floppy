@@ -6,7 +6,7 @@
  *   LED2 is on while a microSD card is mounted.
  * - Watches the microSD card detect; on insertion it initializes the card,
  *   mounts it with FatFs and lists the root directory.
- * - Console commands: ls (l), mount, rx, rm, mv, bus, help (?).
+ * - Console commands: ls (l), mount, rx, rm, mv, bus, fdc, help (?).
  */
 #include <stdbool.h>
 #include <stddef.h>
@@ -21,6 +21,7 @@
 #include "xprintf.h"
 
 #include "board.h"
+#include "floppy_regs.h"
 #include "sd_spi.h"
 #include "ymodem.h"
 
@@ -30,13 +31,6 @@
 #define BUS_SAMPLE_MS    100u
 #define CMD_BUF_SIZE     96u
 #define NAME_BUF_SIZE    64u
-
-#define BUS_MON_BASE     IO_APB_SLAVE_0_INPUT
-#define BUS_MON_LIVE     (BUS_MON_BASE + 0x00u)
-#define BUS_MON_LAST     (BUS_MON_BASE + 0x04u)
-#define BUS_MON_COUNT    (BUS_MON_BASE + 0x08u)
-#define BUS_MON_LAST_IO  (BUS_MON_BASE + 0x10u)
-#define BUS_MON_IO_COUNT (BUS_MON_BASE + 0x14u)
 
 static FATFS fs;
 static bool mounted;
@@ -78,6 +72,7 @@ static void print_help(void)
 			"  rm <file>       delete a file (prompts for confirmation)\n"
 			"  mv <old> <new>  rename a file\n"
 			"  bus             show C1P bus monitor (LIVE, LAST, COUNT, $C0xx)\n"
+			"  fdc [test|valid|clear|off]  floppy drive status / test track\n"
 			"  help (?)        show this help\n");
 }
 
@@ -497,6 +492,175 @@ static void cmd_bus(void)
 	xprintf("IO_CNT:  %lu\n", io_count);
 }
 
+static uint8_t even_parity(uint8_t const b)
+{
+	uint8_t p = b ^ (uint8_t) (b >> 4);
+	p ^= (uint8_t) (p >> 2);
+	p ^= (uint8_t) (p >> 1);
+	return p & 1u;
+}
+
+typedef struct
+{
+	uint32_t word;
+	uint32_t bit;
+	uint32_t words_written;
+} bit_writer_t;
+
+static void bw_push_bit(bit_writer_t *const bw, uint32_t const val)
+{
+	if (val != 0u)
+	{
+		bw->word |= (1u << bw->bit);
+	}
+	bw->bit++;
+	if (bw->bit == 32u)
+	{
+		write_u32(bw->word, FLOPPY_BUFDATA);
+		bw->word = 0u;
+		bw->bit = 0u;
+		bw->words_written++;
+	}
+}
+
+static void bw_push_byte_8e1(bit_writer_t *const bw, uint8_t const byte)
+{
+	bw_push_bit(bw, 0u); /* start bit */
+	for (uint32_t i = 0u; i < 8u; i++)
+	{
+		bw_push_bit(bw, ((uint32_t) byte >> i) & 1u);
+	}
+	bw_push_bit(bw, even_parity(byte));
+	bw_push_bit(bw, 1u); /* stop bit */
+}
+
+static void print_drive_reg(uint32_t const idx, uint32_t const reg)
+{
+	uint32_t const trk = (reg >> FLOPPY_DRV_TRACK_SHIFT)
+			& FLOPPY_DRV_TRACK_MASK;
+	xprintf("DRIVE%lu:  trk=%2lu side=%lu mnt=%lu wp=%lu valid=%lu flt=%lu"
+			"  (0x%08lX)\n", idx, trk,
+			(reg & FLOPPY_DRV_SIDE) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_MOUNTED) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_WP) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_VALID) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_DRV_FAULT) != 0u ? 1ul : 0ul, reg);
+}
+
+static void cmd_fdc_status(void)
+{
+	uint32_t const ctrl = read_u32(FLOPPY_CTRL);
+	uint32_t const st = read_u32(FLOPPY_STATUS);
+	uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
+	uint32_t const d1 = read_u32(FLOPPY_DRIVE1);
+	uint32_t const tlen = read_u32(FLOPPY_TRACKLEN);
+	uint32_t const bitpos = (st >> FLOPPY_ST_BITPOS_SHIFT)
+			& FLOPPY_ST_BITPOS_MASK;
+
+	xprintf("CTRL:    en=%lu %s %s  (0x%08lX)\n",
+			(ctrl & FLOPPY_CTRL_EN) != 0u ? 1ul : 0ul,
+			(ctrl & FLOPPY_CTRL_8INCH) != 0u ? "8\"" : "5.25\"",
+			(ctrl & FLOPPY_CTRL_DS) != 0u ? "DS" : "SS", ctrl);
+	xprintf("STATUS:  ev=[%c%c%c%c] drv=%lu side=%lu den=%lu hd=%lu wr=%lu"
+			" idx=%lu val=%lu bus=%lu pos=%lu\n",
+			(st & FLOPPY_EV_TRACK) != 0u ? 'T' : '-',
+			(st & FLOPPY_EV_DRIVE) != 0u ? 'D' : '-',
+			(st & FLOPPY_EV_SIDE) != 0u ? 'S' : '-',
+			(st & FLOPPY_EV_WRITTEN) != 0u ? 'W' : '-',
+			(st & FLOPPY_ST_CUR_DRIVE) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_CUR_SIDE) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_DRIVE_EN) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_HEAD_LOAD) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_WRITE_EN) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_INDEX) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_TRACK_VALID) != 0u ? 1ul : 0ul,
+			(st & FLOPPY_ST_BUS_ACTIVE) != 0u ? 1ul : 0ul, bitpos);
+	print_drive_reg(0u, d0);
+	print_drive_reg(1u, d1);
+	xprintf("TRKLEN:  %lu bits\n", tlen);
+}
+
+static void cmd_fdc_test(void)
+{
+	/* Disable valid flag while filling the 8 KB track buffer */
+	write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+	write_u32(FLOPPY_TRACKLEN_525, FLOPPY_TRACKLEN);
+	write_u32(0u, FLOPPY_BUFADDR);
+
+	bit_writer_t bw;
+	bw.word = 0u;
+	bw.bit = 0u;
+	bw.words_written = 0u;
+
+	/* 1000 bits idle '1' (500-bit index pulse + 4 ms post-index gap) */
+	for (uint32_t i = 0u; i < 1000u; i++)
+	{
+		bw_push_bit(&bw, 1u);
+	}
+	/* 256 bytes 0x00..0xFF in 8E1 format (2816 bits) */
+	for (uint32_t b = 0u; b < 256u; b++)
+	{
+		bw_push_byte_8e1(&bw, (uint8_t) b);
+	}
+	/* Pad remainder of the 25000-bit track with idle '1' */
+	uint32_t const total_words = (FLOPPY_TRACKLEN_525 + 31u) / 32u;
+	while (bw.words_written < total_words)
+	{
+		bw_push_bit(&bw, 1u);
+	}
+
+	/* Quick BRAM readback check on word 0 (gap) and auto-incremented address */
+	uint32_t const end_addr = read_u32(FLOPPY_BUFADDR);
+	write_u32(0u, FLOPPY_BUFADDR);
+	uint32_t const w0 = read_u32(FLOPPY_BUFDATA);
+
+	write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+	write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP | FLOPPY_DRV_VALID,
+			FLOPPY_DRIVE0);
+	write_u32(FLOPPY_CTRL_EN, FLOPPY_CTRL);
+
+	xprintf("Loaded 5.25\" test track: 1000-bit gap + $00..$FF (8E1),"
+			" %lu words (end=%lu w0=0x%08lX)\n", bw.words_written, end_addr,
+			w0);
+	cmd_fdc_status();
+}
+
+static void cmd_fdc(char const *const sub)
+{
+	if ((sub == NULL) || (strcmp(sub, "status") == 0))
+	{
+		cmd_fdc_status();
+	}
+	else if (strcmp(sub, "test") == 0)
+	{
+		cmd_fdc_test();
+	}
+	else if (strcmp(sub, "valid") == 0)
+	{
+		uint32_t const d0 = read_u32(FLOPPY_DRIVE0);
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		write_u32(d0 | FLOPPY_DRV_MOUNTED | FLOPPY_DRV_VALID, FLOPPY_DRIVE0);
+		cmd_fdc_status();
+	}
+	else if (strcmp(sub, "clear") == 0)
+	{
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		cmd_fdc_status();
+	}
+	else if (strcmp(sub, "off") == 0)
+	{
+		write_u32(0u, FLOPPY_CTRL);
+		write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+		write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE1);
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		cmd_fdc_status();
+	}
+	else
+	{
+		xputs("Usage: fdc [status|test|valid|clear|off]\n");
+	}
+}
+
 static char* next_token(char **const cursor)
 {
 	char *p = *cursor;
@@ -565,6 +729,10 @@ static void run_command(char *line)
 	else if (strcmp(cmd, "bus") == 0)
 	{
 		cmd_bus();
+	}
+	else if (strcmp(cmd, "fdc") == 0)
+	{
+		cmd_fdc(arg1);
 	}
 	else if ((strcmp(cmd, "help") == 0) || (strcmp(cmd, "?") == 0))
 	{

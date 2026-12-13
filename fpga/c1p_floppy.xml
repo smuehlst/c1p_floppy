@@ -13,6 +13,10 @@
         <efx:design_file name="c1p_ram.vhd" version="default" library="default"/>
         <efx:design_file name="c1p_bus_if.vhd" version="default" library="default"/>
         <efx:design_file name="pia6820.vhd" version="default" library="default"/>
+        <efx:design_file name="track_ram.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_floppy_apb.vhd" version="default" library="default"/>
+        <efx:design_file name="acia6850.vhd" version="default" library="default"/>
+        <efx:design_file name="floppy_drive.vhd" version="default" library="default"/>
         <efx:top_vhdl_arch name="top"/>
         <efx:msg_config name=""/>
         <efx:partition_definitions name=""/>

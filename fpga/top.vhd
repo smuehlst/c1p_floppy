@@ -1,11 +1,11 @@
 --------------------------------------------------------------------------------
 -- c1p_floppy: top level for the T20Q100F3 on the c1p_floppy board.
 --
--- Minimal design: the Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M ->
--- 75 MHz system, 50 MHz peripheral clock) and sees the C1P bus (J1) through
--- c1p_bus_monitor on APB slave 0. c1p_bus_if serves the 32 KB RAM extension
--- at $2000-$9FFF and the 6820 PIA at $C000-$C00F (mirrored at $C040/$C080/
--- $C0C0) on the C1P bus.
+-- The Sapphire SoC runs from PLL_BR0 (12 MHz T_CLK12M -> 75 MHz system, 50 MHz
+-- peripheral clock) and controls the floppy drive model + C1P bus monitor
+-- (c1p_floppy_apb) on APB slave 0. c1p_bus_if serves the 32 KB RAM extension
+-- at $2000-$9FFF and, when enabled via CTRL.EN, the 6820 PIA ($C000-$C00F) and
+-- 6850 ACIA ($C010-$C01F) on the C1P bus.
 -- SPI0 reaches the internal flash, SPI1 the microSD card.
 --
 -- Port names match the Interface Designer file c1p_floppy.peri.xml; the pin
@@ -139,9 +139,12 @@ architecture top of c1p_floppy is
     signal spi0_ss         : std_logic_vector(0 to 0);
     signal spi1_ss         : std_logic_vector(0 to 0);
 
+    signal bus_active      : std_logic;
     signal phi2_rise       : std_logic;
     signal phi2_fall       : std_logic;
     signal io_wdata        : std_logic_vector(7 downto 0);
+    signal floppy_en       : std_logic;
+
     signal pia_rs          : std_logic_vector(1 downto 0);
     signal pia_rdata       : std_logic_vector(7 downto 0);
     signal pia_wr_stb      : std_logic;
@@ -149,13 +152,24 @@ architecture top of c1p_floppy is
     signal pia_pa_in       : std_logic_vector(7 downto 0);
     signal pia_pa_out      : std_logic_vector(7 downto 0);
     signal pia_pa_ddr      : std_logic_vector(7 downto 0);
+    signal pia_pb_out      : std_logic_vector(7 downto 0);
+    signal pia_pb_ddr      : std_logic_vector(7 downto 0);
+
+    signal acia_rs         : std_logic;
+    signal acia_rdata      : std_logic_vector(7 downto 0);
+    signal acia_wr_stb     : std_logic;
+    signal acia_rd_stb     : std_logic;
+    signal acia_rx_ce      : std_logic;
+    signal acia_rxd        : std_logic;
+    signal acia_tx_ce      : std_logic;
+    signal acia_txd        : std_logic;
 
 begin
 
     pll_rstn    <= '1';
     async_reset <= not pll_locked;
 
-    -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension + PIA).
+    -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension + PIA/ACIA).
     -- No interrupts (OS-65D polls).
     t_irq   <= '0';
     t_nmi   <= '0';
@@ -172,29 +186,25 @@ begin
         t_rw        => t_rw,
         t_dd        => t_dd,
         t_oe_n      => t_oe_n,
-        bus_active  => open,
+        bus_active  => bus_active,
         phi2_rise   => phi2_rise,
         phi2_fall   => phi2_fall,
         io_wdata    => io_wdata,
-        pia_en      => '1',
+        pia_en      => floppy_en,
         pia_rs      => pia_rs,
         pia_rdata   => pia_rdata,
         pia_wr_stb  => pia_wr_stb,
         pia_rd_stb  => pia_rd_stb,
-        acia_en     => '0',
-        acia_rs     => open,
-        acia_rdata  => (others => '0'),
-        acia_wr_stb => open,
-        acia_rd_stb => open
+        acia_en     => floppy_en,
+        acia_rs     => acia_rs,
+        acia_rdata  => acia_rdata,
+        acia_wr_stb => acia_wr_stb,
+        acia_rd_stb => acia_rd_stb
     );
 
     -- 6820 PIA ($C000-$C00F, mirrored at $C040/$C080/$C0C0).
-    -- Until the drive model is connected (step 4), model pulled-up peripheral
-    -- pins: Port A inputs read '1' (inactive drive status) and outputs read
-    -- back ORA; Port B inputs tie '1' (pia6820 reads back ORB on outputs).
+    -- Port A/B connect internally to floppy_drive inside c1p_floppy_apb.
     -- CA1/CA2/CB1/CB2 stay inactive high.
-    pia_pa_in <= (pia_pa_out and pia_pa_ddr) or (not pia_pa_ddr);
-
     u_pia : entity work.pia6820
     port map (
         clk     => peri_clk,
@@ -212,8 +222,8 @@ begin
         pa_out  => pia_pa_out,
         pa_ddr  => pia_pa_ddr,
         pb_in   => (others => '1'),
-        pb_out  => open,
-        pb_ddr  => open,
+        pb_out  => pia_pb_out,
+        pb_ddr  => pia_pb_ddr,
         ca1     => '1',
         ca2_in  => '1',
         ca2_out => open,
@@ -222,6 +232,27 @@ begin
         cb2_in  => '1',
         cb2_out => open,
         cb2_oe  => open
+    );
+
+    -- 6850 ACIA ($C010-$C01F, mirrored at $C050/$C090/$C0D0).
+    -- DCD_N and CTS_N are tied low (asserted) as on the 610 sheet 8.
+    u_acia : entity work.acia6850
+    port map (
+        clk    => peri_clk,
+        reset  => peri_reset,
+        rs     => acia_rs,
+        wdata  => io_wdata,
+        rdata  => acia_rdata,
+        wr_stb => acia_wr_stb,
+        rd_stb => acia_rd_stb,
+        irq_n  => open,
+        rx_ce  => acia_rx_ce,
+        rxd    => acia_rxd,
+        tx_ce  => acia_tx_ce,
+        txd    => acia_txd,
+        dcd_n  => '0',
+        cts_n  => '0',
+        rts_n  => open
     );
 
     -- SPI0 on the internal flash, single data line: the bootloader
@@ -299,7 +330,7 @@ begin
         io_apbSlave_0_PSLVERROR => apb_pslverr
     );
 
-    u_bus_monitor : entity work.c1p_bus_monitor
+    u_floppy_apb : entity work.c1p_floppy_apb
     port map (
         clk         => peri_clk,
         reset       => peri_reset,
@@ -307,6 +338,19 @@ begin
         t_d         => t_d_in,
         t_phi2      => t_phi2,
         t_rw        => t_rw,
+        bus_active  => bus_active,
+        phi2_fall   => phi2_fall,
+        floppy_en   => floppy_en,
+        irq_o       => open,
+        pa_in       => pia_pa_in,
+        pa_out      => pia_pa_out,
+        pa_ddr      => pia_pa_ddr,
+        pb_out      => pia_pb_out,
+        pb_ddr      => pia_pb_ddr,
+        rx_ce       => acia_rx_ce,
+        rxd         => acia_rxd,
+        tx_ce       => acia_tx_ce,
+        txd         => acia_txd,
         apb_paddr   => apb_paddr,
         apb_psel    => apb_psel,
         apb_penable => apb_penable,
