@@ -1,6 +1,6 @@
 /*
  * floppy_mgr: Floppy drive image manager, /c1p_floppy.cfg auto-mount config,
- * and polled track loader for c1p_floppy_apb (read-only phase).
+ * polled track loader, and dirty-track write-back for c1p_floppy_apb.
  */
 #ifndef FLOPPY_MGR_H
 #define FLOPPY_MGR_H
@@ -21,13 +21,23 @@ char const *floppy_fresult_str(FRESULT res);
 void floppy_mgr_init(void);
 
 /*
- * Mount a raw OSI disk image read-only onto drive 0 or 1.
+ * Mount a raw OSI disk image onto drive 0 or 1.
  *
  * hint_8inch: -1 = use config/auto, 0 = 5.25", 1 = 8"
  * hint_sides:  0 = use config/auto, 1 = SS, 2 = DS
+ * hint_wp:    -1 = auto (RW unless FAT read-only), 0 = force RW, 1 = force RO
  */
 bool floppy_mgr_mount(uint8_t drv_idx, char const *filename, int8_t hint_8inch,
-		uint8_t hint_sides);
+		uint8_t hint_sides, int8_t hint_wp);
+
+/* Toggle or set write-protect on a mounted drive (flushes before RO). */
+bool floppy_mgr_set_wp(uint8_t drv_idx, bool wp);
+
+/* Return current write-protect state for a drive (true if unmounted or RO). */
+bool floppy_mgr_get_wp(uint8_t drv_idx);
+
+/* Flush any dirty track in BRAM to microSD immediately. */
+bool floppy_mgr_flush(void);
 
 /* Unmount a single drive (0 or 1). */
 void floppy_mgr_unmount(uint8_t drv_idx);
@@ -62,8 +72,9 @@ void floppy_mgr_print_status(void);
 
 /*
  * Non-blocking poll routine called from the main loop. Watches sticky
- * TRACK / DRIVE / SIDE events, debounces rapid multi-track seeks, and loads
- * the active track from SD into the 8 KB BRAM track buffer.
+ * WRITTEN / TRACK / DRIVE / SIDE events, flushes dirty tracks on track/drive/
+ * side change, head unload, drive deselect, or idle timeout, debounces rapid
+ * multi-track seeks, and loads the active track from SD into BRAM.
  */
 void floppy_mgr_poll(uint32_t now_ticks);
 

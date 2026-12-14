@@ -1,10 +1,9 @@
 # Floppy emulator — design plan
 
 Plan for emulating the OSI 610 floppy disk interface (6820 PIA + 6850 ACIA) and the disk drives
-on the c1p_floppy board. The 610's memory expansion is out of scope here. Status (2026-12-12):
-the bus interface (`c1p_bus_if` + `c1p_addr_decode` for RAM, section 3) and the firmware SD/FatFs/
-UART0 console foundation (section 7) are implemented; the PIA, ACIA, drive model and disk-image
-firmware are not implemented yet.
+on the c1p_floppy board. The 610's memory expansion is out of scope here. Status (2026-12-13):
+steps 1–5 (bus interface, PIA, ACIA, drive model + APB wrapper, and raw OSI disk-image firmware)
+and raw OSI write-back from step 6 are implemented; HFE image support remains future work.
 
 Facts marked **(verify)** still have to be checked before the design relies on them. The 610 facts
 were checked on 2026-10-27 against `../docs/osi/OSI_610_schematic.pdf` (Rev B, sheets 6–8),
@@ -265,8 +264,12 @@ single- or double-sided, leaving 10 blocks free.
 - **Event handling:** poll the sticky `STATUS` register in the non-blocking main loop (keeps the
   Sapphire IP unchanged; FatFs/SPI1 is not reentrant anyway). The floppy APB block exposes an
   `irq_o` output (left `open` in `top.vhd`) in case Sapphire User Interrupt A is ever wanted later.
-- **Write-back** *(phase 2)*: initially read-only (drives report write-protected). Later, write
-  back dirty tracks on track/side/drive change, head unload, drive deselect, and after a timeout.
+- **Write-back** *(implemented for raw OSI images)*: mounts default to read/write (falling back to
+  read-only if the FAT read-only attribute is set, or via `ro` / `fdc wp <0|1> on` / `wp0`/`wp1`
+  in `/c1p_floppy.cfg`). Dirty tracks are decoded from BRAM and synced back to microSD on
+  track/side/drive change, head unload, drive deselect, unmount, `fdc flush`, and after a 500 ms
+  idle timeout. OS-65D tracks are encoded with OS-65D's proportional `DSKWRT` inter-sector gaps
+  so in-place sector rewrites do not clobber the following sector.
 - **Image formats:** because the buffer holds bit cells, the logic does not depend on the image
   format; converting is firmware work.
   - **First:** raw OSI byte-level track images as in W_osi (`.img`, `.65d`, `.os5`, `.os8`,
@@ -306,7 +309,7 @@ to 64 KB in the IP Manager.
    BRAM and a read loop on the C1P.
 5. **Firmware (read-only first):** raw OSI image parser (5.25″/8″, single-/double-sided), boot-time
    auto-mount, UART0 mount/unmount/status commands, polled track loading; then boot OS-65D.
-6. **Later:** write-back to raw OSI images and/or HFE image support.
+6. **Later:** write-back to raw OSI images *(implemented)* and/or HFE image support.
 
 ## 9. Decisions & remaining open items
 

@@ -7,8 +7,8 @@
  * - Watches the microSD card detect; on insertion it initializes the card,
  *   mounts it with FatFs, lists `/` and auto-mounts images from
  *   /c1p_floppy.cfg.
- * - Polls APB STATUS events in the main loop and streams raw OSI tracks from
- *   microSD into the 8 KB BRAM track buffer.
+ * - Polls APB STATUS events in the main loop, streams raw OSI tracks from
+ *   microSD into the 8 KB BRAM track buffer, and writes dirty tracks back.
  * - Console commands: ls (l), mount, rx, rm, mv, bus, fdc, help (?).
  */
 #include <stdbool.h>
@@ -66,16 +66,19 @@ static void print_help(void)
 			"  mv <old> <new>  rename a file\n"
 			"  bus             show C1P bus monitor (LIVE, LAST, COUNT, $C0xx)\n"
 			"  fdc [status]    show floppy controller and drive status\n"
-			"  fdc mount <0|1> <file> [525|8] [ss|ds]\n"
-			"                  mount raw OSI disk image read-only\n"
+			"  fdc mount <0|1> <file> [525|8] [ss|ds] [ro|rw]\n"
+			"                  mount raw OSI disk image (default: rw)\n"
 			"  fdc unmount <0|1|all>\n"
-			"                  unmount floppy drive image(s)\n"
+			"                  flush and unmount floppy drive image(s)\n"
+			"  fdc wp <0|1> [on|off]\n"
+			"                  toggle or set drive write-protect tab\n"
+			"  fdc flush       flush dirty track buffer to microSD\n"
 			"  fdc config|save|reload\n"
 			"                  show, save or reload /c1p_floppy.cfg\n"
 			"  fdc type <auto|525|8> | sides <auto|1|2>\n"
 			"                  set default drive geometry for cfg/mount\n"
 			"  fdc trace [on|off]\n"
-			"                  toggle track-load trace logging\n"
+			"                  toggle track load/save trace logging\n"
 			"  fdc test|valid|clear|off\n"
 			"                  hardware test track / debug helpers\n"
 			"  help (?)        show this help\n");
@@ -333,6 +336,7 @@ static bool confirm_yes(char const *const action, char const *const target)
 	for (;;)
 	{
 		uint32_t const t = now_ticks();
+		floppy_mgr_poll(t);
 		if ((t - blink_at) >= BLINK_MS * TICKS_PER_MS)
 		{
 			blink_at = t;
@@ -364,6 +368,9 @@ static void cmd_rx(void)
 	{
 		return;
 	}
+
+	/* Flush any pending floppy write before entering blocking YMODEM transfer */
+	(void) floppy_mgr_flush();
 
 	xputs("Waiting for YMODEM sender (Ctrl-X twice to cancel)...\n");
 
@@ -628,7 +635,7 @@ static void cmd_fdc_mount(char **const cursor)
 	char const *const file_s = next_token(cursor);
 	if ((drv_s == NULL) || (file_s == NULL))
 	{
-		xputs("Usage: fdc mount <0|1> <file> [525|8] [ss|ds]\n");
+		xputs("Usage: fdc mount <0|1> <file> [525|8] [ss|ds] [ro|rw]\n");
 		return;
 	}
 
@@ -649,6 +656,7 @@ static void cmd_fdc_mount(char **const cursor)
 
 	int8_t hint_8inch = -1;
 	uint8_t hint_sides = 0u;
+	int8_t hint_wp = -1;
 	for (;;)
 	{
 		char const *const opt = next_token(cursor);
@@ -672,14 +680,68 @@ static void cmd_fdc_mount(char **const cursor)
 		{
 			hint_sides = 2u;
 		}
+		else if ((strcmp(opt, "ro") == 0) || (strcmp(opt, "wp") == 0))
+		{
+			hint_wp = 1;
+		}
+		else if (strcmp(opt, "rw") == 0)
+		{
+			hint_wp = 0;
+		}
 		else
 		{
-			xprintf("Unknown option '%s' (expected 525, 8, ss, ds)\n", opt);
+			xprintf("Unknown option '%s' (expected 525, 8, ss, ds, ro, rw)\n",
+					opt);
 			return;
 		}
 	}
 
-	floppy_mgr_mount(drv_idx, file_s, hint_8inch, hint_sides);
+	floppy_mgr_mount(drv_idx, file_s, hint_8inch, hint_sides, hint_wp);
+}
+
+static void cmd_fdc_wp(char **const cursor)
+{
+	char const *const drv_s = next_token(cursor);
+	if (drv_s == NULL)
+	{
+		xputs("Usage: fdc wp <0|1> [on|off]\n");
+		return;
+	}
+
+	uint8_t drv_idx = 0u;
+	if (strcmp(drv_s, "0") == 0)
+	{
+		drv_idx = 0u;
+	}
+	else if (strcmp(drv_s, "1") == 0)
+	{
+		drv_idx = 1u;
+	}
+	else
+	{
+		xputs("Drive must be 0 or 1\n");
+		return;
+	}
+
+	char const *const val = next_token(cursor);
+	if (val == NULL)
+	{
+		floppy_mgr_set_wp(drv_idx, !floppy_mgr_get_wp(drv_idx));
+	}
+	else if ((strcmp(val, "on") == 0) || (strcmp(val, "1") == 0)
+			|| (strcmp(val, "ro") == 0))
+	{
+		floppy_mgr_set_wp(drv_idx, true);
+	}
+	else if ((strcmp(val, "off") == 0) || (strcmp(val, "0") == 0)
+			|| (strcmp(val, "rw") == 0))
+	{
+		floppy_mgr_set_wp(drv_idx, false);
+	}
+	else
+	{
+		xputs("Usage: fdc wp <0|1> [on|off]\n");
+	}
 }
 
 static void cmd_fdc_unmount(char **const cursor)
@@ -725,6 +787,17 @@ static void cmd_fdc(char **const cursor)
 	else if ((strcmp(sub, "unmount") == 0) || (strcmp(sub, "umount") == 0))
 	{
 		cmd_fdc_unmount(cursor);
+	}
+	else if (strcmp(sub, "wp") == 0)
+	{
+		cmd_fdc_wp(cursor);
+	}
+	else if ((strcmp(sub, "flush") == 0) || (strcmp(sub, "sync") == 0))
+	{
+		if (floppy_mgr_flush())
+		{
+			xputs("Flushed\n");
+		}
 	}
 	else if (strcmp(sub, "config") == 0)
 	{
@@ -835,7 +908,7 @@ static void cmd_fdc(char **const cursor)
 	}
 	else
 	{
-		xputs("Usage: fdc [status|mount|unmount|config|save|reload|"
+		xputs("Usage: fdc [status|mount|unmount|wp|flush|config|save|reload|"
 				"type|sides|trace|test|valid|clear|off]\n");
 	}
 }

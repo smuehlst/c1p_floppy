@@ -32,8 +32,27 @@ static bool mem_read_at(void *const ctx, uint32_t const offset,
 
 typedef struct
 {
+	uint8_t *data;
+	uint32_t size;
+} mem_rw_img_t;
+
+static bool mem_write_at(void *const ctx, uint32_t const offset,
+		uint8_t const *const buf, size_t const len)
+{
+	mem_rw_img_t *const img = (mem_rw_img_t *) ctx;
+	if ((offset > img->size) || (len > (size_t) (img->size - offset)))
+	{
+		return false;
+	}
+	memcpy(img->data + offset, buf, len);
+	return true;
+}
+
+typedef struct
+{
 	uint32_t words[2048];
 	uint32_t count;
+	uint32_t rpos;
 } word_buf_t;
 
 static void wb_write(void *const ctx, uint32_t const word)
@@ -43,9 +62,42 @@ static void wb_write(void *const ctx, uint32_t const word)
 	wb->words[wb->count++] = word;
 }
 
+static uint32_t wb_read(void *const ctx)
+{
+	word_buf_t *const wb = (word_buf_t *) ctx;
+	assert(wb->rpos < wb->count);
+	return wb->words[wb->rpos++];
+}
+
 static uint32_t get_bit(word_buf_t const *const wb, uint32_t const pos)
 {
 	return (wb->words[pos >> 5] >> (pos & 31u)) & 1u;
+}
+
+static void set_bit(word_buf_t *const wb, uint32_t const pos,
+		uint32_t const val)
+{
+	if (val != 0u)
+	{
+		wb->words[pos >> 5] |= (1u << (pos & 31u));
+	}
+	else
+	{
+		wb->words[pos >> 5] &= ~(1u << (pos & 31u));
+	}
+}
+
+static uint32_t write_byte_8e1_at(word_buf_t *const wb, uint32_t pos,
+		uint8_t const b)
+{
+	set_bit(wb, pos++, 0u); /* start */
+	for (uint32_t i = 0u; i < 8u; i++)
+	{
+		set_bit(wb, pos++, ((uint32_t) b >> i) & 1u);
+	}
+	set_bit(wb, pos++, osi_even_parity(b));
+	set_bit(wb, pos++, 1u); /* stop */
+	return pos;
 }
 
 /*
@@ -496,6 +548,292 @@ static void verify_image_file(char const *const path)
 	fclose(fp);
 }
 
+static void test_decode_roundtrips(void)
+{
+	/* 1. Track 0 boot round-trip: encode -> decode -> exact raw byte match */
+	{
+		osi_geom_t const g =
+		{ false, 40u, 1u, OSI_DS_NONE, 2304u, 25000u };
+		uint8_t raw[2304];
+		memset(raw, 0, sizeof raw);
+		raw[0] = 0x22u;
+		raw[1] = 0x00u;
+		raw[2] = 0x08u;
+		for (uint32_t i = 0u; i < 2048u; i++)
+		{
+			raw[3u + i] = (uint8_t) ((i * 13u + 0x5Au) & 0xFFu);
+		}
+
+		mem_img_t mi =
+		{ raw, sizeof raw };
+		word_buf_t wb;
+		memset(&wb, 0, sizeof wb);
+		assert(osi_disk_encode_track(&g, 0u, mem_read_at, &mi, 0u, wb_write,
+				&wb, NULL));
+
+		uint8_t out[2304];
+		memset(out, 0xCC, sizeof out);
+		mem_rw_img_t mo =
+		{ out, sizeof out };
+		osi_decode_stats_t dst;
+		wb.rpos = 0u;
+		assert(osi_disk_decode_track(&g, wb_read, &wb, mem_write_at, &mo, 0u,
+				&dst));
+		assert(!dst.blank && !dst.truncated);
+		assert((dst.framing_errors == 0u) && (dst.parity_errors == 0u));
+		assert(dst.bytes_decoded == 2051u);
+		assert(memcmp(out, raw, sizeof raw) == 0);
+	}
+
+	/* 2. Blank track decode -> all zeros */
+	{
+		osi_geom_t const g =
+		{ false, 40u, 1u, OSI_DS_NONE, 2304u, 25000u };
+		word_buf_t wb;
+		memset(&wb, 0, sizeof wb);
+		osi_disk_encode_blank(g.bit_track_len, wb_write, &wb);
+
+		uint8_t out[2304];
+		memset(out, 0xAA, sizeof out);
+		mem_rw_img_t mo =
+		{ out, sizeof out };
+		osi_decode_stats_t dst;
+		wb.rpos = 0u;
+		assert(osi_disk_decode_track(&g, wb_read, &wb, mem_write_at, &mo, 0u,
+				&dst));
+		assert(dst.blank && !dst.truncated && (dst.bytes_decoded == 0u));
+		for (size_t i = 0u; i < sizeof out; i++)
+		{
+			assert(out[i] == 0u);
+		}
+	}
+
+	/* 3. Non-OS-65D raw track round-trip */
+	{
+		osi_geom_t const g =
+		{ false, 40u, 1u, OSI_DS_NONE, 2304u, 25000u };
+		uint8_t raw[2304];
+		for (size_t i = 0u; i < sizeof raw; i++)
+		{
+			raw[i] = (i < 1500u) ? (uint8_t) ((i * 3u + 1u) & 0xFFu) : 0u;
+		}
+		mem_img_t mi =
+		{ raw, sizeof raw };
+		word_buf_t wb;
+		memset(&wb, 0, sizeof wb);
+		osi_encode_stats_t est;
+		assert(osi_disk_encode_track(&g, 7u, mem_read_at, &mi, 0u, wb_write,
+				&wb, &est));
+		assert(est.kind == OSI_TRK_RAW);
+
+		uint8_t out[2304];
+		memset(out, 0xFF, sizeof out);
+		mem_rw_img_t mo =
+		{ out, sizeof out };
+		osi_decode_stats_t dst;
+		wb.rpos = 0u;
+		assert(osi_disk_decode_track(&g, wb_read, &wb, mem_write_at, &mo, 0u,
+				&dst));
+		assert(!dst.blank && (dst.framing_errors == 0u)
+				&& (dst.parity_errors == 0u));
+		assert(dst.bytes_decoded == est.bytes_encoded);
+		assert(memcmp(out, raw, est.bytes_encoded) == 0);
+	}
+}
+
+static void test_os65d_inplace_sector_writeback(void)
+{
+	/*
+	 * Simulate OS-65D Track 12 (5.25" directory: 2 x 4-page sectors) where
+	 * DSKWRT rewrites Sector 1 in place with its exact real-hardware pre-write
+	 * delay (1600 + 200 us = 225 bits) and post-write erase tail (600 * 4 us
+	 * = 300 bits). Verify Sector 2 is 100% untouched, decode back to raw .img,
+	 * and re-encode cleanly.
+	 */
+	osi_geom_t const g =
+	{ false, 40u, 1u, OSI_DS_NONE, 2304u, 25000u };
+
+	uint8_t raw[2304];
+	memset(raw, 0, sizeof raw);
+	size_t p = 0u;
+	raw[p++] = 0x43u;
+	raw[p++] = 0x57u;
+	raw[p++] = 0x12u; /* track 12 BCD */
+	raw[p++] = 0x58u;
+	/* Sector 1: 4 pages (1024 B) */
+	raw[p++] = 0x76u;
+	raw[p++] = 0x01u;
+	raw[p++] = 0x04u;
+	for (uint32_t i = 0u; i < 1024u; i++)
+	{
+		raw[p++] = (uint8_t) (0x10u + (i & 0x3Fu));
+	}
+	raw[p++] = 0x47u;
+	raw[p++] = 0x53u;
+	/* Sector 2: 4 pages (1024 B) */
+	raw[p++] = 0x76u;
+	raw[p++] = 0x02u;
+	raw[p++] = 0x04u;
+	for (uint32_t i = 0u; i < 1024u; i++)
+	{
+		raw[p++] = (uint8_t) (0xC0u ^ (i & 0xFFu));
+	}
+	raw[p++] = 0x47u;
+	raw[p++] = 0x53u;
+
+	mem_img_t mi =
+	{ raw, sizeof raw };
+	word_buf_t wb;
+	memset(&wb, 0, sizeof wb);
+	osi_encode_stats_t est;
+	assert(osi_disk_encode_track(&g, 12u, mem_read_at, &mi, 0u, wb_write, &wb,
+			&est));
+	assert((est.kind == OSI_TRK_OS65D) && (est.sectors == 2u) && !est.truncated);
+
+	/*
+	 * Simulate OS-65D DSKWRT rewriting Sector 1 (4 pages):
+	 *   hdr ends at bit: OSI_INDEX_BITS + OSI_POST_INDEX_GAP_525 + 44
+	 *   write OFF wait:  100 bits (800 us)
+	 *   write ON erase:  125 bits (200 + 800 us) of '1'
+	 *   write bytes:     $76 $01 $04 <1024 new bytes> $47 $53
+	 *   post erase tail: 300 bits (600 us * 4 pages) of '1'
+	 */
+	uint32_t pos = OSI_INDEX_BITS + OSI_POST_INDEX_GAP_525 + 44u + 100u;
+	for (uint32_t i = 0u; i < 125u; i++)
+	{
+		set_bit(&wb, pos++, 1u);
+	}
+	pos = write_byte_8e1_at(&wb, pos, 0x76u);
+	pos = write_byte_8e1_at(&wb, pos, 0x01u);
+	pos = write_byte_8e1_at(&wb, pos, 0x04u);
+	for (uint32_t i = 0u; i < 1024u; i++)
+	{
+		pos = write_byte_8e1_at(&wb, pos, (uint8_t) (0x55u ^ (i & 0xFFu)));
+	}
+	pos = write_byte_8e1_at(&wb, pos, 0x47u);
+	pos = write_byte_8e1_at(&wb, pos, 0x53u);
+	for (uint32_t i = 0u; i < 300u; i++)
+	{
+		set_bit(&wb, pos++, 1u);
+	}
+
+	/* Immediate OS-65D read-back verify in BRAM (both sectors must pass!) */
+	uint8_t rx[2400];
+	size_t const n = acia_decode_8e1(&wb, OSI_INDEX_BITS, g.bit_track_len, rx,
+			sizeof rx, NULL);
+	assert(n == (4u + 2u * (3u + 1024u + 2u)));
+	assert((rx[0] == 0x43u) && (rx[1] == 0x57u) && (rx[2] == 0x12u)
+			&& (rx[3] == 0x58u));
+	assert((rx[4] == 0x76u) && (rx[5] == 0x01u) && (rx[6] == 0x04u));
+	for (uint32_t i = 0u; i < 1024u; i++)
+	{
+		assert(rx[7u + i] == (uint8_t) (0x55u ^ (i & 0xFFu)));
+	}
+	size_t const s2 = 4u + 1029u;
+	assert((rx[s2] == 0x76u) && (rx[s2 + 1u] == 0x02u)
+			&& (rx[s2 + 2u] == 0x04u));
+	for (uint32_t i = 0u; i < 1024u; i++)
+	{
+		assert(rx[s2 + 3u + i] == (uint8_t) (0xC0u ^ (i & 0xFFu)));
+	}
+
+	/* Decode dirty BRAM back to raw image slot */
+	uint8_t saved[2304];
+	memset(saved, 0xEE, sizeof saved);
+	mem_rw_img_t mo =
+	{ saved, sizeof saved };
+	osi_decode_stats_t dst;
+	wb.rpos = 0u;
+	assert(osi_disk_decode_track(&g, wb_read, &wb, mem_write_at, &mo, 0u,
+			&dst));
+	assert(!dst.blank && !dst.truncated && (dst.framing_errors == 0u)
+			&& (dst.parity_errors == 0u));
+	assert(dst.bytes_decoded == n);
+	assert(memcmp(saved, rx, n) == 0);
+
+	/* Re-encode written-back track and confirm clean ACIA decode */
+	mem_img_t mi2 =
+	{ saved, sizeof saved };
+	word_buf_t wb2;
+	memset(&wb2, 0, sizeof wb2);
+	osi_encode_stats_t est2;
+	assert(osi_disk_encode_track(&g, 12u, mem_read_at, &mi2, 0u, wb_write, &wb2,
+			&est2));
+	assert((est2.kind == OSI_TRK_OS65D) && (est2.sectors == 2u)
+			&& !est2.truncated);
+
+	uint8_t rx2[2400];
+	size_t const n2 = acia_decode_8e1(&wb2, OSI_INDEX_BITS, g.bit_track_len,
+			rx2, sizeof rx2, NULL);
+	assert((n2 == n) && (memcmp(rx2, rx, n) == 0));
+}
+
+static void test_os65d_format_and_errors(void)
+{
+	osi_geom_t const g =
+	{ true, 77u, 1u, OSI_DS_NONE, 3584u, 41667u };
+
+	/* Simulate OS-65D INITTK (format) on 8" track 35: 1 ms gap + 43 57 35 58 */
+	word_buf_t wb;
+	memset(&wb, 0, sizeof wb);
+	osi_disk_encode_blank(g.bit_track_len, wb_write, &wb);
+	uint32_t pos = OSI_INDEX_BITS + 250u;
+	pos = write_byte_8e1_at(&wb, pos, 0x43u);
+	pos = write_byte_8e1_at(&wb, pos, 0x57u);
+	pos = write_byte_8e1_at(&wb, pos, 0x35u);
+	pos = write_byte_8e1_at(&wb, pos, 0x58u);
+
+	uint8_t raw[3584];
+	memset(raw, 0x77, sizeof raw);
+	mem_rw_img_t mo =
+	{ raw, sizeof raw };
+	osi_decode_stats_t dst;
+	wb.rpos = 0u;
+	assert(osi_disk_decode_track(&g, wb_read, &wb, mem_write_at, &mo, 0u,
+			&dst));
+	assert(!dst.blank && (dst.bytes_decoded == 4u));
+	assert((raw[0] == 0x43u) && (raw[1] == 0x57u) && (raw[2] == 0x35u)
+			&& (raw[3] == 0x58u));
+	for (size_t i = 4u; i < sizeof raw; i++)
+	{
+		assert(raw[i] == 0u);
+	}
+
+	/* Re-encode formatted empty track */
+	mem_img_t mi =
+	{ raw, sizeof raw };
+	word_buf_t wb2;
+	memset(&wb2, 0, sizeof wb2);
+	osi_encode_stats_t est;
+	assert(osi_disk_encode_track(&g, 35u, mem_read_at, &mi, 0u, wb_write, &wb2,
+			&est));
+	assert((est.kind == OSI_TRK_OS65D) && (est.sectors == 0u)
+			&& (est.bytes_encoded == 4u));
+
+	/* Flip parity bit on byte 0 and stop bit on byte 1; verify error counters */
+	uint32_t const b0 = OSI_INDEX_BITS + OSI_POST_INDEX_GAP_8;
+	set_bit(&wb2, b0 + 9u, get_bit(&wb2, b0 + 9u) ^ 1u);   /* parity err */
+	set_bit(&wb2, b0 + 11u + 10u, 0u);                     /* framing err */
+	wb2.rpos = 0u;
+	assert(osi_disk_decode_track(&g, wb_read, &wb2, mem_write_at, &mo, 0u,
+			&dst));
+	assert((dst.bytes_decoded == 4u) && (dst.parity_errors == 1u)
+			&& (dst.framing_errors == 1u));
+
+	/* Verify truncation when raw_track_bytes is smaller than decoded stream */
+	osi_geom_t const small_g =
+	{ false, 1u, 1u, OSI_DS_NONE, 2u, 25000u };
+	uint8_t tiny[2] =
+	{ 0u, 0u };
+	mem_rw_img_t mt =
+	{ tiny, sizeof tiny };
+	wb2.rpos = 0u;
+	assert(osi_disk_decode_track(&small_g, wb_read, &wb2, mem_write_at, &mt,
+			0u, &dst));
+	assert(dst.truncated && (dst.bytes_decoded == 2u));
+	assert((tiny[0] == 0x43u) && (tiny[1] == 0x57u));
+}
+
 int main(int const argc, char **const argv)
 {
 	test_geom_detection();
@@ -504,6 +842,9 @@ int main(int const argc, char **const argv)
 	test_8inch_12sector_track();
 	test_blank_track();
 	test_chunk_boundary_sector();
+	test_decode_roundtrips();
+	test_os65d_inplace_sector_writeback();
+	test_os65d_format_and_errors();
 	printf("test_osi_disk: all unit tests passed\n");
 	for (int i = 1; i < argc; i++)
 	{

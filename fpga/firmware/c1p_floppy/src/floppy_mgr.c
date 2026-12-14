@@ -1,6 +1,6 @@
 /*
  * floppy_mgr: Floppy drive image manager, /c1p_floppy.cfg auto-mount config,
- * and polled track loader for c1p_floppy_apb (read-only phase).
+ * polled track loader, and dirty-track write-back for c1p_floppy_apb.
  */
 #include "floppy_mgr.h"
 
@@ -12,22 +12,27 @@
 
 #include "xprintf.h"
 
+#include "board.h"
 #include "floppy_regs.h"
 #include "osi_disk.h"
 
-#define TICKS_PER_MS            (SYSTEM_CLINT_HZ / 1000u)
-#define SEEK_DEBOUNCE_MS        2u
-#define SEEK_DEBOUNCE_TICKS     (SEEK_DEBOUNCE_MS * TICKS_PER_MS)
-#define MAX_LOAD_RETRIES        8u
-#define CFG_BUF_SIZE            512u
+#define TICKS_PER_MS               (SYSTEM_CLINT_HZ / 1000u)
+#define SEEK_DEBOUNCE_MS           2u
+#define SEEK_DEBOUNCE_TICKS        (SEEK_DEBOUNCE_MS * TICKS_PER_MS)
+#define WRITE_FLUSH_TIMEOUT_MS     500u
+#define WRITE_FLUSH_TIMEOUT_TICKS  (WRITE_FLUSH_TIMEOUT_MS * TICKS_PER_MS)
+#define MAX_LOAD_RETRIES           8u
+#define CFG_BUF_SIZE               512u
 
 typedef struct
 {
 	bool mounted;
+	bool wp;                /* true = write-protected (RO), false = RW */
 	char path[FLOPPY_NAME_MAX];
 	FIL file;
 	osi_geom_t geom;
 	uint32_t tracks_loaded;
+	uint32_t tracks_saved;
 } floppy_slot_t;
 
 typedef struct
@@ -41,6 +46,9 @@ typedef struct
 	int8_t loaded_drive;    /* -1 = none, 0 or 1 */
 	uint8_t loaded_track;
 	uint8_t loaded_side;
+	bool track_dirty;       /* BRAM modified since last load/flush */
+	bool flush_failed;      /* last opportunistic flush failed; back off */
+	uint32_t last_write_at; /* CLINT tick of last write activity */
 	bool seek_pending;
 	uint32_t seek_event_at;
 	bool load_failed;
@@ -160,10 +168,47 @@ static bool fatfs_read_at(void *const ctx, uint32_t const offset,
 	return (res == FR_OK) && (br == (UINT) len);
 }
 
+static bool fatfs_write_at(void *const ctx, uint32_t const offset,
+		uint8_t const *const buf, size_t const len)
+{
+	FIL *const fp = (FIL *) ctx;
+	if (f_lseek(fp, offset) != FR_OK)
+	{
+		return false;
+	}
+	UINT bw = 0u;
+	FRESULT const res = f_write(fp, buf, (UINT) len, &bw);
+	return (res == FR_OK) && (bw == (UINT) len);
+}
+
 static void apb_write_word(void *const ctx, uint32_t const word)
 {
 	(void) ctx;
 	write_u32(word, FLOPPY_BUFDATA);
+}
+
+static uint32_t apb_read_word(void *const ctx)
+{
+	(void) ctx;
+	return read_u32(FLOPPY_BUFDATA);
+}
+
+static uint32_t drive_reg_val(floppy_slot_t const *const slot, bool const valid)
+{
+	uint32_t v = 0u;
+	if (slot->mounted)
+	{
+		v |= FLOPPY_DRV_MOUNTED;
+	}
+	if (!slot->mounted || slot->wp)
+	{
+		v |= FLOPPY_DRV_WP;
+	}
+	if (slot->mounted && valid)
+	{
+		v |= FLOPPY_DRV_VALID;
+	}
+	return v;
 }
 
 static void apply_ctrl_regs(bool const enable)
@@ -226,8 +271,127 @@ static bool stream_track_to_bram(floppy_slot_t *const slot, uint8_t const track,
 	return ok;
 }
 
+static bool flush_dirty_track(bool const force)
+{
+	uint32_t const st0 = read_u32(FLOPPY_STATUS);
+	if ((st0 & FLOPPY_EV_WRITTEN) != 0u)
+	{
+		mgr.track_dirty = true;
+		mgr.last_write_at = now_ticks();
+	}
+
+	if (!mgr.track_dirty)
+	{
+		return true;
+	}
+
+	if (mgr.loaded_drive < 0)
+	{
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
+		return true;
+	}
+
+	floppy_slot_t *const slot = &mgr.drives[mgr.loaded_drive];
+	if (!slot->mounted || slot->wp)
+	{
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
+		return true;
+	}
+
+	if ((mgr.loaded_track >= slot->geom.tracks)
+			|| (mgr.loaded_side >= slot->geom.sides))
+	{
+		xprintf("[fdc] write ignored: d%d t%u s%u outside image geometry\n",
+				(int) mgr.loaded_drive, (unsigned) mgr.loaded_track,
+				(unsigned) mgr.loaded_side);
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
+		return true;
+	}
+
+	if (!board_card_present())
+	{
+		xprintf("[fdc] card removed; unsaved track d%d t%u s%u lost\n",
+				(int) mgr.loaded_drive, (unsigned) mgr.loaded_track,
+				(unsigned) mgr.loaded_side);
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
+		return false;
+	}
+
+	if (!force && ((st0 & FLOPPY_ST_WRITE_EN) != 0u))
+	{
+		mgr.last_write_at = now_ticks();
+		return true;
+	}
+
+	/*
+	 * Clear EV_WRITTEN before reading BRAM so any write occurring concurrently
+	 * with this flush is detected afterwards and triggers a clean re-flush.
+	 */
+	write_u32(FLOPPY_EV_WRITTEN, FLOPPY_STATUS);
+	write_u32(0u, FLOPPY_BUFADDR);
+
+	uint32_t const offset = osi_disk_track_offset(&slot->geom, mgr.loaded_track,
+			mgr.loaded_side);
+	osi_decode_stats_t dstats;
+	bool const dec_ok = osi_disk_decode_track(&slot->geom, apb_read_word, NULL,
+			fatfs_write_at, &slot->file, offset, &dstats);
+	FRESULT const sres = dec_ok ? f_sync(&slot->file) : FR_DISK_ERR;
+
+	if (!dec_ok || (sres != FR_OK))
+	{
+		xprintf("[fdc] SD write error: '%s' trk=%u side=%u (%s)\n", slot->path,
+				(unsigned) mgr.loaded_track, (unsigned) mgr.loaded_side,
+				floppy_fresult_str(sres));
+		if (force)
+		{
+			mgr.track_dirty = false;
+			mgr.flush_failed = false;
+		}
+		else
+		{
+			mgr.flush_failed = true;
+			mgr.last_write_at = now_ticks();
+		}
+		return false;
+	}
+
+	slot->tracks_saved++;
+	mgr.flush_failed = false;
+
+	uint32_t const st1 = read_u32(FLOPPY_STATUS);
+	if (!force && ((st1 & (FLOPPY_EV_WRITTEN | FLOPPY_ST_WRITE_EN)) != 0u))
+	{
+		/* C1P wrote again during flush: stay dirty for a clean pass */
+		mgr.track_dirty = true;
+		mgr.last_write_at = now_ticks();
+	}
+	else
+	{
+		mgr.track_dirty = false;
+	}
+
+	if (mgr.trace)
+	{
+		xprintf("[fdc] SAVE d%d t%u s%u: %s bytes=%u fe=%u pe=%u%s\n",
+				(int) mgr.loaded_drive, (unsigned) mgr.loaded_track,
+				(unsigned) mgr.loaded_side, dstats.blank ? "blank" : "data",
+				(unsigned) dstats.bytes_decoded,
+				(unsigned) dstats.framing_errors,
+				(unsigned) dstats.parity_errors,
+				dstats.truncated ? " TRUNC" : "");
+	}
+	return true;
+}
+
 static void load_active_track(void)
 {
+	/* Never overwrite a modified track in BRAM without saving it first */
+	(void) flush_dirty_track(true);
+
 	for (uint32_t attempt = 0u; attempt < MAX_LOAD_RETRIES; attempt++)
 	{
 		uint32_t const st0 = read_u32(FLOPPY_STATUS);
@@ -243,14 +407,13 @@ static void load_active_track(void)
 		uint8_t const track = (uint8_t) ((drv_reg0 >> FLOPPY_DRV_TRACK_SHIFT)
 				& FLOPPY_DRV_TRACK_MASK);
 
-		/* Clear nav events BEFORE reading SD so any mid-load step is caught */
-		write_u32(FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE | FLOPPY_EV_SIDE,
-				FLOPPY_STATUS);
+		/* Clear events BEFORE reading SD so any mid-load step is caught */
+		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
 
 		update_ctrl_for_drive(slot);
 
 		/* Keep TRACK_VALID clear while refilling BRAM (drive sends idle '1') */
-		write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+		write_u32(drive_reg_val(slot, false), drive_reg_addr(drv_idx));
 
 		osi_encode_stats_t estats;
 		bool const ok = stream_track_to_bram(slot, track, side, &estats);
@@ -274,17 +437,18 @@ static void load_active_track(void)
 			continue;
 		}
 
-		write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP | FLOPPY_DRV_VALID,
-				drive_reg_addr(drv_idx));
+		write_u32(drive_reg_val(slot, true), drive_reg_addr(drv_idx));
 		mgr.loaded_drive = (int8_t) drv_idx;
 		mgr.loaded_track = track;
 		mgr.loaded_side = side;
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
 		mgr.load_failed = false;
 		slot->tracks_loaded++;
 
 		if (mgr.trace)
 		{
-			xprintf("[fdc] d%u t%u s%u: kind=%u sec=%u bytes=%u%s\n",
+			xprintf("[fdc] LOAD d%u t%u s%u: kind=%u sec=%u bytes=%u%s\n",
 					(unsigned) drv_idx, (unsigned) track, (unsigned) side,
 					(unsigned) estats.kind, (unsigned) estats.sectors,
 					(unsigned) estats.bytes_encoded,
@@ -301,6 +465,8 @@ static void load_active_track(void)
 void floppy_mgr_init(void)
 {
 	memset(&mgr, 0, sizeof mgr);
+	mgr.drives[0].wp = true;
+	mgr.drives[1].wp = true;
 	mgr.cfg_8inch = -1;
 	mgr.cfg_sides = 0u;
 	mgr.track_len = FLOPPY_TRACKLEN_525;
@@ -314,7 +480,7 @@ void floppy_mgr_init(void)
 }
 
 bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
-		int8_t const hint_8inch, uint8_t const hint_sides)
+		int8_t const hint_8inch, uint8_t const hint_sides, int8_t const hint_wp)
 {
 	if ((drv_idx >= FLOPPY_NUM_DRIVES) || (filename == NULL))
 	{
@@ -329,15 +495,42 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 		return false;
 	}
 
+	uint8_t const other = (drv_idx == 0u) ? 1u : 0u;
+	if (mgr.drives[other].mounted && streq_ci(mgr.drives[other].path, clean))
+	{
+		xprintf("DRIVE%u: '%s' is already mounted on DRIVE%u\n",
+				(unsigned) drv_idx, clean, (unsigned) other);
+		return false;
+	}
+
 	floppy_slot_t *const slot = &mgr.drives[drv_idx];
 
-	/* Close any previously mounted image in this slot first */
+	/* Flush and close any previously mounted image in this slot first */
 	if (slot->mounted)
 	{
 		floppy_mgr_unmount(drv_idx);
 	}
 
-	FRESULT const res = f_open(&slot->file, clean, FA_READ);
+	bool wp = (hint_wp > 0);
+	bool fell_back_ro = false;
+	FRESULT res;
+	if (wp)
+	{
+		res = f_open(&slot->file, clean, FA_READ);
+	}
+	else
+	{
+		res = f_open(&slot->file, clean, FA_READ | FA_WRITE);
+		if ((res == FR_DENIED) && (hint_wp < 0))
+		{
+			res = f_open(&slot->file, clean, FA_READ);
+			if (res == FR_OK)
+			{
+				wp = true;
+				fell_back_ro = true;
+			}
+		}
+	}
 	if (res != FR_OK)
 	{
 		xprintf("DRIVE%u: cannot open '%s': %s\n", (unsigned) drv_idx, clean,
@@ -362,17 +555,23 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 	memcpy(slot->path, clean, len + 1u);
 	slot->geom = geom;
 	slot->mounted = true;
+	slot->wp = wp;
 	slot->tracks_loaded = 0u;
+	slot->tracks_saved = 0u;
 
-	uint8_t const other = (drv_idx == 0u) ? 1u : 0u;
 	if (mgr.drives[other].mounted
 			&& (mgr.drives[other].geom.is_8inch != geom.is_8inch))
 	{
 		xputs("Note: drive0 and drive1 differ in 5.25\"/8\" speed; "
 				"bus clock follows active drive\n");
 	}
+	if (fell_back_ro)
+	{
+		xprintf("Note: '%s' is read-only on SD; mounted write-protected\n",
+				slot->path);
+	}
 
-	/* Configure controller & mark drive mounted (write-protected) */
+	/* Configure controller & mark drive mounted */
 	mgr.ctrl_ds = (mgr.cfg_sides == 2u)
 			|| (mgr.drives[0].mounted && (mgr.drives[0].geom.sides > 1u))
 			|| (mgr.drives[1].mounted && (mgr.drives[1].geom.sides > 1u));
@@ -382,15 +581,16 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 		mgr.track_len = geom.bit_track_len;
 	}
 
-	write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+	write_u32(drive_reg_val(slot, false), drive_reg_addr(drv_idx));
 	apply_ctrl_regs(true);
 
-	xprintf("DRIVE%u: mounted '%s' (%s %s, %u trk, %u B/trk%s%s)\n",
+	xprintf("DRIVE%u: mounted '%s' (%s %s, %u trk, %u B/trk%s%s, %s)\n",
 			(unsigned) drv_idx, slot->path, geom.is_8inch ? "8\"" : "5.25\"",
 			(geom.sides > 1u) ? "DS" : "SS", (unsigned) geom.tracks,
 			(unsigned) geom.raw_track_bytes,
 			(geom.sides > 1u) ? ", " : "",
-			(geom.sides > 1u) ? ds_layout_str(geom.ds_layout) : "");
+			(geom.sides > 1u) ? ds_layout_str(geom.ds_layout) : "",
+			slot->wp ? "RO" : "RW");
 
 	/* Preload active track immediately if this drive is currently selected */
 	uint32_t const st = read_u32(FLOPPY_STATUS);
@@ -404,6 +604,78 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 	return true;
 }
 
+bool floppy_mgr_set_wp(uint8_t const drv_idx, bool const wp)
+{
+	if (drv_idx >= FLOPPY_NUM_DRIVES)
+	{
+		return false;
+	}
+
+	floppy_slot_t *const slot = &mgr.drives[drv_idx];
+	if (!slot->mounted)
+	{
+		xprintf("DRIVE%u: no image mounted\n", (unsigned) drv_idx);
+		return false;
+	}
+
+	if (slot->wp == wp)
+	{
+		xprintf("DRIVE%u: WP %s (%s)\n", (unsigned) drv_idx,
+				wp ? "ON" : "OFF", wp ? "RO" : "RW");
+		return true;
+	}
+
+	uint32_t const reg_addr = drive_reg_addr(drv_idx);
+	bool const was_valid = (read_u32(reg_addr) & FLOPPY_DRV_VALID) != 0u;
+
+	if (wp)
+	{
+		/* Stop further C1P writes, then flush dirty track before RO */
+		write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, reg_addr);
+		if (mgr.loaded_drive == (int8_t) drv_idx)
+		{
+			(void) flush_dirty_track(true);
+		}
+	}
+
+	f_close(&slot->file);
+	FRESULT const res = f_open(&slot->file, slot->path,
+			wp ? FA_READ : (FA_READ | FA_WRITE));
+	if (res != FR_OK)
+	{
+		xprintf("DRIVE%u: reopen '%s' failed: %s\n", (unsigned) drv_idx,
+				slot->path, floppy_fresult_str(res));
+		if (wp || (f_open(&slot->file, slot->path, FA_READ) != FR_OK))
+		{
+			slot->mounted = false;
+			floppy_mgr_unmount(drv_idx);
+		}
+		return false;
+	}
+	slot->wp = wp;
+
+	/* Preserve TRACK_VALID only if still valid and owned by this drive */
+	bool const keep_valid = was_valid && (mgr.loaded_drive == (int8_t) drv_idx);
+	write_u32(drive_reg_val(slot, keep_valid), reg_addr);
+	xprintf("DRIVE%u: WP %s (%s)\n", (unsigned) drv_idx,
+			slot->wp ? "ON" : "OFF", slot->wp ? "RO" : "RW");
+	return true;
+}
+
+bool floppy_mgr_get_wp(uint8_t const drv_idx)
+{
+	if ((drv_idx >= FLOPPY_NUM_DRIVES) || !mgr.drives[drv_idx].mounted)
+	{
+		return true;
+	}
+	return mgr.drives[drv_idx].wp;
+}
+
+bool floppy_mgr_flush(void)
+{
+	return flush_dirty_track(true);
+}
+
 void floppy_mgr_unmount(uint8_t const drv_idx)
 {
 	if (drv_idx >= FLOPPY_NUM_DRIVES)
@@ -414,16 +686,29 @@ void floppy_mgr_unmount(uint8_t const drv_idx)
 	floppy_slot_t *const slot = &mgr.drives[drv_idx];
 	if (slot->mounted)
 	{
+		/* Freeze BRAM before flushing so C1P cannot write during close */
+		write_u32(FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
+		if (mgr.loaded_drive == (int8_t) drv_idx)
+		{
+			(void) flush_dirty_track(true);
+		}
 		f_close(&slot->file);
 		slot->mounted = false;
+		slot->wp = true;
 		slot->path[0] = '\0';
 		slot->tracks_loaded = 0u;
+		slot->tracks_saved = 0u;
+	}
+	else
+	{
+		write_u32(FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
 	}
 
-	write_u32(FLOPPY_DRV_WP, drive_reg_addr(drv_idx));
 	if (mgr.loaded_drive == (int8_t) drv_idx)
 	{
 		mgr.loaded_drive = -1;
+		mgr.track_dirty = false;
+		mgr.flush_failed = false;
 	}
 
 	bool const any_mounted = mgr.drives[0].mounted || mgr.drives[1].mounted;
@@ -448,18 +733,26 @@ void floppy_mgr_unmount(uint8_t const drv_idx)
 
 void floppy_mgr_unmount_all(void)
 {
+	/* Disable drives first so C1P stops writing, then flush dirty BRAM */
+	write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+	write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE1);
+	(void) flush_dirty_track(true);
+
 	for (uint8_t i = 0u; i < FLOPPY_NUM_DRIVES; i++)
 	{
 		if (mgr.drives[i].mounted)
 		{
 			f_close(&mgr.drives[i].file);
 			mgr.drives[i].mounted = false;
+			mgr.drives[i].wp = true;
 			mgr.drives[i].path[0] = '\0';
 			mgr.drives[i].tracks_loaded = 0u;
+			mgr.drives[i].tracks_saved = 0u;
 		}
-		write_u32(FLOPPY_DRV_WP, drive_reg_addr(i));
 	}
 	mgr.loaded_drive = -1;
+	mgr.track_dirty = false;
+	mgr.flush_failed = false;
 	mgr.seek_pending = false;
 	mgr.load_failed = false;
 	write_u32(0u, FLOPPY_CTRL);
@@ -524,6 +817,23 @@ static bool parse_sides_value(char const *const val, uint8_t *const out)
 	return false;
 }
 
+static bool parse_wp_value(char const *const val, int8_t *const out)
+{
+	if (streq_ci(val, "on") || streq_ci(val, "1") || streq_ci(val, "ro")
+			|| streq_ci(val, "true") || streq_ci(val, "yes"))
+	{
+		*out = 1;
+		return true;
+	}
+	if (streq_ci(val, "off") || streq_ci(val, "0") || streq_ci(val, "rw")
+			|| streq_ci(val, "false") || streq_ci(val, "no"))
+	{
+		*out = 0;
+		return true;
+	}
+	return false;
+}
+
 void floppy_mgr_load_config(void)
 {
 	floppy_mgr_unmount_all();
@@ -560,6 +870,8 @@ void floppy_mgr_load_config(void)
 	char d1_name[FLOPPY_NAME_MAX];
 	d0_name[0] = '\0';
 	d1_name[0] = '\0';
+	int8_t d0_wp = -1;
+	int8_t d1_wp = -1;
 
 	char *p = buf;
 	while (*p != '\0')
@@ -618,6 +930,22 @@ void floppy_mgr_load_config(void)
 				memcpy(d1_name, val, vlen + 1u);
 			}
 		}
+		else if (streq_ci(key, "wp0"))
+		{
+			int8_t v = -1;
+			if (parse_wp_value(val, &v))
+			{
+				d0_wp = v;
+			}
+		}
+		else if (streq_ci(key, "wp1"))
+		{
+			int8_t v = -1;
+			if (parse_wp_value(val, &v))
+			{
+				d1_wp = v;
+			}
+		}
 		else if (streq_ci(key, "type"))
 		{
 			int8_t v = -1;
@@ -640,11 +968,11 @@ void floppy_mgr_load_config(void)
 			cfg_type_str(mgr.cfg_8inch), cfg_sides_str(mgr.cfg_sides));
 	if (d0_name[0] != '\0')
 	{
-		floppy_mgr_mount(0u, d0_name, -1, 0u);
+		floppy_mgr_mount(0u, d0_name, -1, 0u, d0_wp);
 	}
 	if (d1_name[0] != '\0')
 	{
-		floppy_mgr_mount(1u, d1_name, -1, 0u);
+		floppy_mgr_mount(1u, d1_name, -1, 0u, d1_wp);
 	}
 }
 
@@ -675,22 +1003,24 @@ bool floppy_mgr_save_config(void)
 	{
 		append_str(buf, sizeof buf, &pos, "drive0=");
 		append_str(buf, sizeof buf, &pos, mgr.drives[0].path);
-		append_str(buf, sizeof buf, &pos, "\n");
+		append_str(buf, sizeof buf, &pos, "\nwp0=");
+		append_str(buf, sizeof buf, &pos, mgr.drives[0].wp ? "on\n" : "off\n");
 	}
 	else
 	{
-		append_str(buf, sizeof buf, &pos, "#drive0=\n");
+		append_str(buf, sizeof buf, &pos, "#drive0=\n#wp0=off\n");
 	}
 
 	if (mgr.drives[1].mounted)
 	{
 		append_str(buf, sizeof buf, &pos, "drive1=");
 		append_str(buf, sizeof buf, &pos, mgr.drives[1].path);
-		append_str(buf, sizeof buf, &pos, "\n");
+		append_str(buf, sizeof buf, &pos, "\nwp1=");
+		append_str(buf, sizeof buf, &pos, mgr.drives[1].wp ? "on\n" : "off\n");
 	}
 	else
 	{
-		append_str(buf, sizeof buf, &pos, "#drive1=\n");
+		append_str(buf, sizeof buf, &pos, "#drive1=\n#wp1=off\n");
 	}
 
 	append_str(buf, sizeof buf, &pos, "type=");
@@ -726,10 +1056,14 @@ bool floppy_mgr_save_config(void)
 void floppy_mgr_print_config(void)
 {
 	xprintf("Config (%s):\n", FLOPPY_CFG_PATH);
-	xprintf("  drive0 = %s\n",
-			mgr.drives[0].mounted ? mgr.drives[0].path : "(none)");
-	xprintf("  drive1 = %s\n",
-			mgr.drives[1].mounted ? mgr.drives[1].path : "(none)");
+	xprintf("  drive0 = %s%s\n",
+			mgr.drives[0].mounted ? mgr.drives[0].path : "(none)",
+			mgr.drives[0].mounted ? (mgr.drives[0].wp ? " [RO]" : " [RW]")
+					: "");
+	xprintf("  drive1 = %s%s\n",
+			mgr.drives[1].mounted ? mgr.drives[1].path : "(none)",
+			mgr.drives[1].mounted ? (mgr.drives[1].wp ? " [RO]" : " [RW]")
+					: "");
 	xprintf("  type   = %s\n", cfg_type_str(mgr.cfg_8inch));
 	xprintf("  sides  = %s\n", cfg_sides_str(mgr.cfg_sides));
 }
@@ -792,12 +1126,15 @@ static void print_drive_reg(uint8_t const idx, uint32_t const reg)
 
 	if (slot->mounted)
 	{
-		xprintf("         image='%s' (%s %s, %u trk, %u B/trk, loads=%lu)\n",
+		xprintf("         image='%s' (%s %s, %u trk, %u B/trk, %s, "
+				"loads=%lu, saves=%lu)\n",
 				slot->path, slot->geom.is_8inch ? "8\"" : "5.25\"",
 				(slot->geom.sides > 1u) ? "DS" : "SS",
 				(unsigned) slot->geom.tracks,
 				(unsigned) slot->geom.raw_track_bytes,
-				(unsigned long) slot->tracks_loaded);
+				slot->wp ? "RO" : "RW",
+				(unsigned long) slot->tracks_loaded,
+				(unsigned long) slot->tracks_saved);
 	}
 }
 
@@ -834,8 +1171,10 @@ void floppy_mgr_print_status(void)
 	xprintf("TRKLEN:  %lu bits  BUF: ", tlen);
 	if (mgr.loaded_drive >= 0)
 	{
-		xprintf("d%d t%u s%u\n", (int) mgr.loaded_drive,
-				(unsigned) mgr.loaded_track, (unsigned) mgr.loaded_side);
+		bool const dirty = mgr.track_dirty || ((st & FLOPPY_EV_WRITTEN) != 0u);
+		xprintf("d%d t%u s%u%s\n", (int) mgr.loaded_drive,
+				(unsigned) mgr.loaded_track, (unsigned) mgr.loaded_side,
+				dirty ? " [DIRTY]" : "");
 	}
 	else
 	{
@@ -852,15 +1191,48 @@ void floppy_mgr_poll(uint32_t const now)
 	}
 
 	uint32_t const st = read_u32(FLOPPY_STATUS);
+	bool const write_en = (st & FLOPPY_ST_WRITE_EN) != 0u;
+
+	/* Track write activity first so a write followed by a step is never lost */
+	if ((st & FLOPPY_EV_WRITTEN) != 0u)
+	{
+		write_u32(FLOPPY_EV_WRITTEN, FLOPPY_STATUS);
+		mgr.track_dirty = true;
+		mgr.flush_failed = false;
+		mgr.last_write_at = now;
+	}
+	else if (write_en)
+	{
+		mgr.last_write_at = now;
+	}
+
+	/* On track/drive/side change, flush frozen dirty BRAM immediately */
 	uint32_t const nav_ev = st
 			& (FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE | FLOPPY_EV_SIDE);
 	if (nav_ev != 0u)
 	{
 		write_u32(nav_ev, FLOPPY_STATUS);
+		if (mgr.track_dirty)
+		{
+			(void) flush_dirty_track(true);
+		}
 		mgr.seek_pending = true;
-		mgr.seek_event_at = now;
+		mgr.seek_event_at = now_ticks();
 		mgr.load_failed = false;
 		return;
+	}
+
+	/* Opportunistic write-back on head unload, drive deselect, or timeout */
+	if (mgr.track_dirty && !write_en)
+	{
+		bool const head_load = (st & FLOPPY_ST_HEAD_LOAD) != 0u;
+		bool const drive_en = (st & FLOPPY_ST_DRIVE_EN) != 0u;
+		bool const timed_out = (now - mgr.last_write_at)
+				>= WRITE_FLUSH_TIMEOUT_TICKS;
+		if (timed_out || (!mgr.flush_failed && (!head_load || !drive_en)))
+		{
+			(void) flush_dirty_track(false);
+		}
 	}
 
 	uint8_t const cur_drv = ((st & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
