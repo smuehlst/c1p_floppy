@@ -1,0 +1,198 @@
+# Building the FPGA Gateware & Firmware
+
+This guide describes how to regenerate the Sapphire RISC-V SoC IP, build the bootloader and application firmware, compile the FPGA bitstream, create a combined flash release image, and run tests on Linux.
+
+---
+
+## 1. Prerequisites
+
+Install the following Efinix tools (available from the Efinix Support Center):
+
+- **Efinity 2026.2** (synthesis, Interface Designer, IP Manager, place & route, bitstream generation, Programmer)
+- **Efinity RISC-V Embedded Software IDE v2026.2** (includes the `riscv-none-elf-` GCC toolchain and OpenOCD)
+- **Java 21 (OpenJDK 21)** if your system's default JVM is newer than what Efinity expects (for example `/usr/lib/jvm/java-21-openjdk-amd64`)
+
+Optional tools for simulation and host testing:
+
+- **GHDL** (VHDL-2008, e.g. `sudo apt install ghdl`) for running the gateware testbenches in `fpga/sim/`
+- **Host `gcc`** for running the `osi_disk.c` unit tests
+- **Python 3** for `fpga/tools/pincheck.py`
+
+Adjust the installation paths in the commands below to match where you installed Efinity (the examples assume `~/local/efinity/2026.2` and `~/local/efinity/efinity-riscv-ide-2026.2`).
+
+---
+
+## 2. Regenerating the Sapphire RISC-V SoC (2-Pass Bootstrap)
+
+To avoid redistributing proprietary Efinix IP files, this repository commits only the Sapphire IP Manager configuration ([fpga/ip/sapphire/settings.json](../fpga/ip/sapphire/settings.json)). All generated RTL (`sapphire.v`), RAM initialization `.bin` files, and the software BSP (`fpga/embedded_sw/sapphire/`) are git-ignored and must be generated locally on a fresh clone.
+
+Because `settings.json` embeds the project's custom SPI flash bootloader (`firmware/bootloader/build/bootloader.hex`), and building that bootloader requires the generated BSP (`fpga/embedded_sw/sapphire/`), a clean checkout requires a **two-pass bootstrap**:
+
+### Pass 1: Generate the BSP (`fpga/embedded_sw/sapphire/`)
+
+1. Open `fpga/c1p_floppy.xml` in **Efinity 2026.2**.
+2. Open the **`sapphire`** IP in **IP Manager** (under *IP* in the Project pane).
+3. In the **Cache/Memory** tab, temporarily **uncheck *Custom On-Chip RAM Application*** (this switches from `bootloader.hex` to Efinix's default placeholder bootloader).
+4. Click **Generate**. This creates `fpga/ip/sapphire/sapphire.v` and the BSP under `fpga/embedded_sw/sapphire/`.
+
+### Build the Custom SPI Flash Bootloader
+
+The board's T20 has a 2 MB internal SPI flash, so the project uses a custom 1 KB bootloader (`fpga/firmware/bootloader/`) that loads up to `0xBC00` bytes (48,128 bytes) of application firmware from flash address **`0x180000`** into on-chip RAM (`0xF9000000`). (Efinix's default bootloader reads from `0x380000`, which is past the end of the 2 MB flash.)
+
+Build the bootloader from the command line:
+
+```bash
+cd fpga/firmware/bootloader
+PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make
+```
+
+> [!NOTE]
+> The bootloader makefile sets `DEBUG ?= no` (`-Os`). Do not build it with `DEBUG=yes` (`-O0`) or `BENCH=yes` (`-O3`), as both exceed the 1 KB `ram` linker region (`0xF900BC00`).
+
+This produces `fpga/firmware/bootloader/build/bootloader.hex`.
+
+### Pass 2: Re-enable Custom RAM Initialization & Regenerate
+
+1. Restore `settings.json` so **Custom On-Chip RAM Application** points to `firmware/bootloader/build/bootloader.hex` again:
+   ```bash
+   git checkout -- fpga/ip/sapphire/settings.json
+   ```
+   *(If IP Manager is still open, close it first so it does not overwrite the restored `settings.json`, then reopen it.)*
+2. Reopen the **`sapphire`** IP in **IP Manager** and click **Generate** again.
+
+IP Manager now generates `EfxSapphireSoc.v_toplevel_system_ramA_logic_ram_symbol{0..3}.bin` containing the custom bootloader.
+
+> [!TIP]
+> You only need this two-pass bootstrap on a fresh clone. Afterward, if you modify the bootloader and rebuild it, a single **Generate** pass (or Efinity's **BRAM Initial Content Updater**) updates the `.bin` files.
+
+---
+
+## 3. Building the FPGA Bitstream
+
+### Command-Line Build
+
+Source the Efinity 2026.2 environment and run the full compile flow (synthesis, place & route, bitstream):
+
+```bash
+cd fpga
+source ~/local/efinity/2026.2/bin/setup.sh
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$PATH"
+efx_run --prj c1p_floppy.xml -f compile
+```
+
+Outputs are written to `fpga/outflow/`:
+- `fpga/outflow/c1p_floppy.bit` — volatile JTAG configuration bitstream
+- `fpga/outflow/c1p_floppy.hex` — SPI flash bitstream (Efinix raw hex format)
+- `fpga/outflow/c1p_floppy.pinout.csv` — compiled pin assignment report
+
+> [!NOTE]
+> `efx_run` sometimes reformats `fpga/c1p_floppy.xml` (whitespace / attribute order). If only formatting changed, restore it with `git checkout -- fpga/c1p_floppy.xml`. Also avoid editing `.xml` / `.peri.xml` files while the Efinity GUI is open (`.lock` present).
+
+### GUI Build
+
+Open `fpga/c1p_floppy.xml` in Efinity 2026.2 and run **Synthesis → Place → Route → Generate Bitstream** (or **Run All**).
+
+### Pinout Verification (After Schematic or Interface Designer Changes)
+
+Whenever an FPGA pin changes in the schematic or `fpga/c1p_floppy.peri.xml`, cross-check the compiled pinout against a KiCad XML netlist export:
+
+```bash
+kicad-cli sch export netlist --format kicadxml -o /tmp/c1p_floppy.xml pcb/c1p_floppy.kicad_sch
+python3 fpga/tools/pincheck.py /tmp/c1p_floppy.xml fpga/outflow/c1p_floppy.pinout.csv
+```
+
+---
+
+## 4. Building the Application Firmware
+
+The RISC-V firmware lives in `fpga/firmware/c1p_floppy/` and uses the BSP generated in `fpga/embedded_sw/sapphire/`.
+
+### Command-Line Build (`make`)
+
+```bash
+cd fpga/firmware/c1p_floppy
+
+# Debug build (-g3 -Og) -> build/debug/c1p_floppy.elf (for OpenOCD/GDB RAM debugging)
+PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make
+
+# Release build (-Os) -> build/release/c1p_floppy.bin & c1p_floppy_fw.hex (for SPI flash boot)
+PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no
+```
+
+Both variants use separate output directories (`build/debug/` and `build/release/`), so switching requires no `make clean`. After linking, the makefile automatically checks that `c1p_floppy.bin` fits within the bootloader's **48,128-byte (`0xBC00`)** limit and generates `c1p_floppy_fw.hex` (one uppercase hex byte per line) for Efinity Programmer.
+
+### Building in Efinity RISC-V Embedded Software IDE v2026.2
+
+1. Launch **Efinity RISC-V Embedded Software IDE v2026.2** (from Efinity or standalone) and open `fpga/embedded_sw/sapphire/` as the Eclipse workspace.
+2. Import the firmware project via **File → Import → General → Existing Projects into Workspace**, pointing to `fpga/firmware/c1p_floppy/` with **"Copy projects into workspace" unchecked**.
+   - *(Optional)* Import `fpga/firmware/bootloader/` the same way if you want to build the bootloader from the IDE.
+3. **Check local paths:** The committed `.project`, `.cproject`, and `c1p_floppy_softTap.launch` files contain absolute workspace/BSP paths from the original development machine. After importing on a new machine, verify the workspace environment (`BSP=efinix/EfxSapphireSoc`, `PATH` to `toolchain/bin`) and update the linked BSP/OpenOCD paths in Project Properties / Run Configurations if needed.
+4. Select either the **Debug** (`make DEBUG=yes`) or **Release** (`make DEBUG=no`) build configuration and build the project.
+
+---
+
+## 5. Fast Firmware-Only Flash Update
+
+Because the application firmware lives at flash address `0x180000` (separate from the FPGA bitstream at `0x000000`), firmware changes do **not** require recompiling the FPGA:
+
+1. Build the release firmware: `make DEBUG=no`.
+2. In **Efinity Programmer** (with `fpga/c1p_floppy_ft4232h.json` installed in `$EFINITY_USER_DIR/pgm/boards/`, see [BOARD_SETUP.md](BOARD_SETUP.md#4-programming-the-internal-spi-flash)):
+   - **USB Target:** `C1P Floppy Board (FT4232H)` (FT4232H Channel B)
+   - **Image File:** `fpga/firmware/c1p_floppy/build/release/c1p_floppy_fw.hex`
+   - **Programming Mode:** `SPI Active using JTAG Bridge`
+   - **JTAG Bridge Image:** `u00210A79_t20.bit` (in Efinity's `pgm/bitstream/` directory)
+   - **Starting Flash Address:** `0x180000`
+   - **Erase Before Programming:** Checked (erases only the firmware region, preserving the bitstream at `0x000000`)
+3. Click **Start Program**, then press `SW1` (`CRST`) or power-cycle the board.
+
+> [!WARNING]
+> Always program `c1p_floppy_fw.hex` (raw hex generated by the makefile), **not** `c1p_floppy.hex` (Intel HEX generated by Efinix's `standalone.mk`, which Efinity Programmer rejects).
+
+---
+
+## 6. Creating a Combined Release Image
+
+To produce a single-pass flash image for `release/` (e.g. `release/c1p_floppy_v1.0.hex`):
+
+1. Open **Efinity Programmer** and choose **File → Combine Multiple Image Files**.
+2. Set **Mode** to **Generic Image Combination**.
+3. Add two input files:
+   - `fpga/outflow/c1p_floppy.hex` at address **`0x000000`**
+   - `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` at address **`0x180000`**
+4. Save the output as `release/c1p_floppy_v<major>.<minor>.hex`.
+
+This combined file can be flashed at starting address `0x000000` in a single pass using the Efinity Standalone Programmer (see [BOARD_SETUP.md](BOARD_SETUP.md#4-programming-the-internal-spi-flash)).
+
+---
+
+## 7. Testing & Debugging
+
+### Gateware Simulation (GHDL)
+
+Run all VHDL-2008 testbenches (`c1p_addr_decode`, `c1p_bus_if`, `c1p_bus_monitor`, `pia6820`, `acia6850`, `floppy_drive`, `c1p_floppy_apb`):
+
+```bash
+fpga/sim/run.sh
+```
+
+*(GHDL simulates the VHDL gateware only; Verilog `sapphire.v` and Efinix primitives are not included.)*
+
+### Firmware Host Unit Tests (`osi_disk`)
+
+`osi_disk.c` is transport-agnostic and includes a bit-accurate 6850 ACIA 8E1 receiver test suite that runs natively on Linux:
+
+```bash
+gcc -Wall -Wextra -Ifpga/firmware/c1p_floppy/src \
+  fpga/firmware/c1p_floppy/src/osi_disk.c \
+  fpga/firmware/c1p_floppy/tests/test_osi_disk.c \
+  -o /tmp/test_osi_disk && /tmp/test_osi_disk
+```
+
+### Live GDB Debugging via Soft TAP (OpenOCD)
+
+The Sapphire SoC enables a Soft TAP routed to **FT4232H Channel A** (independent of FPGA configuration JTAG on Channel B and the UART console on Channel C):
+
+- The FPGA must already be configured (from flash or volatile JTAG).
+- Use `fpga/firmware/c1p_floppy_ft4232h.cfg` (do **not** use the auto-generated `external.cfg`, which targets an FT232H and does not drive `ADBUS5` low to enable the TDO buffer `U15`).
+- In Efinity RISC-V IDE, launch the `c1p_floppy_softTap.launch` debug configuration to halt the core and load `build/debug/c1p_floppy.elf` into on-chip RAM.
