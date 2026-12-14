@@ -41,5 +41,5 @@ the bank-B address map) are documented in `fpga/GEMINI.md`.
   differ from the ones in the `fpga` repo; the old `soc_c1p` test design stayed there and is not
   part of this project.
 - Branch `master`, no remote yet.
-- Include "Co-authored-by:" line in generated commit comments.
+- Include "Co-authored-by: <model name> <noreply@google.com>" line in generated commit comments.
 - Follow Git standard comment conventions (50/72)
