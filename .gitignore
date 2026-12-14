@@ -15,11 +15,17 @@ _autosave-*
 /fpga/sim/work
 # Interface Designer GUI preferences (pin assignment options), written when the GUI opens
 /fpga/package_settings.xml
-# Regenerable Sapphire IP Manager output (example design, testbench, SpinalHDL sources, BSP);
-# the build only needs settings.json, sapphire.v and the files next to it.
-/fpga/ip/sapphire/*_devkit
-/fpga/ip/sapphire/Testbench
-/fpga/ip/sapphire/source
+# Regenerable Sapphire IP Manager output; keep only the IP configuration.
+/fpga/ip/sapphire/*
+!/fpga/ip/sapphire/settings.json
 /fpga/embedded_sw
 # Firmware build output (make / RISC-V IDE)
 /fpga/firmware/*/build
+# Proprietary Efinix documentation (kept locally only)
+/docs/an006-*.pdf
+/docs/an042-*.pdf
+/docs/efinity-*.pdf
+/docs/riscv-sapphire-*.pdf
+/docs/trion-*.pdf
+/pcb/datasheets/T20_Trion_*.pdf
+/pcb/datasheets/trion-*.pdf
