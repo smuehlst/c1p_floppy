@@ -241,7 +241,7 @@ shifter reproduces that without special cases.
 - **While a track loads (`track_valid = 0`):** buffer writes are blocked and reads return all ones
   (idle line, no start bits), which looks to the 6502 like a drive that is still settling.
 
-**BRAM budget** (`CLAUDE.md`): 90 of 204 blocks are free after the SoC. The 32 KB RAM expansion
+**BRAM budget** (`GEMINI.md`): 90 of 204 blocks are free after the SoC. The 32 KB RAM expansion
 takes 64, leaving 26 blocks (~13 KB). One 8 KB track buffer (16 blocks) covers both 5.25″ and 8″,
 single- or double-sided, leaving 10 blocks free.
 

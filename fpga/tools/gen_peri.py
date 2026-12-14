@@ -1,7 +1,7 @@
 # One-shot generator for c1p_floppy.peri.xml (Efinity Interface Designer Python API), kept as a
 # record of how the file was created. The .peri.xml is the source now: re-running this script
 # overwrites it and loses every change made in the Interface Designer GUI since.
-# Usage (Efinity environment: setup.sh + Java 21, see ../CLAUDE.md): python3 gen_peri.py <output dir>
+# Usage (Efinity environment: setup.sh + Java 21, see ../GEMINI.md): python3 gen_peri.py <output dir>
 import os
 import sys
 import pprint

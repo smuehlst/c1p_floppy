@@ -261,27 +261,27 @@
     "erc_exclusions": [
       [
         "pin_to_pin|4673600|673100|f2889114-64e9-4eb7-956e-5aae6d1b2829|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ],
       [
         "pin_to_pin|4673600|698500|db02fbb9-23ff-4f48-93a0-73df539a46d1|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ],
       [
         "pin_to_pin|4673600|723900|f4c3c861-ce3f-49ed-a3b7-b092b41136ea|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ],
       [
         "pin_to_pin|4673600|749300|c4cb4f19-44aa-4479-bad5-15b94cefb30e|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ],
       [
         "pin_to_pin|4673600|774700|8f8cac62-6aeb-4ac9-a12e-d3c6640c54fa|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ],
       [
         "pin_to_pin|4673600|800100|916062a7-7f67-4345-8897-2cf5288d0244|eb8d1291-59f2-4709-92ab-fda97a7d861d|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe|/8705d667-ba14-4cda-b869-479c63c278fe",
-        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/CLAUDE.md."
+        "Intended: unused U11 2B input tied to GND. J2's GND pin is typed power output in KiCad's USB_B_Micro symbol, so bidirectional vs power output is flagged. See pcb/GEMINI.md."
       ]
     ],
     "meta": {
