@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # fpga/ — Efinity design for the T20
 
 Gateware for U1 (Trion T20Q100F3, timing model C4) on the c1p_floppy board. Repository-wide
-context (layout, git, `TODO.md`) is in `../CLAUDE.md`; the board, its net naming (`C1P_*` /
+context (layout, git) is in `../CLAUDE.md`; the board, its net naming (`C1P_*` /
 `T_*`) and the translators the FPGA drives are described in `../pcb/CLAUDE.md`.
 
 ## Contents
@@ -44,7 +44,7 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 - `c1p_floppy_ft4232h.json` — Efinity Programmer board profile for the board's FT4232H
   (JTAG on BDBUS0–3, CRESET_N = BDBUS5, SS = BDBUS6; both are inputs in the FT4232H's
   UART mode, so opening channel B's serial port cannot reset the FPGA). It is used from
-  `$EFINITY_USER_DIR/pgm/boards/`, not from here (see `../TODO.md`).
+  `$EFINITY_USER_DIR/pgm/boards/`, not from here.
 
 ## Toolchain
 
@@ -203,7 +203,7 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no 
 - Top level: entity `c1p_floppy`, architecture `top`, in `top.vhd`; VHDL defaults to
   VHDL-2008, Verilog to Verilog-2001. Synthesis includes `ip/sapphire`.
 - Bitstream: active SPI x1 (the T20's internal flash), compression on, `io_weak_pullup` on. The
-  weak pull-ups matter: `../TODO.md` relies on them for pins that must stay unassigned.
+  weak pull-ups matter for pins that must stay unassigned.
 
 ## Sapphire RISC-V SoC (`ip/sapphire/`)
 
@@ -255,9 +255,8 @@ The schematic (`../pcb/c1p_floppy.kicad_sch`) is the source of truth for every U
 carries a `T_*` net. Get the current map from a netlist export (`../pcb/CLAUDE.md`) rather than
 from memory or the Efinix example designs.
 
-`../TODO.md` collects the gateware / Interface Designer requirements found in the schematic
-review — read its "Gateware" items before writing the top level or the pin assignments. The ones
-that can damage or lock up the host if missed:
+Key gateware / Interface Designer requirements from the schematic review (the ones that can damage
+or lock up the host if missed):
 
 - `T_DD = T_PHI2 and T_RW and board_selected`, low at all other times; otherwise the board
   fights the 600's 8T28 data buffers. `T_DD` also sets U11's direction.
@@ -265,7 +264,7 @@ that can damage or lock up the host if missed:
 - Leave pins 8, 14 (internal flash WP_N/HOLD_N) and 88 (NSTATUS, red LED) unassigned.
 - PLL reference: 12 MHz `T_CLK12M` on GPIOR_157_PLLIN (pin 54); turn off `is_bypass_lock`.
 - The address bus on bank B is scrambled for routing (e.g. pin 33 = `T_A0`, pin 32 = `T_A15`);
-  the full list is in `TODO.md` under "PCB layout: J1 fan-out".
+  get the exact mapping from the schematic netlist or `c1p_floppy.peri.xml`.
 
 ## Top-level wiring
 
@@ -290,7 +289,7 @@ schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`
   detect (low = card present).
 - Weak pull-ups on the UART RX and the soft-TAP inputs, which float while the FT4232H is idle.
 - Weak pull-downs on `t_d[7:0]`, `t_phi2` and `t_rw` (2026-11-10), which float while the
-  translators' 5 V side is off (see `../TODO.md`, "translators with the C1P off"). The address
+  translators' 5 V side is off (C1P powered off). The address
   inputs `t_a[15:0]` have none: the bank-B pins (LVDS as GPIO) support no weak pull-down, and
   the Interface Designer's design check fails if one is set there.
 

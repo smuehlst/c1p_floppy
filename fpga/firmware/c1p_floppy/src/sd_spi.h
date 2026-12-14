@@ -17,8 +17,7 @@
 
 /*
  * SPI1 clock divider after initialization: SCLK = 50 MHz / ((div + 1) * 2).
- * 4 = 5 MHz. Conservative until the microSD extender cable has been measured
- * (TODO.md, "Bring-up: find the SD clock that works with the real cable").
+ * 4 = 5 MHz. Conservative until the microSD extender cable has been measured.
  */
 #ifndef SD_FAST_DIV
 #define SD_FAST_DIV  4u

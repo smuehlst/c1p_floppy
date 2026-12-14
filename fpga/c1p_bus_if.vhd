@@ -7,7 +7,7 @@
 -- mirrored at $C050/$C090/$C0D0), each gated by its enable input (pia_en /
 -- acia_en).
 --
--- Safe state (TODO.md, L6): T_OE_N high (U11 off), T_DD low and T_D released
+-- Safe state: T_OE_N high (U11 off), T_DD low and T_D released
 -- until PHI2 has been seen toggling (ACTIVE_EDGES synchronized falling edges);
 -- back to that state when no falling edge arrives for IDLE_CLKS clocks.
 -- bus_active and the latched peripheral enables only change right after a

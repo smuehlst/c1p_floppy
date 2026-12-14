@@ -17,18 +17,16 @@ for the Ohio Scientific Challenger 1P computer.
 - `pcb/` — the KiCad 9 project (schematic, PCB, project-local symbol and footprint libraries,
   `datasheets/`). Board conventions and the KiCad workflow are in **`pcb/CLAUDE.md`** (also linked as `pcb/GEMINI.md`).
 - `fpga/` — the Efinity design for the T20 (started with a Sapphire RISC-V SoC) and the Efinity Programmer board profile `c1p_floppy_ft4232h.json` for the board's FT4232H. Toolchain and design notes are in **`fpga/CLAUDE.md`** (also linked as `fpga/GEMINI.md`).
-- `TODO.md` — open checks for both sides: PCB placement and routing, gateware / Interface
-  Designer pin assignments, BOM, first power-up. Add new open items there.
 - `docs/` — app notes, user guides; `docs/osi/` holds the Ohio Scientific references (C1P/600,
   610, 6850/6820/6502, OS-65D) and the emulators used as reference, catalogued in its `README.md`.
 
 ## Board ↔ FPGA
 
 The schematic is the source of truth for the FPGA pinout: each U1 pin carries a `T_*` net (see
-the signal domains in `pcb/CLAUDE.md`). When a schematic change moves an FPGA pin, record the new
-assignment in `TODO.md` as a gateware / Interface Designer item, and update the Efinity project
-once it exists. `TODO.md` already lists the gateware requirements found during the schematic review
-(DD equation, PLL reference clock, pins to leave unassigned, the bank-B address map).
+the signal domains in `pcb/CLAUDE.md`). When a schematic change moves an FPGA pin, update the
+Efinity project (`fpga/c1p_floppy.peri.xml`) and re-verify with `fpga/tools/pincheck.py`. Gateware
+requirements from the schematic review (DD equation, PLL reference clock, pins to leave unassigned,
+the bank-B address map) are documented in `fpga/CLAUDE.md`.
 
 ## Tooling & Review Conventions
 

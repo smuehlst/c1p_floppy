@@ -51,7 +51,7 @@ the FM flux pulses on the disk.
 ## 1. Partitioning: logic versus firmware
 
 The 6502 expects the answer to a read from `$C000` within the same φ2-high phase: about 500 ns at
-1 MHz, with the data valid about 100 ns before φ2 falls (`../TODO.md`, "DD"). Reads also have side
+1 MHz, with the data valid about 100 ns before φ2 falls. Reads also have side
 effects (reading the ACIA data register clears RDRF, reading a PIA port clears its IRQ flags).
 Interrupt latency plus an APB round trip on the Sapphire cannot meet that reliably.
 
@@ -110,7 +110,7 @@ effects and the interrupt routing.
   four times. ACIA: CS0 = /A5, CS1 = A4, RS = A0, so `$C010–$C01F` with its two registers
   mirrored eight times. `$C020–$C0FF` is not decoded by these chips. The C1P has no device of its
   own at `$Cxxx`.
-- **Read cycle:** `T_DD = T_PHI2 and T_RW and board_selected` (the 610's equation, `../TODO.md`),
+- **Read cycle:** `T_DD = T_PHI2 and T_RW and board_selected` (the 610's equation),
   low at all other times. While `T_DD` is high, drive `T_D` with the register selected by the
   synchronized address.
 - **Read side effects** (clear ACIA RDRF, clear PIA CRA/CRB bits 7/6) at the synchronized falling
@@ -119,7 +119,7 @@ effects and the interrupt routing.
 - **Write cycle:** at the synchronized falling φ2 edge, latch D from stage 4 (sampled 20–40 ns
   before φ2 fell), as the monitor does for LAST. The 6502 holds the data only about 10–30 ns after φ2
   falls, so the edge itself is too late.
-- **Safe states** (`../TODO.md`, L6 items): `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
+- **Safe states:** `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
   PHI2 has been seen toggling; back to that state when it stops. `T_DD`, `T_IRQ`, `T_NMI` and
   `T_OE_N` are always driven.
 - **Interrupts & interval timer:** on the 610, the PIA's IRQA and IRQB are tied together and reach

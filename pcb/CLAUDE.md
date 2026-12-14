@@ -1,7 +1,7 @@
 # CLAUDE.md — pcb/
 
 KiCad 9 project of the c1p_floppy board (schematic + 4-layer PCB). Repository-wide context
-(layout, git, `TODO.md`) is in `../CLAUDE.md`. Run the commands below from this directory.
+(layout, git) is in `../CLAUDE.md`. Run the commands below from this directory.
 
 ## Commands
 
@@ -58,12 +58,11 @@ is on. This is the single most important convention here:
   `TCK`/`TMS`/`TDI`/`TDO`, `CBUS*`, `CBSEL*`, `TESTN`, `RESET`) and the FT4232H (`FT_RESET_N`,
   `RXD`, `TXD`, `USB_D+`/`USB_D-`). `VIN_C1P` is the C1P's 5 V on J1 pin 11 but has no `C1P_` prefix on purpose: it
   belongs to the `Power` class. The 600 has no standard 5 V connection on J1: pin 11 needs a
-  hand-soldered wire from the 5 V rail (see `../TODO.md`, "600 mod").
+  hand-soldered wire from the 5 V rail on the 600.
 
 The translators between the two domains are two **74ALVC164245** (16-bit, B side = 5 V
 `C1P_*`, A side = 3.3 V `T_*`). Each channel `nBk ↔ nAk` carries `C1P_X` / `T_X` with the
-same X. The channel order follows the J1 pin order and the planned placement (see `../TODO.md`,
-"PCB layout: J1 fan-out"), so don't re-sort it:
+same X. The channel order follows the J1 pin order and the board placement, so don't re-sort it:
 
 - **U6** — address bus, both halves `DIR = OE = GND` (C1P → FPGA only).
 - **U11** — half 1 data (`DIR = T_DD`, `OE = T_OE_N`), half 2 `PHI2`/`RW` inputs
@@ -157,7 +156,7 @@ Functional blocks, by designator:
   stamped socket for flat IC leads), so the board clears the 600's chips by about 5.1 mm; the
   receptacles on top are probe points for round leads 0.40–0.56 mm, not Dupont pins. Pin
   numbers are those of the 600's J1; 5 V on pin 11 is a wire added on the 600. The footprint is
-  still `DIP-40_W15.24mm_MillMax_126` (same holes; see `../TODO.md`, "J1").
+  still `DIP-40_W15.24mm_MillMax_126` (same holes).
 - **J2** micro-USB (data + `VBUS` sense only), **J3** microSD with card detect (ESD: **U14**,
   USBLC6-4), **J4** 2-pin bench supply header, **J5** 1×5 FPGA debug header (`T_DBG1`–`T_DBG4`
   from the spare U1 pins 80, 79, 78, 77 through 33 Ω R56–R59, pin 5 GND; U1 pin 51 is unused, R55 is
@@ -210,11 +209,8 @@ Functional blocks, by designator:
   `single_global_label` and `simulation_model_issue` (no findings). The pin conflict matrix is
   KiCad's default.
 - **PCB: placed and fully routed** (2026-10-25). DRC: 0 violations (no errors, no warnings),
-  0 unconnected items, schematic parity clean. Clearances go down to the 0.15 mm net-class minimum at U1's 0.5 mm-pitch pins. Every
-  routing step is recorded in `../TODO.md` (sections "PCB layout: …") with its coordinates and the
-  reason for the chosen path; read the relevant item before moving a part or track there. FPGA
-  pins were swapped for routing (Swaps 1–6, same file). What remains before ordering is the
-  finishing list in `../TODO.md` (fabrication outputs, JLCPCB placement preview). Teardrops are
+  0 unconnected items, schematic parity clean. Clearances go down to the 0.15 mm net-class minimum at U1's 0.5 mm-pitch pins. FPGA
+  pins were swapped for routing. Teardrops are
   on the board; the final review of 2026-11-10 found ERC, DRC and parity clean.
   **Teardrops (`60b9669`):** on all vias and the round/oval THT pads, not on SMD pads, the
   rectangular J4.1/J5.1 or J2's shell. Every J1 signal pin has one (since 2026-11-11); the GND
@@ -243,8 +239,8 @@ Functional blocks, by designator:
   editing a pad there changes `defaults.pads` (drill/width/height) in `.kicad_pro`
   (2026-11-11: J1's 1.1 / 2.2 × 1.5 mm). It only seeds pads placed by hand; leave it.
   Placement basis: footprints imported with "Update PCB from Schematic" (`c0e61d2`), scripted
-  initial placement (2026-10-22), then adjusted per routing step. Fixed positions follow `../TODO.md`
-  ("PCB layout: J1 fan-out", J2/J3 at the bottom edge, top edge toward the 600's keyboard); the
+  initial placement (2026-10-22), then adjusted per routing step. Fixed positions keep J2/J3 at
+  the bottom edge and the top edge toward the 600's keyboard; the
   other parts sit next to the pins they serve. On the 80 × 90 mm outline: U7 at (86.175, 84) turned 90° (pins
   1–16 face down, USB pins 7/8 straight above U13 and J2; x 85.0–86.35 stays free for the pair),
   converters U2/U3 at y 100 bottom left (input cap, catch diode and inductor in one row above each
@@ -255,8 +251,7 @@ Functional blocks, by designator:
   edge) takes the revision from the board's title block; the schematic has its own title block,
   so a new revision is set in both (File → Page Settings in Pcbnew and Eeschema). Function
   labels on the silkscreen are board texts: `+` at J4, `GND` at J5 pin 5, `USER` at SW2, `CRST`
-  at SW1 (2026-11-10). Net names at the test points and LED labels do not fit (see
-  `../TODO.md`, "Test points"). No
+  at SW1 (2026-11-10). Net names at the test points and LED labels do not fit. No
   `JLCJLCJLCJLC` placeholder: JLCPCB now adds no order-number mark by default and would print it
   literally.
 - **Planes (zones, 2026-10-22):** In1.Cu = one `GND` zone over the whole board. In2.Cu is split
@@ -272,9 +267,7 @@ Functional blocks, by designator:
   the static `CDONE`). The unfinished placement
   from before the schematic review is in `git show 8d72e21:c1p_floppy.kicad_pcb` (project then
   at the repository root).
-- **`../TODO.md`** collects the open checks (PCB placement and routing notes, gateware pin
-  assignments, BOM and first power-up checks), grouped by the review finding they came from.
-  Add new open items there. `datasheets/` holds the part datasheets the symbols link to (sources in
+- `datasheets/` holds the part datasheets the symbols link to (sources in
   `datasheets/README.md`).
 
 ## Working with the files

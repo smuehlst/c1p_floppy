@@ -1,8 +1,7 @@
 # Ordering the board at JLCPCB
 
 How to generate the production files, upload them to JLCPCB and fill in the quote form for the
-PCB and its SMD assembly (PCBA). The settings are the ones recorded in `../TODO.md`
-("PCB layout: finishing", "Ordering: JLCPCB stock"); open checks stay there.
+PCB and its SMD assembly (PCBA).
 
 JLCPCB changes its form from time to time. Settings marked *(recorded)* were set and checked on
 the site (2026-10-25/26, test upload 2026-11-10). The other steps describe the usual flow, so
@@ -71,7 +70,7 @@ JLCPCB matches each BOM line to a part by its LCSC number. Check every line:
   part" means two parts with the same LCSC number have different Values in the schematic; give
   them the same Value and rerun the plugin.
 - **Parts that are not in JLCPCB's stock** have to be selected by hand from the private parts
-  library (they were bought in advance, see `../TODO.md`, "Ordering: JLCPCB stock"):
+  library (they were bought in advance):
   - **U1** T20Q100F3C4, bought through Parts Manager → Global Sourcing Parts (DigiKey).
   - **U6, U11** Nexperia 74ALVC164245DGG-QJ (C703536), pre-order. Do not accept the stocked TI
     SN74ALVC164245 as a substitute: it lacks the power-off protection this board relies on.

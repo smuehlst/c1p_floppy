@@ -7,7 +7,7 @@
  *   bit 3  microSD card detect (T_SD_DET_N), input, low = card present
  *
  * With the microSD extender the pseudo card stays in J3, so card detect always
- * reads "present" (TODO.md, microSD extender cable).
+ * reads "present".
  */
 #ifndef BOARD_H
 #define BOARD_H
