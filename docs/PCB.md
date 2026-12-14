@@ -36,7 +36,6 @@ All non-stock symbols and footprints are bundled in the repository and reference
   - `USB_Micro-B_Molex-105017-0001` (`J2`)
   - `ToolingHole_JLCPCB_1.152mm` (`H1`, `H2` SMT tooling holes)
 - All other symbols and footprints come from KiCad 9's standard libraries.
-- *(Note: `pcb/fp-lib-table` contains a legacy unused `footprints` entry pointing to a Windows path; it is harmless and does not affect any footprint on the board.)*
 
 ### Stackup & Design Rules
 

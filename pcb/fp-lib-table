@@ -1,5 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "footprints")(type "KiCad")(uri "E:/Users/stm/Documents/FPGA/Efinix/Bauteile SOC C1P/93LC56BT_E_SN/KiCADv6/footprints.pretty")(options "")(descr ""))
   (lib (name "c1p_floppy")(type "KiCad")(uri "${KIPRJMOD}/c1p_floppy.pretty")(options "")(descr "Project footprints"))
 )

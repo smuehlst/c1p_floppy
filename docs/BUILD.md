@@ -127,7 +127,7 @@ Both variants use separate output directories (`build/debug/` and `build/release
 1. Launch **Efinity RISC-V Embedded Software IDE v2026.2** (from Efinity or standalone) and open `fpga/embedded_sw/sapphire/` as the Eclipse workspace.
 2. Import the firmware project via **File → Import → General → Existing Projects into Workspace**, pointing to `fpga/firmware/c1p_floppy/` with **"Copy projects into workspace" unchecked**.
    - *(Optional)* Import `fpga/firmware/bootloader/` the same way if you want to build the bootloader from the IDE.
-3. **Check local paths:** The committed `.project`, `.cproject`, and `c1p_floppy_softTap.launch` files contain absolute workspace/BSP paths from the original development machine. After importing on a new machine, verify the workspace environment (`BSP=efinix/EfxSapphireSoc`, `PATH` to `toolchain/bin`) and update the linked BSP/OpenOCD paths in Project Properties / Run Configurations if needed.
+3. **Check workspace environment:** The committed `.project`, `.cproject`, and `c1p_floppy_softTap.launch` files use project-relative Eclipse variables (`PARENT-2-PROJECT_LOC`, `${ProjDirPath}`, `${project_loc:c1p_floppy}`, `${eclipse_home}`). Verify that the workspace environment sets `BSP=efinix/EfxSapphireSoc` and includes the IDE's `toolchain/bin` on `PATH`.
 4. Select either the **Debug** (`make DEBUG=yes`) or **Release** (`make DEBUG=no`) build configuration and build the project.
 
 ---

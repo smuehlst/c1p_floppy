@@ -21,14 +21,14 @@
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerExecutable" value="${eclipse_home}/../openocd/bin/openocd"/>
     <intAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerGdbPortNumber" value="3333"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerLog" value=""/>
-    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerOther" value="-c 'set bsp_loc {/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire}'&#13;&#10;-f '/home/stm/Dokumente/FPGA/c1p_floppy/fpga/firmware/c1p_floppy_ft4232h.cfg'&#13;&#10;-f '/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/debug_softTap.cfg'"/>
+    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerOther" value="-c 'set bsp_loc {${project_loc:c1p_floppy}/../../embedded_sw/sapphire}'&#13;&#10;-f '${project_loc:c1p_floppy}/../c1p_floppy_ft4232h.cfg'&#13;&#10;-f '${project_loc:c1p_floppy}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/debug_softTap.cfg'"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerTclPortNumber" value="6666"/>
     <intAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.gdbServerTelnetPortNumber" value="4444"/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.otherInitCommands" value=""/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.otherRunCommands" value=""/>
     <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.secondResetType" value="halt"/>
-    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.targetRegFile" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/sapphire_soc_32bit-reg.xml"/>
-    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.svdPath" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/sapphire_soc_xsvd.json"/>
+    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.openocd.targetRegFile" value="${project_loc:c1p_floppy}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/sapphire_soc_32bit-reg.xml"/>
+    <stringAttribute key="ilg.gnumcueclipse.debug.gdbjtag.svdPath" value="${project_loc:c1p_floppy}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/openocd/sapphire_soc_xsvd.json"/>
     <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.imageFileName" value=""/>
     <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.imageOffset" value=""/>
     <stringAttribute key="org.eclipse.cdt.debug.gdbjtag.core.ipAddress" value="localhost"/>

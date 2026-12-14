@@ -22,37 +22,37 @@
 							<tool id="org.eclipse.cdt.build.core.settings.holder.libs.1701515198" name="holder for library settings" superClass="org.eclipse.cdt.build.core.settings.holder.libs"/>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.1967862342" name="Assembly" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.1682251157" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/lib/gcc/riscv-none-elf/13.4.0/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include/sys"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/app"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//software/standalone/driver"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/lib/gcc/riscv-none-elf/13.4.0/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include/sys&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/app&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/software/standalone/driver&quot;"/>
 								</option>
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.1978698813" languageId="org.eclipse.cdt.core.assembly" languageName="Assembly" sourceContentType="org.eclipse.cdt.core.asmSource" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.1534940038" name="GNU C++" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.645080907" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/lib/gcc/riscv-none-elf/13.4.0/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include/sys"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/app"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//software/standalone/driver"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/lib/gcc/riscv-none-elf/13.4.0/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include/sys&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/app&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/software/standalone/driver&quot;"/>
 								</option>
 								<inputType id="org.eclipse.cdt.build.core.settings.holder.inType.463614078" languageId="org.eclipse.cdt.core.g++" languageName="GNU C++" sourceContentType="org.eclipse.cdt.core.cxxSource,org.eclipse.cdt.core.cxxHeader" superClass="org.eclipse.cdt.build.core.settings.holder.inType"/>
 							</tool>
 							<tool id="org.eclipse.cdt.build.core.settings.holder.1210592868" name="GNU C" superClass="org.eclipse.cdt.build.core.settings.holder">
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.incpaths.308384161" superClass="org.eclipse.cdt.build.core.settings.holder.incpaths" valueType="includePath">
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/lib/gcc/riscv-none-elf/13.4.0/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/local/efinity/efinity-riscv-ide-2026.1/Efinity-RISCV-IDE//..//toolchain/riscv-none-elf/include/sys"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/app"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//bsp/efinix/EfxSapphireSoc/include"/>
-									<listOptionValue builtIn="false" value="/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/bsp/..//software/standalone/driver"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/lib/gcc/riscv-none-elf/13.4.0/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${eclipse_home}/../toolchain/riscv-none-elf/include/sys&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/app&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/include&quot;"/>
+									<listOptionValue builtIn="false" value="&quot;${ProjDirPath}/../../embedded_sw/sapphire/software/standalone/driver&quot;"/>
 								</option>
 								<option IS_BUILTIN_EMPTY="false" IS_VALUE_EMPTY="false" id="org.eclipse.cdt.build.core.settings.holder.symbols.1328639762" superClass="org.eclipse.cdt.build.core.settings.holder.symbols" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="SYSTEM_UART_A_APB=SYSTEM_UART_0_IO_CTRL"/>

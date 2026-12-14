@@ -184,9 +184,7 @@ Functional blocks, by designator:
   0.148 mm, pad clearance 0.5 mm so the inner planes stay clear; board-only, excluded from BOM and
   position files, so no schematic symbol). Editing a footprint
   only on the board gives a `lib_footprint_mismatch` warning, so such changes go into a project
-  copy. All other footprints come from stock KiCad libraries. The `footprints` entry in
-  `fp-lib-table` points at a Windows path (`E:/Users/stm/...`) that does not resolve on Linux — it is unused
-  dead configuration, not a missing dependency. Don't try to "fix" it by inventing a path.
+  copy. All other footprints come from stock KiCad libraries.
 
 ## Current state of the design
 

@@ -75,11 +75,12 @@ starts it from Efinity. It brings its own GCC 13.4 (`toolchain/bin`, prefix `ris
 and OpenOCD. Its Eclipse workspace is `embedded_sw/sapphire/` (`.metadata` there), which also
 sets the workspace variable `BSP=efinix/EfxSapphireSoc`.
 
-- `firmware/c1p_floppy/` is registered in that workspace by its absolute path. It was created
+- `firmware/c1p_floppy/` is registered in that workspace by path. It was created
   inside `embedded_sw/` and moved here; after a move, delete it from the workspace (keeping the
   contents) and re-import it without copying. `.project`, `.cproject` and
-  `c1p_floppy_softTap.launch` hold absolute `/home/stm/...` paths to the BSP, drivers and
-  OpenOCD configs.
+  `c1p_floppy_softTap.launch` use project-relative Eclipse variables (`PARENT-2-PROJECT_LOC`,
+  `${ProjDirPath}`, `${project_loc:c1p_floppy}`, `${eclipse_home}`) for the BSP, drivers,
+  toolchain headers, and OpenOCD configs.
 - Its `makefile` takes the BSP, drivers and `start.S` from the generated tree
   (`STANDALONE = ../../embedded_sw/sapphire/software/standalone`) and defaults
   `BSP ?= efinix/EfxSapphireSoc`, so it also builds from the command line:

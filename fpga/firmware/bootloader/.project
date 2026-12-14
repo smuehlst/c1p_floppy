@@ -28,17 +28,17 @@
 		<link>
 			<name>common</name>
 			<type>2</type>
-			<location>/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/software/standalone/common</location>
+			<locationURI>PARENT-2-PROJECT_LOC/embedded_sw/sapphire/software/standalone/common</locationURI>
 		</link>
 		<link>
 			<name>driver</name>
 			<type>2</type>
-			<location>/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/software/standalone/driver</location>
+			<locationURI>PARENT-2-PROJECT_LOC/embedded_sw/sapphire/software/standalone/driver</locationURI>
 		</link>
 		<link>
 			<name>freertos_common</name>
 			<type>2</type>
-			<location>/home/stm/Dokumente/FPGA/c1p_floppy/fpga/embedded_sw/sapphire/software/freeRTOS/common</location>
+			<locationURI>PARENT-2-PROJECT_LOC/embedded_sw/sapphire/software/freeRTOS/common</locationURI>
 		</link>
 	</linkedResources>
 </projectDescription>
