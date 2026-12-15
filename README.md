@@ -11,6 +11,10 @@
 > [!IMPORTANT]
 > **OSI 600 (+5 V on J1 pin 11) modification required:** The original OSI 600 mainboard does not route +5 V to expansion connector `J1` pin 11. To power the board from the Challenger 1P, solder a short wire from the OSI 600's +5 V rail to `J1` pin 11 (see [User Guide](docs/USER_GUIDE.md#1-connecting-to-the-challenger-1p-osi-600)). For standalone bench testing, the board can be powered via its 2-pin `J4` header instead.
 
+| `c1p_floppy` Rev 1.0 PCB (SMD-assembled) | Installed on a Challenger 1P (OSI 600) |
+|:---:|:---:|
+| ![c1p_floppy Rev 1.0 PCB](docs/c1p_floppy.jpg) | ![c1p_floppy installed on Challenger 1P](docs/c1p_floppy_installed.jpg) |
+
 ---
 
 ## Architecture Overview

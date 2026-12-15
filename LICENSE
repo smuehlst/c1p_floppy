@@ -52,8 +52,8 @@ Domain Licenses (Original Works)
                 `docs/osi/c1p_disk_bootstrap.md`, `docs/osi/c1p_memory_map.md`,
                 `fpga/GEMINI.md`, `fpga/floppy_emulator.md`, `pcb/GEMINI.md`,
                 `pcb/JLCPCB_ORDER.md`, `pcb/datasheets/README.md`,
-                `release/README.md`) and original oscilloscope/bring-up photos
-                under `docs/bringup/`.
+                `release/README.md`) and original board and oscilloscope/bring-up
+                photos under `docs/` and `docs/bringup/`.
 
 Third-Party Components & Exclusions
 -----------------------------------

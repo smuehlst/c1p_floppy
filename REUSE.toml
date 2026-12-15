@@ -15,6 +15,7 @@ path = [
     "README.md",
     "GEMINI.md",
     "docs/*.md",
+    "docs/*.jpg",
     "docs/bringup/*.md",
     "docs/bringup/*.png",
     "docs/bringup/*.jpg",

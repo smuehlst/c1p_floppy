@@ -2,6 +2,8 @@
 
 The hardware design lives in `pcb/` and was created with **KiCad 9** (verified with `kicad-cli` 9.0.8). It is a 4-layer, 80 × 90 mm board with single-sided SMD assembly (top side only) and a small set of through-hole connectors and test loops soldered by hand.
 
+![c1p_floppy Rev 1.0 SMD-assembled PCB before hand-soldering through-hole parts](c1p_floppy.jpg)
+
 ---
 
 ## 1. Hardware Summary

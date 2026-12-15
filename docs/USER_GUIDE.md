@@ -20,6 +20,8 @@ This guide is for users who have an assembled and programmed `c1p_floppy` board 
    - **Orientation:** The board's bottom edge (`J2` micro-USB and `J3` microSD) faces away from the keyboard; the top edge faces toward the OSI 600's keyboard. Always verify pin 1 alignment before pressing the board down.
 3. Plug a micro-USB cable into `J2` if you want to use the serial management console (USB is optional during normal operation once `/c1p_floppy.cfg` is set up; the board is self-powered and draws no power from USB `VBUS`).
 
+![c1p_floppy installed on an Ohio Scientific Model 600 (Challenger 1P) mainboard](c1p_floppy_installed.jpg)
+
 ### Using a microSD Extender Cable
 
 If your Challenger 1P is inside its enclosure, you can bring the microSD slot outside using a ribbon extender (such as the Adafruit 3688).
