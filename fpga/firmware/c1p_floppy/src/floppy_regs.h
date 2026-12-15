@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * floppy_regs: APB3 slave 0 register map (c1p_floppy_apb.vhd).
  *
  * Base address: IO_APB_SLAVE_0_INPUT (0xF8100000, 4 KB window).

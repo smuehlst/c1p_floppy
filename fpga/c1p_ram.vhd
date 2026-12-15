@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- c1p_ram: 32 KB simple dual-port RAM (one write port, one registered read
 -- port, one clock), written for inference: Efinity maps it to 64 RAM5K blocks

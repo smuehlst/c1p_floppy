@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- track_ram: 8 KB (2048 x 32) simple dual-port RAM for the floppy track bit
 -- buffer (one write port, one registered read port, single clock).

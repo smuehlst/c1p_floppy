@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+# SPDX-License-Identifier: MIT
+
 PROJ_NAME=c1p_floppy
 STANDALONE = ../../embedded_sw/sapphire/software/standalone
 BSP ?= efinix/EfxSapphireSoc

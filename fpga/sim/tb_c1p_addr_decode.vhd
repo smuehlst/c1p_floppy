@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- tb_c1p_addr_decode: checks all 65536 addresses against an integer reference.
 --------------------------------------------------------------------------------

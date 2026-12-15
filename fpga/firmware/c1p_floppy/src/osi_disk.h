@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * osi_disk: Raw Ohio Scientific (OSI) floppy disk image parser, 8E1
  * track-to-bitstream encoder, and bitstream-to-raw track decoder (5.25" and
  * 8", single- and double-sided).

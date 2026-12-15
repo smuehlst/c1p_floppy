@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- acia6850: Motorola MC6850 Asynchronous Communications Interface Adapter
 -- (ACIA) in a single clock domain (peri_clk, 50 MHz).

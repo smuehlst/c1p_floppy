@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- tb_pia6820: GHDL testbench for pia6820 (MC6820 PIA).
 --

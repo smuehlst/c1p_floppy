@@ -77,3 +77,18 @@ c1p_floppy/
 - **Ohio Scientific 600 / 610 hardware & OS-65D references:** Catalogued in [docs/osi/README.md](docs/osi/README.md), including the OSI 600/610 schematics and the `W_osi` / `osiemu` emulators used to cross-check raw track formats.
 - **FatFs:** Generic FAT filesystem module by ChaN (`fpga/firmware/c1p_floppy/src/fatfs/`).
 - **Hardware bring-up & design notes:** Detailed hardware bring-up measurements are documented in [docs/bringup/BRINGUP_TEST_PLAN.md](docs/bringup/BRINGUP_TEST_PLAN.md) and [docs/bringup/BRINGUP_TEST_PROTOCOL.md](docs/bringup/BRINGUP_TEST_PROTOCOL.md); gateware architecture notes are in [fpga/floppy_emulator.md](fpga/floppy_emulator.md).
+
+---
+
+## License
+
+Original works in `c1p_floppy` (Copyright © 2023–2026 Stephan Mühlstrasser) are licensed by domain:
+
+| Component | Path | License |
+|---|---|---|
+| **PCB & Hardware Design** | `pcb/` | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
+| **FPGA Gateware & Tooling** | `fpga/*.vhd`, `fpga/sim/`, `fpga/tools/` | [MIT](LICENSES/MIT.txt) |
+| **RISC-V Firmware & Scripts** | `fpga/firmware/c1p_floppy/`, `pcb/hand_soldered_parts.py` | [MIT](LICENSES/MIT.txt) |
+| **Documentation & Media** | `README.md`, `docs/*.md`, `docs/bringup/` | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
+
+See [LICENSE](LICENSE) for the full summary and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components (ChaN's FatFs/`xprintf`, SaxonSoc/Efinix bootloader & Sapphire IP, KiCad-derived footprints) and excluded reference PDFs (`pcb/datasheets/`, `docs/osi/`).

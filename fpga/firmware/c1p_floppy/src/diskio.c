@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * diskio: FatFs low-level disk interface for the microSD card (drive 0) on SPI1.
  */
 #include "ff.h"

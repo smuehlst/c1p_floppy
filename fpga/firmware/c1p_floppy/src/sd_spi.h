@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * sd_spi: SD / SDHC card in SPI mode on the Sapphire's SPI1 (microSD socket J3).
  *
  * Wiring (top.vhd): SPI1 SCLK = T_SD_SCLK, data_0 = CMD/MOSI, data_1 = DAT0/MISO,

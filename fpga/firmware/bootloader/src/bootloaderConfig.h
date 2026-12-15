@@ -21,6 +21,9 @@
 //  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 //  SOFTWARE.
 //*-----------------------------------------------------------------------------------------
+// SPDX-FileCopyrightText: 2023 SaxonSoc contributors
+// SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser (c1p_floppy configuration)
+// SPDX-License-Identifier: MIT
 #pragma once
 
 #include "bsp.h"

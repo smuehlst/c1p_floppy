@@ -26,3 +26,7 @@ See [docs/BOARD_SETUP.md](../docs/BOARD_SETUP.md#4-programming-the-internal-spi-
 ## Building a New Release Image
 
 See [docs/BUILD.md](../docs/BUILD.md#6-creating-a-combined-release-image) for instructions on generating a new combined `.hex` file from compiled FPGA and firmware outputs.
+
+## License Note
+
+Combined `.hex` release images bundle the compiled Trion T20 FPGA bitstream (which integrates the project's MIT-licensed VHDL gateware with Efinix's Sapphire RISC-V SoC IP and the MIT-licensed SaxonSoc/Efinix bootloader) alongside the MIT-licensed `c1p_floppy` application firmware and ChaN's FatFs/`xprintf` modules. The Efinix Sapphire IP portion of any compiled bitstream is subject to Efinix's software/IP license terms and is not covered by the project's MIT license. See [LICENSE](../LICENSE) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) for details.

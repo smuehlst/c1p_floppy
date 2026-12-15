@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * sd_spi: SD / SDHC card in SPI mode on the Sapphire's SPI1.
  *
  * Follows the SD Physical Layer Simplified Specification (SPI mode) and the

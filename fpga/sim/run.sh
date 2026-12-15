@@ -1,4 +1,7 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+# SPDX-License-Identifier: MIT
+
 # Runs the gateware testbenches with GHDL (VHDL-2008). Work files go to sim/work/.
 # Usage: fpga/sim/run.sh  (from any directory). Exits non-zero on the first failure.
 set -e

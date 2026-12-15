@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- pia6820: Motorola MC6820 Peripheral Interface Adapter (PIA) in a single
 -- clock domain (peri_clk, 50 MHz).

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+// SPDX-License-Identifier: MIT
+
 // 1 MHz 5 V square-wave generator for c1p_floppy Phase 6 bring-up (C1P_PHI2).
 //
 // Uses AVR Timer1 in CTC mode to toggle OC1A in hardware with 50% duty cycle

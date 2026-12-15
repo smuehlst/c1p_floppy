@@ -1,0 +1,90 @@
+c1p_floppy — Multi-License Summary
+==================================
+
+Copyright (c) 2023-2026 Stephan Mühlstrasser
+
+`c1p_floppy` is an open-source hardware and FPGA/firmware project. Because PCB
+hardware, FPGA gateware, embedded firmware, and documentation have different
+legal requirements, original works in this repository are licensed by domain
+as listed below. Full canonical license texts are located in the `LICENSES/`
+directory.
+
+Domain Licenses (Original Works)
+--------------------------------
+
+1. PCB & Hardware Design (`pcb/`, excluding third-party items below)
+   - License:   CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0)
+   - Full text: LICENSES/CERN-OHL-P-2.0.txt
+   - Scope:     KiCad 9 schematic (`pcb/c1p_floppy.kicad_sch`), 4-layer PCB
+                layout (`pcb/c1p_floppy.kicad_pcb`), project and design rules
+                (`pcb/c1p_floppy.kicad_pro`, `pcb/c1p_floppy.kicad_dru`,
+                `pcb/fabrication-toolkit-options.json`, `pcb/fp-lib-table`,
+                `pcb/sym-lib-table`), project-local symbol library
+                (`pcb/Efinix.kicad_sym`), original footprint
+                (`pcb/c1p_floppy.pretty/ToolingHole_JLCPCB_1.152mm.kicad_mod`),
+                and pinout planning sheet (`pcb/t20_pinout-c1p_floppy.ods`).
+
+2. FPGA Gateware, Testbenches & Build Tooling (`fpga/`, excluding `firmware/`)
+   - License:   MIT License (MIT)
+   - Full text: LICENSES/MIT.txt
+   - Scope:     All VHDL-2008 RTL modules (`fpga/*.vhd`), GHDL testbenches and
+                runner (`fpga/sim/*`), Efinity project/constraint/programmer
+                configurations (`fpga/c1p_floppy.xml`, `fpga/c1p_floppy.peri.xml`,
+                `fpga/c1p_floppy.sdc`, `fpga/ip/sapphire/settings.json`,
+                `fpga/c1p_floppy_ft4232h.json`,
+                `fpga/c1p_floppy_ft4232h_eeprom.conf`), and helper scripts
+                (`fpga/tools/*.py`).
+
+3. Firmware & Auxiliary Scripts (`fpga/firmware/c1p_floppy/`, scripts, bring-up)
+   - License:   MIT License (MIT)
+   - Full text: LICENSES/MIT.txt
+   - Scope:     Original C firmware sources, headers, linker script, makefile,
+                host unit tests, and IDE/OpenOCD configurations under
+                `fpga/firmware/c1p_floppy/` (excluding `src/fatfs/`),
+                `pcb/hand_soldered_parts.py`, and
+                `docs/bringup/phi2_1mhz/phi2_1mhz.ino`.
+
+4. Documentation & Media (`README.md`, `docs/`, `pcb/JLCPCB_ORDER.md`, etc.)
+   - License:   Creative Commons Attribution 4.0 International (CC-BY-4.0)
+   - Full text: LICENSES/CC-BY-4.0.txt
+   - Scope:     Original Markdown documentation (`README.md`, `GEMINI.md`,
+                `docs/*.md`, `docs/bringup/*.md`, `docs/osi/README.md`,
+                `docs/osi/c1p_disk_bootstrap.md`, `docs/osi/c1p_memory_map.md`,
+                `fpga/GEMINI.md`, `fpga/floppy_emulator.md`, `pcb/GEMINI.md`,
+                `pcb/JLCPCB_ORDER.md`, `pcb/datasheets/README.md`,
+                `release/README.md`) and original oscilloscope/bring-up photos
+                under `docs/bringup/`.
+
+Third-Party Components & Exclusions
+-----------------------------------
+
+The following files and build-time dependencies are NOT covered by the original
+project licenses above and remain subject to their respective upstream terms
+(see `THIRD_PARTY_NOTICES.md` for full details and notices):
+
+- `fpga/firmware/c1p_floppy/src/fatfs/`:
+  FatFs (R0.16 w/ patch 2) and xprintf by ChaN — FatFs 1-clause BSD-style
+  license (`fpga/firmware/c1p_floppy/src/fatfs/LICENSE.txt`).
+
+- `fpga/firmware/bootloader/`:
+  Derived from the SaxonSoc / Efinix Sapphire standalone bootloader — MIT
+  License, Copyright (c) 2023-2025 SaxonSoc contributors (modifications for
+  `c1p_floppy` are also licensed under MIT).
+
+- `pcb/c1p_floppy.pretty/` (KiCad-derived footprints):
+  `DIP-40_W15.24mm_MillMax_126.kicad_mod`, `D_SOD-123FL_onsemi.kicad_mod`, and
+  `USB_Micro-B_Molex-105017-0001.kicad_mod` are modified copies of stock KiCad
+  footprints and remain under CC-BY-SA-4.0 with the KiCad Library License
+  Exception (`LICENSES/CC-BY-SA-4.0.txt`).
+
+- Efinix Sapphire RISC-V SoC IP & pre-built release images (`release/*.hex`):
+  Generated Sapphire RTL (`fpga/ip/sapphire/sapphire.v`) and Efinix BSP files
+  (`fpga/embedded_sw/`) are not tracked in this repository and are generated
+  locally by Efinity. Any compiled `.hex` flash release images contain Efinix
+  Sapphire IP and are subject to Efinix's software/IP license terms.
+
+- Reference datasheets & vintage manuals (`pcb/datasheets/*.pdf`,
+  `docs/osi/*.pdf`, `docs/osi/DiskDriverRoutines.txt`):
+  Copyright of their respective original manufacturers and publishers. They are
+  included strictly as technical references and are explicitly excluded from
+  the open-source licenses of this repository.

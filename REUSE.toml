@@ -1,0 +1,119 @@
+version = 1
+SPDX-PackageName = "c1p_floppy"
+SPDX-PackageSupplier = "Stephan Mühlstrasser"
+
+# Repository configuration and license metadata
+[[annotations]]
+path = [".gitignore", ".geminiignore", ".claude/settings.json", "LICENSE", "THIRD_PARTY_NOTICES.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023-2026 Stephan Mühlstrasser"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Documentation and original bring-up media
+[[annotations]]
+path = [
+    "README.md",
+    "GEMINI.md",
+    "docs/*.md",
+    "docs/bringup/*.md",
+    "docs/bringup/*.png",
+    "docs/bringup/*.jpg",
+    "docs/osi/README.md",
+    "docs/osi/c1p_disk_bootstrap.md",
+    "docs/osi/c1p_memory_map.md",
+    "fpga/GEMINI.md",
+    "fpga/floppy_emulator.md",
+    "pcb/GEMINI.md",
+    "pcb/JLCPCB_ORDER.md",
+    "pcb/datasheets/README.md",
+    "release/README.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023-2026 Stephan Mühlstrasser"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# PCB & hardware design files (CERN-OHL-P-2.0)
+[[annotations]]
+path = [
+    "pcb/c1p_floppy.kicad_sch",
+    "pcb/c1p_floppy.kicad_pcb",
+    "pcb/c1p_floppy.kicad_pro",
+    "pcb/c1p_floppy.kicad_dru",
+    "pcb/Efinix.kicad_sym",
+    "pcb/c1p_floppy.pretty/ToolingHole_JLCPCB_1.152mm.kicad_mod",
+    "pcb/fabrication-toolkit-options.json",
+    "pcb/fp-lib-table",
+    "pcb/sym-lib-table",
+    "pcb/t20_pinout-c1p_floppy.ods",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023-2026 Stephan Mühlstrasser"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+# KiCad-derived footprints (CC-BY-SA-4.0 with KiCad Library License Exception)
+[[annotations]]
+path = [
+    "pcb/c1p_floppy.pretty/DIP-40_W15.24mm_MillMax_126.kicad_mod",
+    "pcb/c1p_floppy.pretty/D_SOD-123FL_onsemi.kicad_mod",
+    "pcb/c1p_floppy.pretty/USB_Micro-B_Molex-105017-0001.kicad_mod",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "KiCad Developers",
+    "2026 Stephan Mühlstrasser",
+]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# FPGA project, constraint, programmer, and firmware IDE metadata files (MIT)
+[[annotations]]
+path = [
+    "fpga/c1p_floppy.xml",
+    "fpga/c1p_floppy.peri.xml",
+    "fpga/c1p_floppy.sdc",
+    "fpga/c1p_floppy_ft4232h.json",
+    "fpga/c1p_floppy_ft4232h_eeprom.conf",
+    "fpga/ip/sapphire/settings.json",
+    "fpga/firmware/c1p_floppy_ft4232h.cfg",
+    "fpga/firmware/c1p_floppy/.project",
+    "fpga/firmware/c1p_floppy/.cproject",
+    "fpga/firmware/c1p_floppy/.settings/*",
+    "fpga/firmware/c1p_floppy/c1p_floppy_softTap.launch",
+    "fpga/firmware/bootloader/.project",
+    "fpga/firmware/bootloader/.cproject",
+    "fpga/firmware/bootloader/.settings/*",
+    "fpga/firmware/bootloader/makefile",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Stephan Mühlstrasser"
+SPDX-License-Identifier = "MIT"
+
+# Third-party: ChaN FatFs and xprintf
+[[annotations]]
+path = "fpga/firmware/c1p_floppy/src/fatfs/**"
+precedence = "override"
+SPDX-FileCopyrightText = "ChaN"
+SPDX-License-Identifier = "LicenseRef-FatFs"
+
+# Third-party: SaxonSoc / Efinix bootloader sources (MIT)
+[[annotations]]
+path = [
+    "fpga/firmware/bootloader/src/main.c",
+    "fpga/firmware/bootloader/src/bootloaderConfig.h",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2023-2025 SaxonSoc contributors",
+    "2026 Stephan Mühlstrasser",
+]
+SPDX-License-Identifier = "MIT"
+
+# Third-party copyrighted reference documents (excluded from project open-source licenses)
+[[annotations]]
+path = [
+    "pcb/datasheets/*.pdf",
+    "docs/osi/*.pdf",
+    "docs/osi/DiskDriverRoutines.txt",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Respective original authors and publishers (see THIRD_PARTY_NOTICES.md)"
+SPDX-License-Identifier = "LicenseRef-ThirdParty-Copyrighted"

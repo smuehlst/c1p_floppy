@@ -10,6 +10,7 @@
 		(rev "1.0")
 		(company "Stephan Mühlstrasser")
 		(comment 1 "Ohio Scientific Challenger 1P (OSI 600) expansion board, Efinix Trion T20Q100F3C4")
+		(comment 2 "License: CERN-OHL-P-2.0")
 	)
 	(lib_symbols
 		(symbol "74xGxx:74LVC1G125"

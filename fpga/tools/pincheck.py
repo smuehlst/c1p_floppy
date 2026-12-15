@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+# SPDX-License-Identifier: MIT
+
 # Compare the compiled pinout with the schematic: every core name in outflow/c1p_floppy.pinout.csv
 # must sit on the U1 pin whose net the schematic gives it; also lists T_* nets the design leaves
 # unused and checks that pins 8, 14 and 88 stay unassigned.

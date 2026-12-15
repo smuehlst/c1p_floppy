@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- c1p_bus_monitor: read-only APB3 view of the C1P bus (J1) for bring-up.
 --

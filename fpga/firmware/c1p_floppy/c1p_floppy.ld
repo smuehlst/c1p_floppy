@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * Project-local linker script for c1p_floppy (48 KB on-chip RAM at 0xF9000000).
  *
  * Based on embedded_sw/sapphire/bsp/efinix/EfxSapphireSoc/linker/default.ld.

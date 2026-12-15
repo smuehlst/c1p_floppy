@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * floppy_mgr: Floppy drive image manager, /c1p_floppy.cfg auto-mount config,
  * polled track loader, and dirty-track write-back for c1p_floppy_apb.
  */

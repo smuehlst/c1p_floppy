@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+# SPDX-License-Identifier: MIT
+
 """List the hand-soldered parts of the board as CSV.
 
 The hand-soldered parts are the schematic symbols with "Exclude from bill of

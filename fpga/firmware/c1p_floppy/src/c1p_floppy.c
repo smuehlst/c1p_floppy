@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * c1p_floppy: Sapphire RISC-V firmware for the OSI 610 floppy emulator.
  *
  * - Console on UART0 (FT4232H channel C, 115200 8N1).

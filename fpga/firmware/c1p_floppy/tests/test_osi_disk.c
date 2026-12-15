@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * Host unit tests for osi_disk (raw OSI geometry detection & 8E1 bitstream
  * encoding). Simulates an MC6850 ACIA 8E1 /1 receiver bit-by-bit to verify
  * parity, framing, index gap, Track 0 bootstrap, and OS-65D multi-sector

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+# SPDX-License-Identifier: MIT
+
 # One-shot generator for c1p_floppy.peri.xml (Efinity Interface Designer Python API), kept as a
 # record of how the file was created. The .peri.xml is the source now: re-running this script
 # overwrites it and loses every change made in the Interface Designer GUI since.

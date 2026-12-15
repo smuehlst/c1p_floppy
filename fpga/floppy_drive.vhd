@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- floppy_drive: OSI 610 floppy drive model (2 drives, 5.25" / 8", single- or
 -- double-sided) with a shared 8 KB (65,536-bit) track buffer in BRAM.

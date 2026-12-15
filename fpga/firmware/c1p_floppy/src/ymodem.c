@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * ymodem: YMODEM (128-byte SOH and 1024-byte STX, CRC-16) file receiver.
  */
 #include "ymodem.h"

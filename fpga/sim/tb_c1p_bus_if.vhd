@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- tb_c1p_bus_if: 6502 bus cycles against c1p_bus_if with RAM, pia6820, and
 -- acia6850 connected.

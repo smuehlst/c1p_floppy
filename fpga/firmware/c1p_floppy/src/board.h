@@ -1,4 +1,8 @@
 /*
+ * SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+ * SPDX-License-Identifier: MIT
+ */
+/*
  * board: GPIO0 of the c1p_floppy board (top.vhd).
  *
  *   bit 0  LED1 (D5), output, high = on

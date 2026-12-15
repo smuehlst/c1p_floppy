@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 Stephan Mühlstrasser
+-- SPDX-License-Identifier: MIT
+
 --------------------------------------------------------------------------------
 -- c1p_floppy_apb: APB3 slave 0 wrapper combining floppy_drive (with its 8 KB
 -- track buffer) and c1p_bus_monitor (moved to offset 0x100).
