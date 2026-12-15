@@ -2,8 +2,8 @@ Third-Party Copyrighted Reference Materials
 ===========================================
 
 The files marked with `LicenseRef-ThirdParty-Copyrighted` (component datasheets
-in `pcb/datasheets/*.pdf` and vintage hardware/OS manuals in `docs/osi/*.pdf`
-and `docs/osi/DiskDriverRoutines.txt`) are third-party reference documents
+in `pcb/datasheets/*.pdf` and the commented disk driver listing
+`docs/osi/DiskDriverRoutines.txt`) are third-party reference documents
 copyrighted by their respective manufacturers, authors, or publishers.
 
 They are NOT licensed under the open-source licenses of the `c1p_floppy`

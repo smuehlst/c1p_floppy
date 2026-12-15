@@ -83,8 +83,10 @@ project licenses above and remain subject to their respective upstream terms
   locally by Efinity. Any compiled `.hex` flash release images contain Efinix
   Sapphire IP and are subject to Efinix's software/IP license terms.
 
-- Reference datasheets & vintage manuals (`pcb/datasheets/*.pdf`,
-  `docs/osi/*.pdf`, `docs/osi/DiskDriverRoutines.txt`):
-  Copyright of their respective original manufacturers and publishers. They are
+- Reference datasheets & vintage listings (`pcb/datasheets/*.pdf`,
+  `docs/osi/DiskDriverRoutines.txt`):
+  Copyright of their respective original manufacturers and authors. They are
   included strictly as technical references and are explicitly excluded from
-  the open-source licenses of this repository.
+  the open-source licenses of this repository. Vintage OSI and chip reference
+  PDFs catalogued in `docs/osi/README.md` are not distributed in this
+  repository.

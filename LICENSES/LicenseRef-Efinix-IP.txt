@@ -1,0 +1,13 @@
+Efinix Sapphire SoC IP in Compiled Bitstreams
+=============================================
+
+Compiled FPGA bitstreams and combined SPI flash release images (`release/*.hex`)
+bundle the project's MIT-licensed VHDL gateware and RISC-V application firmware
+(including ChaN's FatFs/xprintf) together with the compiled Efinix Sapphire
+RISC-V SoC IP (`efx_soc`, Copyright (C) 2013-2026 Efinix Inc. All rights
+reserved.).
+
+The Efinix IP portion of any compiled bitstream or release image is subject to
+Efinix's software and IP license terms and is NOT covered by the MIT license of
+the project's original VHDL and C sources. See `THIRD_PARTY_NOTICES.md` and
+`release/README.md` for details.

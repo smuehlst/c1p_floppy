@@ -4,7 +4,7 @@ SPDX-PackageSupplier = "Stephan Mühlstrasser"
 
 # Repository configuration and license metadata
 [[annotations]]
-path = [".gitignore", ".geminiignore", ".claude/settings.json", "LICENSE", "THIRD_PARTY_NOTICES.md"]
+path = [".gitignore", ".geminiignore", "release/.gitignore", "LICENSE", "THIRD_PARTY_NOTICES.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2023-2026 Stephan Mühlstrasser"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -107,11 +107,22 @@ SPDX-FileCopyrightText = [
 ]
 SPDX-License-Identifier = "MIT"
 
+# Compiled release flash images (MIT gateware/firmware + FatFs + Efinix Sapphire IP)
+[[annotations]]
+path = "release/*.hex"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2023-2026 Stephan Mühlstrasser",
+    "2023-2025 SaxonSoc contributors",
+    "ChaN",
+    "2013-2026 Efinix Inc.",
+]
+SPDX-License-Identifier = "MIT AND LicenseRef-FatFs AND LicenseRef-Efinix-IP"
+
 # Third-party copyrighted reference documents (excluded from project open-source licenses)
 [[annotations]]
 path = [
     "pcb/datasheets/*.pdf",
-    "docs/osi/*.pdf",
     "docs/osi/DiskDriverRoutines.txt",
 ]
 precedence = "override"

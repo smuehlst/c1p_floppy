@@ -5,6 +5,13 @@ OS-65D, collected as the reference for the floppy emulator (`../../fpga/floppy_e
 Catalogued on 2026-10-27. "Text" says whether the PDF has a searchable text layer (OCR); scans
 without one have to be read page by page.
 
+> [!NOTE]
+> The copyrighted reference PDFs catalogued below are **not** distributed in this repository
+> (git-ignored via `/docs/osi/*.pdf`). Most of these vintage manuals and schematics can be
+> obtained from the online archives listed in the [Online](#online) section below. Only the
+> original Markdown notes (`c1p_memory_map.md`, `c1p_disk_bootstrap.md`) and
+> `DiskDriverRoutines.txt` are tracked here.
+
 ## OSI hardware
 
 | File | Document | Pages | Text | Contents / use |

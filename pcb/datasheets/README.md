@@ -1,12 +1,11 @@
 # Datasheets
 
 Referenced from the symbols' Datasheet fields as `${KIPRJMOD}/datasheets/<file>`.
-Initial set copied on 2026-10-18 from `~/Dokumente/FPGA/Efinix/Bauteile SOC C1P`;
-further files downloaded on 2026-10-18.
+Catalogued against the schematic symbols (2026-10-18 onward).
 
 | Refs | Part | File | Document | Original file name |
 |---|---|---|---|---|
-| U1 | T20Q100F3C4 | `T20_Trion_DS_v6.0.pdf` | Efinix Trion T20 Data Sheet v6.0 | `trion20-ds-v6.0.pdf` |
+| U1 | T20Q100F3C4 | `T20_Trion_DS_v6.0.pdf` *(not tracked; download from Efinix)* | Efinix Trion T20 Data Sheet v6.0 | `trion20-ds-v6.0.pdf` |
 | U2, U3 | LM2832Z | `LM2832.pdf` | TI LM2832 (SNVS455A) | `Spannungsregler/lm2832.pdf` |
 | U6, U11 | 74ALVC164245 | `74ALVC164245-Q100.pdf` | Nexperia 74ALVC164245-Q100 Rev. 5 | `74ALVC164245_Q100.pdf` |
 | U7 | FT4232H | `FT4232H.pdf` | FTDI DS_FT4232H | `DS_FT4232H.pdf` |
@@ -41,7 +40,8 @@ further files downloaded on 2026-10-18.
 | J1 (footprint) | Mill-Max 123-43-640-41-001000 | `MillMax_123-43-640-41-001000.pdf` | Mill-Max data sheet of the plain wire-wrap socket with the same pin sleeve; source of the 0.043" (1.09 mm) mounting hole used for J1's footprint | `123-43-640-41-001000.pdf` |
 
 The OSI 600 and 610 schematics, the reference for J1's pinout (600 sheet 1) and for the 610 end of
-the bus (610 sheet 1), are in `../../docs/osi/` (`OSI_600_schematic.pdf`, `OSI_610_schematic.pdf`).
+the bus (610 sheet 1), are catalogued in `../../docs/osi/README.md` (`OSI_600_schematic.pdf`,
+`OSI_610_schematic.pdf`; not tracked in git).
 
 Note: L1/L2 replace the obsolete NR4018T1R5N (review H6). Their footprint is
 `Inductor_SMD:L_Taiyo-Yuden_NR-40xx` (2 × 1.2 × 3.7 mm pads, 2.8 mm pitch), which matches the
@@ -67,4 +67,4 @@ No longer used by any symbol (kept for reference): `SS14FL.pdf` (D2 is now an SS
 onsemi and hongjiacheng BSS138, MMUN2211, LCXND4040, RS-282G05A3, the 1- and 2-level Mill-Max sockets and the Samtec ESQ strips,
 J1 until 2026-10-30, and the Multicomp test pins, TP1–TP9 until 2026-10-30).
 
-App notes, user guides and the WEBENCH designs for U2/U3 are in `../../docs/` (repo root, not tracked).
+Proprietary Efinix app notes and user guides are kept locally in `../../docs/` and are not tracked in git.

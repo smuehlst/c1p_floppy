@@ -36,10 +36,6 @@ the bank-B address map) are documented in `fpga/GEMINI.md`.
 
 ## Git
 
-- Own repository since 2026-10-19, split from the `fpga` monorepo
-  (`~/Dokumente/FPGA/Altera/fpga`, folder `efinix/c1p_floppy`) with its history. Commit hashes
-  differ from the ones in the `fpga` repo; the old `soc_c1p` test design stayed there and is not
-  part of this project.
-- Branch `master`, no remote yet.
+- Default branch: `master`.
 - Include "Co-authored-by: <model name> <noreply@google.com>" line in generated commit comments.
-- Follow Git standard comment conventions (50/72)
+- Follow Git standard comment conventions (50/72).

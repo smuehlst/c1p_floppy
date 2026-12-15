@@ -25,7 +25,7 @@ This document lists third-party code, hardware libraries, vendor IP, and referen
 
 - **Configuration (tracked):** `fpga/ip/sapphire/settings.json` (project configuration parameters)
 - **Generated IP (gitignored):** `fpga/ip/sapphire/sapphire.v` and associated RAM initialization files are generated locally by the Efinity IP Manager (`efx_soc`) and carry Efinix's proprietary notice (`Copyright (C) 2013-2026 Efinix Inc. All rights reserved.`). They are **not** redistributed in source form in this repository.
-- **Compiled release images (`release/*.hex`):** Combined SPI flash images contain the Trion T20 bitstream (including the compiled Efinix Sapphire SoC IP) together with the compiled bootloader and application firmware. The Efinix IP portion of any compiled bitstream is subject to Efinix's software and IP license terms rather than the MIT license of the project's original VHDL sources.
+- **Compiled release images (`release/*.hex`):** Combined SPI flash images contain the Trion T20 bitstream (including the compiled Efinix Sapphire SoC IP) together with the compiled bootloader and application firmware. The Efinix IP portion of any compiled bitstream is subject to Efinix's software and IP license terms rather than the MIT license of the project's original VHDL sources (see [LICENSES/LicenseRef-Efinix-IP.txt](LICENSES/LicenseRef-Efinix-IP.txt)).
 
 ---
 
@@ -47,4 +47,4 @@ This document lists third-party code, hardware libraries, vendor IP, and referen
 The following third-party reference documents are copyrighted by their respective original manufacturers, authors, or publishers and are **explicitly excluded** from the open-source licenses of this repository (`CERN-OHL-P-2.0`, `MIT`, `CC-BY-4.0`):
 
 - **`pcb/datasheets/*.pdf`** — Component datasheets and mechanical drawings from Texas Instruments, Nexperia, FTDI, Microchip, SiTime, STMicroelectronics, onsemi, Samsung, JinRui, Sunlord, Taiyo Yuden, Molex, Hirose, Adafruit, XKB Connection, Comax/C&K, Multicomp, Preci-Dip, Samtec, and Mill-Max (catalogued in [pcb/datasheets/README.md](pcb/datasheets/README.md)).
-- **`docs/osi/*.pdf` and `docs/osi/DiskDriverRoutines.txt`** — Vintage Ohio Scientific 600/610 manuals and schematics, Howard W. Sams *Servicing Data for Computer Boards 600 & 610* (© 1979), Motorola / Altera / MOS Technology chip datasheets, Isotron Inc. and Software Consultants OS-65D manuals, and Chris McIntosh's commented disk driver listing (catalogued in [docs/osi/README.md](docs/osi/README.md)).
+- **`docs/osi/DiskDriverRoutines.txt`** — Chris McIntosh's commented disk driver listing (*Disk Driver Routines for OSI's Disk Basic in RAM*, May 1980; catalogued in [docs/osi/README.md](docs/osi/README.md)). Vintage OSI 600/610, OS-65D, and chip reference PDFs catalogued in [docs/osi/README.md](docs/osi/README.md) are **not** distributed in this repository.

@@ -46,8 +46,8 @@ Rerun the plugin after every board or schematic change. `production/` must be ne
    | Mark on PCB | **Remove Mark** (preselected; the board has no `JLCJLCJLCJLC` text) | *(recorded)* |
    | Tooling holes | **Added by Customer** (H1/H2) | *(recorded)* |
    | Confirm production file | **Yes** | *(recorded)* |
-   | Solder mask / silkscreen colour | not recorded yet; add here after the next quote | |
-   | Impedance control | not recorded yet. The USB pair is designed for 90 Ω on this stackup | |
+   | Solder mask / silkscreen colour | Any standard color (e.g. green with white silkscreen) | |
+   | Impedance control | Optional (the USB pair is routed for ~90 Ω on this stackup) | |
 
 4. Check the price: about **€7.13 for 5 bare boards** (2026-10-25). Much more means a wrong
    setting. The usual cause is the via hole: anything below 0.3 mm is "high precision"
@@ -69,9 +69,9 @@ JLCPCB matches each BOM line to a part by its LCSC number. Check every line:
 - **All lines ticked and matched.** "Multiple lines in the BOM have been matched to the same
   part" means two parts with the same LCSC number have different Values in the schematic; give
   them the same Value and rerun the plugin.
-- **Parts that are not in JLCPCB's stock** have to be selected by hand from the private parts
-  library (they were bought in advance):
-  - **U1** T20Q100F3C4, bought through Parts Manager → Global Sourcing Parts (DigiKey).
+- **Parts that are not in JLCPCB's regular stock** must be ordered in advance via JLCPCB
+  Parts Manager (Global Sourcing / pre-order) and selected from your private parts library:
+  - **U1** T20Q100F3C4, ordered through Parts Manager → Global Sourcing Parts (e.g. DigiKey).
   - **U6, U11** Nexperia 74ALVC164245DGG-QJ (C703536), pre-order. Do not accept the stocked TI
     SN74ALVC164245 as a substitute: it lacks the power-off protection this board relies on.
 - **U10** must be C830041 (SiT1602AI-22-33E-12.000000). Select it again if another part was

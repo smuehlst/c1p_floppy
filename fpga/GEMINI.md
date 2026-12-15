@@ -10,7 +10,7 @@ context (layout, git) is in `../GEMINI.md`; the board, its net naming (`C1P_*` /
 
 ## Contents
 
-The Efinity project lives directly in this directory (created with Efinity 2026.1):
+The Efinity project lives directly in this directory (Efinity 2026.2):
 
 - `c1p_floppy.xml` — the project file.
 - `top.vhd` — top level (entity `c1p_floppy`, architecture `top`): Sapphire instance,
@@ -48,17 +48,16 @@ The Efinity project lives directly in this directory (created with Efinity 2026.
 
 ## Toolchain
 
-Efinity 2026.1 is installed in `~/local/efinity/2026.1`. Source its environment before using the
+Efinity 2026.2 is installed in `~/local/efinity/2026.2`. Source its environment before using the
 command-line tools:
 
 ```bash
-source ~/local/efinity/2026.1/bin/setup.sh
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64   # as in ~/local/bin/efinity.sh,
-export PATH="$JAVA_HOME/bin:$PATH"                    # the default JVM is too new
+source ~/local/efinity/2026.2/bin/setup.sh
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64   # if the default JVM is too new
+export PATH="$JAVA_HOME/bin:$PATH"
 efx_run --prj c1p_floppy.xml -f compile   # synthesis + place & route + bitstream
 ```
 
-The user starts the GUI with `~/local/bin/efinity.sh`, which sets up the same environment.
 The compile passes with timing met; the remaining synthesis warnings come from `sapphire.v`,
 except the two on the undecoded address bits in `c1p_addr_decode.vhd` (intended).
 
@@ -70,7 +69,7 @@ final newline); restore the file from git afterwards when only the formatting ch
 
 ## Firmware (`firmware/`)
 
-The Efinity RISC-V IDE 2026.1 is installed in `~/local/efinity/efinity-riscv-ide-2026.1`; the user
+The Efinity RISC-V IDE 2026.2 is installed in `~/local/efinity/efinity-riscv-ide-2026.2`; the user
 starts it from Efinity. It brings its own GCC 13.4 (`toolchain/bin`, prefix `riscv-none-elf-`)
 and OpenOCD. Its Eclipse workspace is `embedded_sw/sapphire/` (`.metadata` there), which also
 sets the workspace variable `BSP=efinix/EfxSapphireSoc`.
@@ -87,8 +86,8 @@ sets the workspace variable `BSP=efinix/EfxSapphireSoc`.
 
 ```bash
 cd firmware/c1p_floppy
-PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make            # -Og -g3 → build/debug/
-PATH=~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin:$PATH make DEBUG=no   # -Os → build/release/ (flash boot)
+PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make            # -Og -g3 → build/debug/
+PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no   # -Os → build/release/ (flash boot)
 ```
 
 - Debug / release: `DEBUG` (`soc.mk`: `DEBUG ?= yes`, `DEBUG_OG ?= yes`) selects the flags in
@@ -321,8 +320,8 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 
 ## Antigravity & Agent Tooling Notes
 
-- **Symlinked Rules:** This file is linked as `fpga/GEMINI.md` and read alongside `../GEMINI.md` and `../pcb/GEMINI.md`.
-- **CLI-only Execution:** Only invoke non-interactive CLI tools (`sim/run.sh`, `tools/pincheck.py`, `efx_run`, and `make` with `~/local/efinity/efinity-riscv-ide-2026.1/toolchain/bin`). Never launch `~/local/bin/efinity.sh` or the Eclipse IDE from agent commands.
+- **Repository Rules:** This file is read alongside `../GEMINI.md` and `../pcb/GEMINI.md`.
+- **CLI-only Execution:** Only invoke non-interactive CLI tools (`sim/run.sh`, `tools/pincheck.py`, `efx_run`, and `make` with `~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin`). Never launch the Efinity GUI or the Eclipse IDE from agent commands.
 - **Project & Interface Designer Files:** Never edit `c1p_floppy.xml` or `c1p_floppy.peri.xml` while `.lock` exists. When running `efx_run`, restore `c1p_floppy.xml` via `git checkout -- c1p_floppy.xml` afterward if only XML whitespace/attribute order changed.
 - **Context Hygiene:** Do not read `work_*/`, `embedded_sw/`, or raw `sapphire.v` unless specifically debugging SoC integration; inspect `outflow/c1p_floppy.pinout.csv` and `.rpt` summary files selectively.
 

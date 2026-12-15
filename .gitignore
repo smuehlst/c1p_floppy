@@ -29,3 +29,5 @@ _autosave-*
 /docs/trion-*.pdf
 /pcb/datasheets/T20_Trion_*.pdf
 /pcb/datasheets/trion-*.pdf
+# Vintage OSI and chip reference PDFs (kept locally only)
+/docs/osi/*.pdf
