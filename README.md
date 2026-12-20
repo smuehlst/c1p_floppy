@@ -9,7 +9,7 @@
 - **Self-contained single-board design** built around an **Efinix Trion T20Q100F3C4** FPGA (with internal SPI flash and a Sapphire RISC-V soft SoC) and safe 5 V ↔ 3.3 V level translation (`74ALVC164245` with `Ioff` power-off isolation).
 
 > [!IMPORTANT]
-> **OSI 600 (+5 V on J1 pin 11) modification required:** The original OSI 600 mainboard does not route +5 V to expansion connector `J1` pin 11. To power the board from the Challenger 1P, solder a short wire from the OSI 600's +5 V rail to `J1` pin 11 (see [User Guide](docs/USER_GUIDE.md#1-connecting-to-the-challenger-1p-osi-600)). For standalone bench testing, the board can be powered via its 2-pin `J4` header instead.
+> **OSI 600 (+5 V on J1 pin 11) modification required:** The original OSI 600 mainboard does not route +5 V to expansion connector `J1` pin 11. To power the board from the Challenger 1P, solder a short wire on the bottom of the OSI 600 PCB from the +5 V rail to `J1` pin 11 (see [User Guide](docs/USER_GUIDE.md#1-connecting-to-the-challenger-1p-osi-600) and [modification photo](docs/c1p_expansion_socket_5V_pin_11.jpg)). For standalone bench testing, the board can be powered via its 2-pin `J4` header instead.
 
 | `c1p_floppy` Rev 1.0 PCB (SMD-assembled) | Installed on a Challenger 1P (OSI 600) |
 |:---:|:---:|

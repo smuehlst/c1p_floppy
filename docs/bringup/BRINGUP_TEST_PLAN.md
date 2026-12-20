@@ -158,7 +158,7 @@ Solder `J1` (after dry-fitting) or probe directly at `J1` pads/pins:
 
 ## Phase 7: Final Pre-Connection & First Power-On in the Challenger 1P
 
-- [ ] **Inspect the 600's pin-11 5 V mod:** Confirm the wire to `J1` pin 11 on the 600 is stranded ≥ AWG 24/26, short, strain-relieved, and soldered to a wide 5 V rail. With the 600 powered on (board **not** installed), measure **+5.0 V** at socket pin 11 vs. pin 8/40 (`GND`).
+- [ ] **Inspect the 600's pin-11 5 V mod:** Confirm the wire to `J1` pin 11 on the 600 is stranded ≥ AWG 24/26, short, strain-relieved, and soldered to a wide 5 V rail ([reference photo](../c1p_expansion_socket_5V_pin_11.jpg)). With the 600 powered on (board **not** installed), measure **+5.0 V** at socket pin 11 vs. pin 8/40 (`GND`).
 - [ ] **Mechanical fit (600 powered off):** Seat the board into `J1` and verify clearance over the 600's socketed ICs (~5.1 mm under the board; verify trimmed `J5` tails clear the chip column) and keyboard/case clearance.
 - [ ] **First power-on in the 600:**
   - Re-verify `VCC`/`VCCIO` sequencing (`TP6`/`TP5`) on the C1P's slower 5 V rail.

@@ -9,9 +9,11 @@ This guide is for users who have an assembled and programmed `c1p_floppy` board 
 ### Required OSI 600 Modification (+5 V on J1 Pin 11)
 
 > [!IMPORTANT]
-> The factory OSI 600 mainboard does **not** supply +5 V on expansion connector `J1` pin 11. Before plugging `c1p_floppy` into your Challenger 1P for bus-powered operation, add a short wire on the OSI 600 mainboard from the **+5 V rail** to **`J1` pin 11**.
+> The factory OSI 600 mainboard does **not** supply +5 V on expansion connector `J1` pin 11. Before plugging `c1p_floppy` into your Challenger 1P for bus-powered operation, solder a short wire on the **bottom side** of the OSI 600 mainboard from the wide **+5 V rail** to **`J1` pin 11** (verify +5.0 V at pin 11 vs. `GND` on pin 8 or 40 before plugging in `c1p_floppy`).
 
 `c1p_floppy` protects `J1` pin 11 with a resettable 0.75 A PTC fuse (`F1`) and an OR-ing Schottky diode (`D7`). Because `D7` and `D8` isolate the C1P supply from the bench header `J4`, you can also leave `J4` unused during normal C1P operation.
+
+![Challenger 1P (OSI 600) bottom-side modification: short wire soldered from the wide +5 V rail to pin 11 of the 40-pin J1 expansion socket](c1p_expansion_socket_5V_pin_11.jpg)
 
 ### Seating the Board
 
