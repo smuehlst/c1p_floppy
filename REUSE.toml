@@ -12,6 +12,7 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # Documentation and original bring-up media
 [[annotations]]
 path = [
+    "CHANGELOG.md",
     "README.md",
     "GEMINI.md",
     "docs/*.md",
