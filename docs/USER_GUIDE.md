@@ -103,14 +103,23 @@ Before removing the microSD card or powering off immediately after a disk write,
 
 ### Supported OSI Disk Image Formats
 
-`c1p_floppy` supports raw byte-level Ohio Scientific track images (the same format used by `W_osi` and `osiemu`):
+`c1p_floppy` natively supports headerless raw byte-level Ohio Scientific track images (the `W_osi` format). The on-screen disk selector (`C800G`) lists `.65d` and `.img` files in `/`:
 
 | Format | Extensions | Bytes / Track | Tracks / Side | Sides |
 |---|---|---|---|---|
-| **5.25"** (125 kbit/s, `φ2/8`) | `.img`, `.65d`, `.os5` | 2,304 (`0x0900`, 9 pages) | 35, 40, or 80 | Single- or double-sided |
-| **8"** (250 kbit/s, `φ2/4`) | `.os8`, `.img`, `.65d` | 3,072 / 3,328 / 3,584 / 3,840 (12–15 pages) | 77 | Single- or double-sided |
+| **5.25"** (125 kbit/s, `φ2/8`) | `.65d`, `.img` | 2,304 (`0x0900`, 9 pages) | 35, 40, or 80 | Single- or double-sided |
+| **8"** (250 kbit/s, `φ2/4`) | `.65d`, `.img` | 3,072 / 3,328 / 3,584 / 3,840 (12–15 pages) | 77 | Single- or double-sided |
 
-Geometry (5.25" vs. 8", single- vs. double-sided, side-sequential vs. cylinder-interleaved DS layout) is auto-detected from file size, extension, and track header probing. If an ambiguous image needs a hint, override it via `/c1p_floppy.cfg` (`type`, `sides`) or `fdc mount` options (`525`/`8`, `ss`/`ds`).
+Geometry (5.25" vs. 8", single- vs. double-sided, side-sequential vs. cylinder-interleaved DS layout) is auto-detected from file size and track header probing. If an ambiguous image needs a hint, override it via `/c1p_floppy.cfg` (`type`, `sides`) or `fdc mount` options (`525`/`8`, `ss`/`ds`).
+
+#### Converting `.os5` (`OSIDISKBITSTREAM`) Images
+
+`.os5` files used by `osiemu` and distributions such as **CP/M-65** (`osi600mf.os5`) are **bitstream containers** (a 256-byte `OSIDISKBITSTREAM` header followed by 3,328-byte pre-framed 8E1 tracks), not headerless raw `.65d` images. Convert them to `.65d` on your host PC before copying to the microSD card using [tools/os5_to_65d.py](../tools/os5_to_65d.py):
+
+```bash
+python3 tools/os5_to_65d.py osi600mf.os5
+# writes osi600mf.65d (40 tracks, 92,160 bytes)
+```
 
 ---
 

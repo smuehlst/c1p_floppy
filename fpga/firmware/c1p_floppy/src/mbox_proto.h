@@ -97,7 +97,7 @@
 #define MBOX_STAT_FL_DIRTY      0x40u
 
 /* MBOX_CMD_LIST_FIRST filter flags (ARG2) */
-#define MBOX_LIST_FLT_IMAGES    0x01u   /* .img / .65d / .os5 / .os8 only */
+#define MBOX_LIST_FLT_IMAGES    0x01u   /* .img / .65d only */
 
 /* MBOX_CMD_LIST_FIRST / LIST_NEXT response payload layout ($C110..) */
 #define MBOX_ENT_OFF_IDX_LO     0u

@@ -272,8 +272,10 @@ single- or double-sided, leaving 10 blocks free.
   so in-place sector rewrites do not clobber the following sector.
 - **Image formats:** because the buffer holds bit cells, the logic does not depend on the image
   format; converting is firmware work.
-  - **First:** raw OSI byte-level track images as in W_osi (`.img`, `.65d`, `.os5`, `.os8`,
+  - **First:** headerless raw OSI byte-level track images as in W_osi (`.65d`, `.img`,
     5.25″ and 8″, single- and double-sided): add start, even parity, stop bits, gaps and sync.
+    `osiemu` `OSIDISKBITSTREAM` `.os5` containers can be converted to `.65d` on the host with
+    `tools/os5_to_65d.py`.
   - **Later:** flux/bitstream images (HFE from Greaseweazle or HxC): FM-decode the bit cells.
 
 ### APB register map (proposal)

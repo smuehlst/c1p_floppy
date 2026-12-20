@@ -58,38 +58,6 @@ uint8_t osi_to_bcd(uint8_t const val)
 	return (uint8_t) (((val / 10u) << 4) | (val % 10u));
 }
 
-static char ascii_lower(char const c)
-{
-	if ((c >= 'A') && (c <= 'Z'))
-	{
-		return (char) (c + ('a' - 'A'));
-	}
-	return c;
-}
-
-static bool has_ext_ci(char const *const name, char const *const ext)
-{
-	if (name == NULL)
-	{
-		return false;
-	}
-	size_t const nlen = strlen(name);
-	size_t const elen = strlen(ext);
-	if (nlen < elen)
-	{
-		return false;
-	}
-	char const *const tail = name + (nlen - elen);
-	for (size_t i = 0u; i < elen; i++)
-	{
-		if (ascii_lower(tail[i]) != ascii_lower(ext[i]))
-		{
-			return false;
-		}
-	}
-	return true;
-}
-
 /* Search buf[0..len-1] for OS-65D track header: 0x43 0x57 <bcd_trk> 0x58. */
 static bool find_os65d_header(uint8_t const *const buf, size_t const len,
 		uint8_t const track, size_t *const pos_out)
@@ -291,6 +259,7 @@ bool osi_disk_detect_geom(char const *const filename, uint32_t const file_size,
 		int8_t const hint_8inch, uint8_t const hint_sides,
 		osi_geom_t *const out)
 {
+	(void) filename;
 	if ((out == NULL) || (file_size == 0u))
 	{
 		return false;
@@ -302,16 +271,6 @@ bool osi_disk_detect_geom(char const *const filename, uint32_t const file_size,
 	}
 	if (hint_8inch == 0)
 	{
-		return detect_525(file_size, read_at, read_ctx, hint_sides, out);
-	}
-
-	/* Auto drive size: use extension as preference, then fall back */
-	if (has_ext_ci(filename, ".os8"))
-	{
-		if (detect_8inch(file_size, read_at, read_ctx, hint_sides, out))
-		{
-			return true;
-		}
 		return detect_525(file_size, read_at, read_ctx, hint_sides, out);
 	}
 

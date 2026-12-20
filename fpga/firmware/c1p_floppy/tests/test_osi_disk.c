@@ -182,7 +182,7 @@ static void test_geom_detection(void)
 	img184[40u * 2304u + 1u] = 0x57u;
 	img184[40u * 2304u + 2u] = 0x40u;
 	img184[40u * 2304u + 3u] = 0x58u;
-	assert(osi_disk_detect_geom("BIG80.OS5", sizeof img184, mem_read_at, &mi,
+	assert(osi_disk_detect_geom("BIG80.65D", sizeof img184, mem_read_at, &mi,
 			-1, 0u, &g));
 	assert(!g.is_8inch && (g.tracks == 80u) && (g.sides == 1u));
 
@@ -217,7 +217,7 @@ static void test_geom_detection(void)
 	assert(osi_disk_track_offset(&g, 1u, 1u) == 3u * 2304u);
 
 	/* 8" SS variants */
-	assert(osi_disk_detect_geom("DISK.OS8", 77u * 3584u, NULL, NULL, -1, 0u, &g));
+	assert(osi_disk_detect_geom("DISK8.65D", 77u * 3584u, NULL, NULL, -1, 0u, &g));
 	assert(g.is_8inch && (g.tracks == 77u) && (g.sides == 1u)
 			&& (g.raw_track_bytes == 3584u) && (g.bit_track_len == 41667u));
 
@@ -230,12 +230,13 @@ static void test_geom_detection(void)
 			&& (g.raw_track_bytes == 3840u));
 
 	/* 8" DS variant */
-	assert(osi_disk_detect_geom("DS8.OS8", 154u * 3584u, NULL, NULL, -1, 0u, &g));
+	assert(osi_disk_detect_geom("DS8.65D", 154u * 3584u, NULL, NULL, -1, 0u, &g));
 	assert(g.is_8inch && (g.tracks == 77u) && (g.sides == 2u)
 			&& (g.raw_track_bytes == 3584u));
 
-	/* Invalid size rejected */
+	/* Invalid sizes rejected (including 40-track OSIDISKBITSTREAM .os5) */
 	assert(!osi_disk_detect_geom("BAD.IMG", 12345u, NULL, NULL, -1, 0u, &g));
+	assert(!osi_disk_detect_geom("OSI600MF.OS5", 133376u, NULL, NULL, -1, 0u, &g));
 }
 
 static void test_track0_boot_encoding(void)

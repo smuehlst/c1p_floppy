@@ -3,7 +3,7 @@
 `c1p_floppy` is an open-hardware expansion board and FPGA/RISC-V design that plugs directly into the **Ohio Scientific Challenger 1P (OSI 600)** 40-pin expansion bus (`J1`) and provides:
 
 - **32 KB RAM extension** (`$2000–$9FFF`), expanding a standard 8 KB Challenger 1P to 40 KB of contiguous RAM.
-- **Dual-drive OSI 610 floppy disk controller emulation** (`$C000–$C01F`, 6820 PIA + 6850 ACIA) supporting **5.25"** and **8"** single- and double-sided raw OSI disk images (`.img`, `.65d`, `.os5`, `.os8`) for **OS-65D**.
+- **Dual-drive OSI 610 floppy disk controller emulation** (`$C000–$C01F`, 6820 PIA + 6850 ACIA) supporting **5.25"** and **8"** single- and double-sided raw OSI disk images (`.65d`, `.img`) for **OS-65D** (with a host converter in `tools/os5_to_65d.py` for `.os5` `OSIDISKBITSTREAM` images such as CP/M-65).
 - **microSD card storage** (FAT12/FAT16/FAT32) with automatic disk mounting via `/c1p_floppy.cfg` and automatic dirty-track write-back.
 - **USB serial management console** (115200 8N1 over FT4232H) with live disk mounting, write-protect control, YMODEM image uploads, and a real-time 6502 bus monitor.
 - **Self-contained single-board design** built around an **Efinix Trion T20Q100F3C4** FPGA (with internal SPI flash and a Sapphire RISC-V soft SoC) and safe 5 V ↔ 3.3 V level translation (`74ALVC164245` with `Ioff` power-off isolation).
@@ -71,14 +71,15 @@ c1p_floppy/
 │   ├── sim/                   # GHDL VHDL-2008 gateware testbenches
 │   └── tools/                 # Interface Designer & pinout verification scripts
 ├── pcb/                       # KiCad 9 schematic, 4-layer PCB, local libraries, JLCPCB guide
-└── release/                   # Versioned combined flash images (release/c1p_floppy_v1.0.hex)
+├── release/                   # Versioned combined flash images (release/c1p_floppy_v1.0.hex)
+└── tools/                     # Host utilities (e.g. os5_to_65d.py disk image converter)
 ```
 
 ---
 
 ## Credits & References
 
-- **Ohio Scientific 600 / 610 hardware & OS-65D references:** Catalogued in [docs/osi/README.md](docs/osi/README.md), including the OSI 600/610 schematics and the `W_osi` / `osiemu` emulators used to cross-check raw track formats.
+- **Ohio Scientific 600 / 610 hardware & OS-65D references:** Catalogued in [docs/osi/README.md](docs/osi/README.md), including the OSI 600/610 schematics and the `W_osi` emulator used to cross-check raw track formats.
 - **FatFs:** Generic FAT filesystem module by ChaN (`fpga/firmware/c1p_floppy/src/fatfs/`).
 - **Hardware bring-up & design notes:** Detailed hardware bring-up measurements are documented in [docs/bringup/BRINGUP_TEST_PLAN.md](docs/bringup/BRINGUP_TEST_PLAN.md) and [docs/bringup/BRINGUP_TEST_PROTOCOL.md](docs/bringup/BRINGUP_TEST_PROTOCOL.md); gateware architecture notes are in [fpga/floppy_emulator.md](fpga/floppy_emulator.md).
 
@@ -92,7 +93,7 @@ Original works in `c1p_floppy` (Copyright © 2023–2026 Stephan Mühlstrasser) 
 |---|---|---|
 | **PCB & Hardware Design** | `pcb/` | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
 | **FPGA Gateware & Tooling** | `fpga/*.vhd`, `fpga/sim/`, `fpga/tools/` | [MIT](LICENSES/MIT.txt) |
-| **RISC-V Firmware & Scripts** | `fpga/firmware/c1p_floppy/`, `pcb/hand_soldered_parts.py` | [MIT](LICENSES/MIT.txt) |
+| **RISC-V Firmware & Scripts** | `fpga/firmware/c1p_floppy/`, `pcb/hand_soldered_parts.py`, `tools/` | [MIT](LICENSES/MIT.txt) |
 | **Documentation & Media** | `README.md`, `docs/*.md`, `docs/bringup/` | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
 See [LICENSE](LICENSE) for the full summary and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party components (ChaN's FatFs/`xprintf`, SaxonSoc/Efinix bootloader & Sapphire IP, KiCad-derived footprints) and excluded reference PDFs (`pcb/datasheets/`, `docs/osi/`).

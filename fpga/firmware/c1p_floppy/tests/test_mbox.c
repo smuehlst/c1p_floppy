@@ -109,9 +109,9 @@ static void test_disk_image_filter(void)
 {
 	assert(mbox_is_disk_image_name("os65d.img"));
 	assert(mbox_is_disk_image_name("GAMES.65D"));
-	assert(mbox_is_disk_image_name("boot.Os5"));
-	assert(mbox_is_disk_image_name("cpm_8in.OS8"));
 
+	assert(!mbox_is_disk_image_name("boot.Os5"));
+	assert(!mbox_is_disk_image_name("cpm_8in.OS8"));
 	assert(!mbox_is_disk_image_name("c1p_floppy.cfg"));
 	assert(!mbox_is_disk_image_name("c1p_menu.bin"));
 	assert(!mbox_is_disk_image_name("._os65d.img"));

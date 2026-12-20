@@ -10,11 +10,13 @@
  * Transport-agnostic (no FatFs or hardware register dependencies) so it can
  * be unit-tested on the host as well as linked into the Sapphire firmware.
  *
- * Supported raw byte-level track image formats (as in W_osi / osiemu):
- *   - 5.25" (.img, .65d, .os5): 2304 B/track (0x0900 = 9 pages),
+ * Supported headerless raw byte-level track image formats (W_osi format):
+ *   - 5.25" (.65d, .img): 2304 B/track (0x0900 = 9 pages),
  *     35/40/80 tracks per side, single- or double-sided.
- *   - 8"    (.os8, .img, .65d): 3072/3328/3584/3840 B/track (12..15 pages),
+ *   - 8"    (.65d, .img): 3072/3328/3584/3840 B/track (12..15 pages),
  *     77 tracks per side, single- or double-sided.
+ *   (osiemu OSIDISKBITSTREAM .os5 containers are not parsed natively; convert
+ *    them to .65d with tools/os5_to_65d.py first.)
  *
  * Bitstream output matches floppy_drive.vhd + acia6850.vhd:
  *   - 32-bit words packed LSB-first (bit 0 = earliest bit cell).

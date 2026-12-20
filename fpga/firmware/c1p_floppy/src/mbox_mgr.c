@@ -107,8 +107,7 @@ bool mbox_is_disk_image_name(char const *const name)
 		return false;
 	}
 	char const *const ext = name + (nlen - 4u);
-	return streq_ci(ext, ".img") || streq_ci(ext, ".65d")
-			|| streq_ci(ext, ".os5") || streq_ci(ext, ".os8");
+	return streq_ci(ext, ".img") || streq_ci(ext, ".65d");
 }
 
 #ifndef MBOX_HOST_TEST
