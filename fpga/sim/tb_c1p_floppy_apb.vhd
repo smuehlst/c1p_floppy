@@ -90,6 +90,14 @@ architecture sim of tb_c1p_floppy_apb is
     signal acia_tx_ce   : std_logic;
     signal acia_txd     : std_logic;
 
+    signal mbox_en      : std_logic;
+    signal mbox_raddr   : std_logic_vector(7 downto 0);
+    signal mbox_waddr   : std_logic_vector(7 downto 0);
+    signal mbox_rdata   : std_logic_vector(7 downto 0);
+    signal mbox_wr_stb  : std_logic;
+    signal rom_raddr    : std_logic_vector(6 downto 0);
+    signal rom_rdata    : std_logic_vector(7 downto 0);
+
     -- APB3 master signals
     signal apb_paddr    : std_logic_vector(11 downto 0) := (others => '0');
     signal apb_psel     : std_logic := '0';
@@ -159,7 +167,20 @@ begin
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
         acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb
+        acia_rd_stb => acia_rd_stb,
+        mbox_en     => mbox_en,
+        mbox_raddr  => mbox_raddr,
+        mbox_waddr  => mbox_waddr,
+        mbox_rdata  => mbox_rdata,
+        mbox_wr_stb => mbox_wr_stb,
+        rom_raddr   => rom_raddr,
+        rom_rdata   => rom_rdata
+    );
+
+    u_boot_rom : entity work.c1p_boot_rom
+    port map (
+        addr => rom_raddr,
+        data => rom_rdata
     );
 
     u_pia : entity work.pia6820
@@ -225,6 +246,12 @@ begin
         bus_active  => bus_active,
         phi2_fall   => phi2_fall,
         floppy_en   => floppy_en,
+        mbox_en     => mbox_en,
+        mbox_raddr  => mbox_raddr,
+        mbox_waddr  => mbox_waddr,
+        mbox_wdata  => io_wdata,
+        mbox_rdata  => mbox_rdata,
+        mbox_wr_stb => mbox_wr_stb,
         irq_o       => irq_o,
         pa_in       => pia_pa_in,
         pa_out      => pia_pa_out,

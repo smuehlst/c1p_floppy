@@ -18,8 +18,11 @@ The Efinity project lives directly in this directory (Efinity 2026.2):
 - `c1p_bus_monitor.vhd` — read-only APB3 slave on Sapphire APB slave 0 (see below).
 - `c1p_bus_if.vhd` — the board's slave interface on the C1P bus: synchronizers, PHI2
   activity / safe state, `T_DD`, `T_OE_N`, `T_D`, and the RAM extension (see "C1P bus" below).
-- `c1p_addr_decode.vhd` — combinational C1P address decoder (RAM, PIA, ACIA, timer).
+- `c1p_addr_decode.vhd` — combinational C1P address decoder (RAM, PIA, ACIA, timer, mailbox `$C100–$C1FF`, LUT-ROM `$C800–$C87F`).
 - `c1p_ram.vhd` — 32 KB inferred simple dual-port RAM (64 RAM blocks).
+- `c1p_boot_rom.vhd` — combinational 128×8 LUT-ROM loader stub at `$C800–$C87F` (0 BRAM), generated from `c1p_menu/stub_c800.S`.
+- `c1p_mailbox.vhd` — `$C100–$C1FF` host mailbox (unlock FSM, command/status regs, 1 RAM5K SDP block for `$C110–$C1FF`) bridged to APB offsets `0x200..0x20C` and `0x400..0x7FC`.
+- `c1p_menu/` — `llvm-mos-sdk` (`~/local/llvm-mos`) project building `stub_c800.S` (`$C800`), the `$9000` C on-screen disk selector (`menu.c` + `c1p_hw.S`), SPI flash image (`0x190000`), and 6502 emulator test (`test_menu_emu.py`).
 - `sim/` — GHDL testbenches for the decoder, `c1p_bus_if` and `c1p_bus_monitor`; run `sim/run.sh` (VHDL-2008,
   work files in `sim/work/`, ignored by git). GHDL 5 is installed from Ubuntu's `ghdl` package.
   It is VHDL only: Verilog (`sapphire.v`) and Efinix primitives cannot be simulated with it.
@@ -307,8 +310,8 @@ synchronizes the bus into `peri_clk` and latches it at each falling PHI2 edge:
 - **Decode** (`c1p_addr_decode`): RAM `$2000–$9FFF` (the 600 has `$0000–$1FFF`), index =
   A14..A0 (no subtractor: `$8000–$9FFF` lands on 0–`$1FFF`). `$C0xx` as on the 610: A5..A4 =
   00 PIA, 01 ACIA, 1x timer clear; A7, A6, A3, A2 are not decoded, so the registers repeat
-  (synthesis warns that these bits are unused). PIA, ACIA and timer are decoded but not
-  connected yet.
+  (synthesis warns that these bits are unused). `$C100–$C1FF` selects `c1p_mailbox` and
+  `$C800–$C87F` selects `c1p_boot_rom` (both gated by `MBOX_CTRL.EN`, latched at `phi2_fall`).
 - **Safe state:** `T_OE_N` high, `T_DD` low, `T_D` released until 16 synchronized falling PHI2
   edges have been seen; back there after 10 µs without one (generics `ACTIVE_EDGES`,
   `IDLE_CLKS`).

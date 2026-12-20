@@ -110,7 +110,14 @@ begin
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
         acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb
+        acia_rd_stb => acia_rd_stb,
+        mbox_en     => '0',
+        mbox_raddr  => open,
+        mbox_waddr  => open,
+        mbox_rdata  => x"00",
+        mbox_wr_stb => open,
+        rom_raddr   => open,
+        rom_rdata   => x"00"
     );
 
     u_pia : entity work.pia6820

@@ -18,6 +18,8 @@ architecture sim of tb_c1p_addr_decode is
     signal sel_pia   : std_logic;
     signal sel_acia  : std_logic;
     signal sel_timer : std_logic;
+    signal sel_mbox  : std_logic;
+    signal sel_rom   : std_logic;
 
     function to_sl(b : boolean) return std_logic is
     begin
@@ -33,7 +35,9 @@ begin
         sel_ram   => sel_ram,
         sel_pia   => sel_pia,
         sel_acia  => sel_acia,
-        sel_timer => sel_timer
+        sel_timer => sel_timer,
+        sel_mbox  => sel_mbox,
+        sel_rom   => sel_rom
     );
 
     stim : process
@@ -56,6 +60,10 @@ begin
                 report "sel_acia wrong at " & to_hstring(a) severity error;
             assert sel_timer = to_sl(page_c0 and func >= 2)
                 report "sel_timer wrong at " & to_hstring(a) severity error;
+            assert sel_mbox = to_sl(i >= 16#C100# and i <= 16#C1FF#)
+                report "sel_mbox wrong at " & to_hstring(a) severity error;
+            assert sel_rom = to_sl(i >= 16#C800# and i <= 16#C87F#)
+                report "sel_rom wrong at " & to_hstring(a) severity error;
 
             if sel_ram = '1' then
                 count := count + 1;

@@ -167,6 +167,14 @@ architecture top of c1p_floppy is
     signal acia_tx_ce      : std_logic;
     signal acia_txd        : std_logic;
 
+    signal mbox_en         : std_logic;
+    signal mbox_raddr      : std_logic_vector(7 downto 0);
+    signal mbox_waddr      : std_logic_vector(7 downto 0);
+    signal mbox_rdata      : std_logic_vector(7 downto 0);
+    signal mbox_wr_stb     : std_logic;
+    signal rom_raddr       : std_logic_vector(6 downto 0);
+    signal rom_rdata       : std_logic_vector(7 downto 0);
+
 begin
 
     pll_rstn    <= '1';
@@ -202,7 +210,21 @@ begin
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
         acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb
+        acia_rd_stb => acia_rd_stb,
+        mbox_en     => mbox_en,
+        mbox_raddr  => mbox_raddr,
+        mbox_waddr  => mbox_waddr,
+        mbox_rdata  => mbox_rdata,
+        mbox_wr_stb => mbox_wr_stb,
+        rom_raddr   => rom_raddr,
+        rom_rdata   => rom_rdata
+    );
+
+    -- Combinational 128-byte LUT-ROM loader stub at $C800-$C87F (0 BRAM)
+    u_boot_rom : entity work.c1p_boot_rom
+    port map (
+        addr => rom_raddr,
+        data => rom_rdata
     );
 
     -- 6820 PIA ($C000-$C00F, mirrored at $C040/$C080/$C0C0).
@@ -344,6 +366,12 @@ begin
         bus_active  => bus_active,
         phi2_fall   => phi2_fall,
         floppy_en   => floppy_en,
+        mbox_en     => mbox_en,
+        mbox_raddr  => mbox_raddr,
+        mbox_waddr  => mbox_waddr,
+        mbox_wdata  => io_wdata,
+        mbox_rdata  => mbox_rdata,
+        mbox_wr_stb => mbox_wr_stb,
         irq_o       => open,
         pa_in       => pia_pa_in,
         pa_out      => pia_pa_out,

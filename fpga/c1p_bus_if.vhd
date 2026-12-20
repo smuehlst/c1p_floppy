@@ -74,7 +74,16 @@ entity c1p_bus_if is
         acia_rs     : out std_logic;
         acia_rdata  : in  std_logic_vector(7 downto 0);
         acia_wr_stb : out std_logic;
-        acia_rd_stb : out std_logic
+        acia_rd_stb : out std_logic;
+
+        -- Host mailbox ($C100-$C1FF) & LUT-ROM stub ($C800-$C87F)
+        mbox_en     : in  std_logic;
+        mbox_raddr  : out std_logic_vector(7 downto 0);
+        mbox_waddr  : out std_logic_vector(7 downto 0);
+        mbox_rdata  : in  std_logic_vector(7 downto 0);
+        mbox_wr_stb : out std_logic;
+        rom_raddr   : out std_logic_vector(6 downto 0);
+        rom_rdata   : in  std_logic_vector(7 downto 0)
     );
 end entity c1p_bus_if;
 
@@ -106,15 +115,20 @@ architecture rtl of c1p_bus_if is
     -- Peripheral enables latched outside phi2-high so T_DD never glitches
     signal pia_en_r    : std_logic;
     signal acia_en_r   : std_logic;
+    signal mbox_en_r   : std_logic;
 
     -- read: decode of the pins, combinational with PHI2 for T_DD;
     -- sync: decode of stage 4, matching read data mux, writes, and read side effects
     signal rd_sel_ram    : std_logic;
     signal rd_sel_pia    : std_logic;
     signal rd_sel_acia   : std_logic;
+    signal rd_sel_mbox   : std_logic;
+    signal rd_sel_rom    : std_logic;
     signal sync_sel_ram  : std_logic;
     signal sync_sel_pia  : std_logic;
     signal sync_sel_acia : std_logic;
+    signal sync_sel_mbox : std_logic;
+    signal sync_sel_rom  : std_logic;
 
     signal board_read_sel : std_logic;
     signal dd             : std_logic;
@@ -167,10 +181,12 @@ begin
         if reset = '1' then
             pia_en_r  <= '0';
             acia_en_r <= '0';
+            mbox_en_r <= '0';
         elsif rising_edge(clk) then
             if active = '0' or phi2_fall_i = '1' then
                 pia_en_r  <= pia_en;
                 acia_en_r <= acia_en;
+                mbox_en_r <= mbox_en;
             end if;
         end if;
     end process en_latch;
@@ -181,7 +197,9 @@ begin
         sel_ram   => rd_sel_ram,
         sel_pia   => rd_sel_pia,
         sel_acia  => rd_sel_acia,
-        sel_timer => open
+        sel_timer => open,
+        sel_mbox  => rd_sel_mbox,
+        sel_rom   => rd_sel_rom
     );
 
     u_sync_decode : entity work.c1p_addr_decode
@@ -190,12 +208,15 @@ begin
         sel_ram   => sync_sel_ram,
         sel_pia   => sync_sel_pia,
         sel_acia  => sync_sel_acia,
-        sel_timer => open
+        sel_timer => open,
+        sel_mbox  => sync_sel_mbox,
+        sel_rom   => sync_sel_rom
     );
 
     board_read_sel <= rd_sel_ram
-                      or (pia_en_r and rd_sel_pia)
-                      or (acia_en_r and rd_sel_acia);
+                      or (pia_en_r  and rd_sel_pia)
+                      or (acia_en_r and rd_sel_acia)
+                      or (mbox_en_r and (rd_sel_mbox or rd_sel_rom));
 
     dd     <= active and t_phi2 and t_rw and board_read_sel;
     t_dd   <= dd;
@@ -208,10 +229,14 @@ begin
     pia_rd_stb  <= phi2_fall_i and active and pia_en_r  and bus_s4.rw       and sync_sel_pia;
     acia_wr_stb <= phi2_fall_i and active and acia_en_r and (not bus_s4.rw) and sync_sel_acia;
     acia_rd_stb <= phi2_fall_i and active and acia_en_r and bus_s4.rw       and sync_sel_acia;
+    mbox_wr_stb <= phi2_fall_i and active and mbox_en_r and (not bus_s4.rw) and sync_sel_mbox;
 
-    io_wdata <= bus_s4.d;
-    pia_rs   <= bus_s4.a(1 downto 0);
-    acia_rs  <= bus_s4.a(0);
+    io_wdata   <= bus_s4.d;
+    pia_rs     <= bus_s4.a(1 downto 0);
+    acia_rs    <= bus_s4.a(0);
+    mbox_raddr <= bus_s2.a(7 downto 0);
+    mbox_waddr <= bus_s4.a(7 downto 0);
+    rom_raddr  <= bus_s4.a(6 downto 0);
 
     u_ram : entity work.c1p_ram
     port map (
@@ -223,8 +248,10 @@ begin
         rdata => ram_rdata
     );
 
-    t_d_out <= pia_rdata  when (pia_en_r = '1'  and sync_sel_pia = '1') else
+    t_d_out <= pia_rdata  when (pia_en_r = '1'  and sync_sel_pia = '1')  else
                acia_rdata when (acia_en_r = '1' and sync_sel_acia = '1') else
+               mbox_rdata when (mbox_en_r = '1' and sync_sel_mbox = '1') else
+               rom_rdata  when (mbox_en_r = '1' and sync_sel_rom = '1')  else
                ram_rdata;
 
     bus_active <= active;

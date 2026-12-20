@@ -146,6 +146,13 @@ void osi_disk_encode_blank(uint32_t bit_track_len,
 		osi_write_word_fn write_word, void *write_ctx);
 
 /*
+ * Encode a 5.25" virtual boot Track 0 containing a 1-page ($0300) trampoline
+ * that executes JMP $C800, launching the built-in LUT-ROM disk selector stub
+ * when the user presses D at D/C/W/M?.
+ */
+void osi_disk_encode_vboot_track(osi_write_word_fn write_word, void *write_ctx);
+
+/*
  * Decode a full-revolution 8E1 bitstream back into raw OSI track bytes and
  * write exactly geom->raw_track_bytes bytes via write_at starting at
  * track_offset (zero-padding any remainder).

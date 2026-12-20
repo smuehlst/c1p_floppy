@@ -6,19 +6,24 @@ STANDALONE = ../../embedded_sw/sapphire/software/standalone
 BSP ?= efinix/EfxSapphireSoc
 
 
-# Every source file is listed explicitly; add new ones here.
+# Every project source file is listed explicitly; add new ones here.
 SRCS = 	src/c1p_floppy.c \
 		src/floppy_mgr.c \
+		src/mbox_mgr.c \
 		src/osi_disk.c \
 		src/sd_spi.c \
 		src/diskio.c \
 		src/ymodem.c \
-		src/fatfs/ff.c \
-		src/fatfs/ffunicode.c \
-		src/fatfs/xprintf.c \
 		${STANDALONE}/common/start.S
 
-CFLAGS += -Isrc -Isrc/fatfs
+# Third-party FatFs / xprintf sources: compiled with -Os even in Debug builds
+# to keep the 48 KB OCR debug ELF well within RAM headroom while keeping -Og -g3
+# on all project sources above.
+FATFS_SRCS = src/fatfs/ff.c \
+		src/fatfs/ffunicode.c \
+		src/fatfs/xprintf.c
+
+CFLAGS += -Isrc -Isrc/fatfs -msave-restore
 
 # Header dependencies, which Efinix's standalone.mk does not track: GCC writes a
 # .d file next to every object (-MMD: user headers only, including the BSP's;
@@ -46,6 +51,15 @@ include ${STANDALONE}/common/standalone.mk
 
 # Project-local linker script (48K RAM, 4 KB stack; efx_soc 4.0.1 caps 48K OCR at 32K).
 LDSCRIPT = c1p_floppy.ld
+
+FATFS_OBJS = $(addprefix $(OBJDIR)/obj_files/,$(notdir $(FATFS_SRCS:.c=.o)))
+OBJS += $(FATFS_OBJS)
+
+$(OBJDIR)/$(PROJ_NAME).elf: $(FATFS_OBJS)
+
+$(OBJDIR)/obj_files/%.o: src/fatfs/%.c | $(OBJDIR)/obj_files
+	@echo "CC $< (-Os)"
+	@$(RISCV_CC) -c $(CFLAGS) -Os $(INC) -o $@ $<
 
 # Header dependencies from the .d files (see -MMD above). Objects also depend on
 # this makefile, so changed flags rebuild everything.

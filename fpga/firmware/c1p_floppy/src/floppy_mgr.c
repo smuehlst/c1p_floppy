@@ -44,6 +44,10 @@ typedef struct
 	floppy_slot_t drives[FLOPPY_NUM_DRIVES];
 	int8_t cfg_8inch;       /* -1 = auto, 0 = 5.25", 1 = 8" */
 	uint8_t cfg_sides;      /*  0 = auto, 1 = SS, 2 = DS */
+	floppy_boot_mode_t cfg_boot_menu;
+	bool vboot_override;    /* one-shot virtual boot on D when boot_menu=on */
+	bool vboot_active;      /* Drive 0 currently serving virtual Track 0 */
+	bool vboot_suppressed;  /* suppressed by fdc test / fdc off */
 	bool ctrl_8inch;
 	bool ctrl_ds;
 	uint32_t track_len;
@@ -155,6 +159,19 @@ static char const *cfg_sides_str(uint8_t const hint_sides)
 	if (hint_sides == 2u)
 	{
 		return "2";
+	}
+	return "auto";
+}
+
+static char const *cfg_boot_menu_str(floppy_boot_mode_t const mode)
+{
+	if (mode == FLOPPY_BOOT_ON)
+	{
+		return "on";
+	}
+	if (mode == FLOPPY_BOOT_OFF)
+	{
+		return "off";
 	}
 	return "auto";
 }
@@ -401,8 +418,9 @@ static void load_active_track(void)
 		uint32_t const st0 = read_u32(FLOPPY_STATUS);
 		uint8_t const drv_idx = ((st0 & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
 		uint8_t const side = ((st0 & FLOPPY_ST_CUR_SIDE) != 0u) ? 1u : 0u;
+		bool const use_vboot = (drv_idx == 0u) && mgr.vboot_active;
 		floppy_slot_t *const slot = &mgr.drives[drv_idx];
-		if (!slot->mounted)
+		if (!use_vboot && !slot->mounted)
 		{
 			return;
 		}
@@ -413,6 +431,46 @@ static void load_active_track(void)
 
 		/* Clear events BEFORE reading SD so any mid-load step is caught */
 		write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+
+		if (use_vboot)
+		{
+			if (mgr.ctrl_8inch || (mgr.track_len != FLOPPY_TRACKLEN_525))
+			{
+				mgr.ctrl_8inch = false;
+				mgr.track_len = FLOPPY_TRACKLEN_525;
+				apply_ctrl_regs(true);
+			}
+			write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+			write_u32(0u, FLOPPY_BUFADDR);
+			if (track == 0u)
+			{
+				osi_disk_encode_vboot_track(apb_write_word, NULL);
+			}
+			else
+			{
+				osi_disk_encode_blank(FLOPPY_TRACKLEN_525, apb_write_word,
+						NULL);
+			}
+
+			uint32_t const st1 = read_u32(FLOPPY_STATUS);
+			uint8_t const drv1 = ((st1 & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
+			uint32_t const drv_reg1 = read_u32(FLOPPY_DRIVE0);
+			uint8_t const track1 = (uint8_t) ((drv_reg1 >> FLOPPY_DRV_TRACK_SHIFT)
+					& FLOPPY_DRV_TRACK_MASK);
+			if (((st1 & (FLOPPY_EV_TRACK | FLOPPY_EV_DRIVE)) != 0u)
+					|| (drv1 != 0u) || (track1 != track))
+			{
+				continue;
+			}
+
+			write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP | FLOPPY_DRV_VALID,
+					FLOPPY_DRIVE0);
+			mgr.loaded_drive = -1;
+			mgr.track_dirty = false;
+			mgr.flush_failed = false;
+			mgr.load_failed = false;
+			return;
+		}
 
 		update_ctrl_for_drive(slot);
 
@@ -466,6 +524,83 @@ static void load_active_track(void)
 	mgr.seek_event_at = now_ticks();
 }
 
+static bool vboot_should_be_active(void)
+{
+	if (mgr.vboot_suppressed || (mgr.cfg_boot_menu == FLOPPY_BOOT_OFF))
+	{
+		return false;
+	}
+	if (!mgr.drives[0].mounted)
+	{
+		return true;
+	}
+	return (mgr.cfg_boot_menu == FLOPPY_BOOT_ON) && mgr.vboot_override;
+}
+
+static void sync_vboot_state(void)
+{
+	bool const want = vboot_should_be_active();
+	if (want)
+	{
+		if (!mgr.vboot_active)
+		{
+			if (mgr.loaded_drive == 0)
+			{
+				(void) flush_dirty_track(true);
+				mgr.loaded_drive = -1;
+			}
+			mgr.vboot_active = true;
+			if (!mgr.drives[1].mounted)
+			{
+				mgr.ctrl_ds = (mgr.cfg_sides == 2u);
+			}
+			mgr.ctrl_8inch = false;
+			mgr.track_len = FLOPPY_TRACKLEN_525;
+			write_u32(FLOPPY_DRV_MOUNTED | FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+			apply_ctrl_regs(true);
+
+			uint32_t const st = read_u32(FLOPPY_STATUS);
+			if ((st & FLOPPY_ST_CUR_DRIVE) == 0u)
+			{
+				mgr.seek_pending = false;
+				mgr.load_failed = false;
+				load_active_track();
+			}
+		}
+		return;
+	}
+
+	if (!mgr.vboot_active)
+	{
+		return;
+	}
+	mgr.vboot_active = false;
+
+	if (mgr.drives[0].mounted)
+	{
+		update_ctrl_for_drive(&mgr.drives[0]);
+		write_u32(drive_reg_val(&mgr.drives[0], false), FLOPPY_DRIVE0);
+		uint32_t const st = read_u32(FLOPPY_STATUS);
+		if ((st & FLOPPY_ST_CUR_DRIVE) == 0u)
+		{
+			mgr.seek_pending = false;
+			mgr.load_failed = false;
+			load_active_track();
+		}
+	}
+	else
+	{
+		write_u32(FLOPPY_DRV_WP, FLOPPY_DRIVE0);
+		if (!mgr.drives[1].mounted)
+		{
+			mgr.seek_pending = false;
+			mgr.load_failed = false;
+			write_u32(0u, FLOPPY_CTRL);
+			write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
+		}
+	}
+}
+
 void floppy_mgr_init(void)
 {
 	memset(&mgr, 0, sizeof mgr);
@@ -473,6 +608,7 @@ void floppy_mgr_init(void)
 	mgr.drives[1].wp = true;
 	mgr.cfg_8inch = -1;
 	mgr.cfg_sides = 0u;
+	mgr.cfg_boot_menu = FLOPPY_BOOT_AUTO;
 	mgr.track_len = FLOPPY_TRACKLEN_525;
 	mgr.loaded_drive = -1;
 
@@ -576,6 +712,12 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 	}
 
 	/* Configure controller & mark drive mounted */
+	if (drv_idx == 0u)
+	{
+		mgr.vboot_override = false;
+		mgr.vboot_active = false;
+		mgr.vboot_suppressed = false;
+	}
 	mgr.ctrl_ds = (mgr.cfg_sides == 2u)
 			|| (mgr.drives[0].mounted && (mgr.drives[0].geom.sides > 1u))
 			|| (mgr.drives[1].mounted && (mgr.drives[1].geom.sides > 1u));
@@ -733,6 +875,11 @@ void floppy_mgr_unmount(uint8_t const drv_idx)
 		mgr.track_len = mgr.drives[other].geom.bit_track_len;
 		apply_ctrl_regs(true);
 	}
+
+	if (drv_idx == 0u)
+	{
+		sync_vboot_state();
+	}
 }
 
 void floppy_mgr_unmount_all(void)
@@ -759,6 +906,8 @@ void floppy_mgr_unmount_all(void)
 	mgr.flush_failed = false;
 	mgr.seek_pending = false;
 	mgr.load_failed = false;
+	mgr.vboot_active = false;
+	mgr.vboot_override = false;
 	write_u32(0u, FLOPPY_CTRL);
 	write_u32(FLOPPY_EV_ALL, FLOPPY_STATUS);
 }
@@ -838,23 +987,50 @@ static bool parse_wp_value(char const *const val, int8_t *const out)
 	return false;
 }
 
+static bool parse_boot_menu_value(char const *const val,
+		floppy_boot_mode_t *const out)
+{
+	if (streq_ci(val, "auto"))
+	{
+		*out = FLOPPY_BOOT_AUTO;
+		return true;
+	}
+	if (streq_ci(val, "on") || streq_ci(val, "1") || streq_ci(val, "true")
+			|| streq_ci(val, "yes"))
+	{
+		*out = FLOPPY_BOOT_ON;
+		return true;
+	}
+	if (streq_ci(val, "off") || streq_ci(val, "0") || streq_ci(val, "false")
+			|| streq_ci(val, "no"))
+	{
+		*out = FLOPPY_BOOT_OFF;
+		return true;
+	}
+	return false;
+}
+
 void floppy_mgr_load_config(void)
 {
 	floppy_mgr_unmount_all();
 	mgr.cfg_8inch = -1;
 	mgr.cfg_sides = 0u;
+	mgr.cfg_boot_menu = FLOPPY_BOOT_AUTO;
+	mgr.vboot_suppressed = false;
 
 	FIL cfg_file;
 	FRESULT const res = f_open(&cfg_file, FLOPPY_CFG_PATH, FA_READ);
 	if (res == FR_NO_FILE)
 	{
 		xputs("No " FLOPPY_CFG_PATH " (no disk images auto-mounted)\n");
+		sync_vboot_state();
 		return;
 	}
 	if (res != FR_OK)
 	{
 		xprintf("Cannot open %s: %s\n", FLOPPY_CFG_PATH,
 				floppy_fresult_str(res));
+		sync_vboot_state();
 		return;
 	}
 
@@ -966,10 +1142,19 @@ void floppy_mgr_load_config(void)
 				mgr.cfg_sides = v;
 			}
 		}
+		else if (streq_ci(key, "boot_menu") || streq_ci(key, "bootmenu"))
+		{
+			floppy_boot_mode_t v = FLOPPY_BOOT_AUTO;
+			if (parse_boot_menu_value(val, &v))
+			{
+				mgr.cfg_boot_menu = v;
+			}
+		}
 	}
 
-	xprintf("Loaded %s (type=%s, sides=%s)\n", FLOPPY_CFG_PATH,
-			cfg_type_str(mgr.cfg_8inch), cfg_sides_str(mgr.cfg_sides));
+	xprintf("Loaded %s (type=%s, sides=%s, boot_menu=%s)\n", FLOPPY_CFG_PATH,
+			cfg_type_str(mgr.cfg_8inch), cfg_sides_str(mgr.cfg_sides),
+			cfg_boot_menu_str(mgr.cfg_boot_menu));
 	if (d0_name[0] != '\0')
 	{
 		floppy_mgr_mount(0u, d0_name, -1, 0u, d0_wp);
@@ -978,6 +1163,11 @@ void floppy_mgr_load_config(void)
 	{
 		floppy_mgr_mount(1u, d1_name, -1, 0u, d1_wp);
 	}
+	if (mgr.cfg_boot_menu == FLOPPY_BOOT_ON)
+	{
+		mgr.vboot_override = true;
+	}
+	sync_vboot_state();
 }
 
 static bool append_str(char *const dst, size_t const cap, size_t *const pos,
@@ -1031,6 +1221,8 @@ bool floppy_mgr_save_config(void)
 	append_str(buf, sizeof buf, &pos, cfg_type_str(mgr.cfg_8inch));
 	append_str(buf, sizeof buf, &pos, "\nsides=");
 	append_str(buf, sizeof buf, &pos, cfg_sides_str(mgr.cfg_sides));
+	append_str(buf, sizeof buf, &pos, "\nboot_menu=");
+	append_str(buf, sizeof buf, &pos, cfg_boot_menu_str(mgr.cfg_boot_menu));
 	append_str(buf, sizeof buf, &pos, "\n");
 
 	FIL cfg_file;
@@ -1068,8 +1260,10 @@ void floppy_mgr_print_config(void)
 			mgr.drives[1].mounted ? mgr.drives[1].path : "(none)",
 			mgr.drives[1].mounted ? (mgr.drives[1].wp ? " [RO]" : " [RW]")
 					: "");
-	xprintf("  type   = %s\n", cfg_type_str(mgr.cfg_8inch));
-	xprintf("  sides  = %s\n", cfg_sides_str(mgr.cfg_sides));
+	xprintf("  type      = %s\n", cfg_type_str(mgr.cfg_8inch));
+	xprintf("  sides     = %s\n", cfg_sides_str(mgr.cfg_sides));
+	xprintf("  boot_menu = %s%s\n", cfg_boot_menu_str(mgr.cfg_boot_menu),
+			mgr.vboot_active ? " (virtual Track 0 active)" : "");
 }
 
 void floppy_mgr_set_cfg_type(int8_t const hint_8inch)
@@ -1084,6 +1278,79 @@ void floppy_mgr_set_cfg_sides(uint8_t const hint_sides)
 	mgr.cfg_sides = hint_sides;
 	xprintf("Config sides = %s (remount or 'fdc save' to persist)\n",
 			cfg_sides_str(mgr.cfg_sides));
+}
+
+void floppy_mgr_set_cfg_boot_menu(floppy_boot_mode_t const mode)
+{
+	mgr.cfg_boot_menu = mode;
+	mgr.vboot_suppressed = false;
+	mgr.vboot_override = (mode == FLOPPY_BOOT_ON);
+	sync_vboot_state();
+	xprintf("Config boot_menu = %s (use 'fdc save' to persist)\n",
+			cfg_boot_menu_str(mgr.cfg_boot_menu));
+}
+
+floppy_boot_mode_t floppy_mgr_get_cfg_boot_menu(void)
+{
+	return mgr.cfg_boot_menu;
+}
+
+int8_t floppy_mgr_get_cfg_type(void)
+{
+	return mgr.cfg_8inch;
+}
+
+uint8_t floppy_mgr_get_cfg_sides(void)
+{
+	return mgr.cfg_sides;
+}
+
+void floppy_mgr_get_drive_info(uint8_t const drv_idx,
+		floppy_drive_info_t *const out)
+{
+	if ((out == NULL) || (drv_idx >= FLOPPY_NUM_DRIVES))
+	{
+		return;
+	}
+	floppy_slot_t const *const slot = &mgr.drives[drv_idx];
+	out->mounted = slot->mounted;
+	out->wp = slot->mounted ? slot->wp : true;
+	out->path = slot->mounted ? slot->path : "";
+}
+
+bool floppy_mgr_is_vboot_active(void)
+{
+	return mgr.vboot_active;
+}
+
+bool floppy_mgr_is_dirty(void)
+{
+	uint32_t const st = read_u32(FLOPPY_STATUS);
+	return mgr.track_dirty || ((st & FLOPPY_EV_WRITTEN) != 0u);
+}
+
+bool floppy_mgr_prep_boot(void)
+{
+	if (!mgr.drives[0].mounted)
+	{
+		return false;
+	}
+	mgr.vboot_override = false;
+	mgr.vboot_suppressed = false;
+	sync_vboot_state();
+	return true;
+}
+
+void floppy_mgr_sync_vboot(void)
+{
+	sync_vboot_state();
+}
+
+void floppy_mgr_disable_vboot(void)
+{
+	mgr.vboot_suppressed = true;
+	mgr.vboot_override = false;
+	sync_vboot_state();
 }
 
 void floppy_mgr_set_trace(bool const enable)
@@ -1188,7 +1455,7 @@ void floppy_mgr_print_status(void)
 
 void floppy_mgr_poll(uint32_t const now)
 {
-	if ((!mgr.drives[0].mounted && !mgr.drives[1].mounted)
+	if ((!mgr.drives[0].mounted && !mgr.drives[1].mounted && !mgr.vboot_active)
 			|| ((read_u32(FLOPPY_CTRL) & FLOPPY_CTRL_EN) == 0u))
 	{
 		return;
@@ -1240,7 +1507,10 @@ void floppy_mgr_poll(uint32_t const now)
 	}
 
 	uint8_t const cur_drv = ((st & FLOPPY_ST_CUR_DRIVE) != 0u) ? 1u : 0u;
-	if (!mgr.drives[cur_drv].mounted)
+	bool const cur_ready = (cur_drv == 0u)
+			? (mgr.drives[0].mounted || mgr.vboot_active)
+			: mgr.drives[1].mounted;
+	if (!cur_ready)
 	{
 		mgr.seek_pending = false;
 		mgr.load_failed = false;

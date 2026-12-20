@@ -37,6 +37,8 @@
 --   0x018 BUFDATA   R/W  [31:0]  32 bit cells at BUFADDR (bit 0 = earliest)
 --   0x100 MONITOR   RO   0x100 LIVE, 0x104 LAST, 0x108 COUNT,
 --                        0x110 LAST_IO, 0x114 IO_COUNT (c1p_bus_monitor)
+--   0x200 MBOX      R/W  0x200 CTRL, 0x204 STATUS, 0x208 ARGS, 0x20C RESP,
+--                        0x400..0x7FC BUF[0..255] (c1p_mailbox)
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -63,6 +65,14 @@ entity c1p_floppy_apb is
 
         -- Floppy interface enable to c1p_bus_if (pia_en / acia_en)
         floppy_en   : out std_logic;
+
+        -- Host mailbox interface to c1p_bus_if ($C100-$C1FF & $C800-$C87F)
+        mbox_en     : out std_logic;
+        mbox_raddr  : in  std_logic_vector(7 downto 0);
+        mbox_waddr  : in  std_logic_vector(7 downto 0);
+        mbox_wdata  : in  std_logic_vector(7 downto 0);
+        mbox_rdata  : out std_logic_vector(7 downto 0);
+        mbox_wr_stb : in  std_logic;
 
         -- Optional interrupt output (active high when any sticky STATUS event is set)
         irq_o       : out std_logic;
@@ -99,6 +109,8 @@ architecture rtl of c1p_floppy_apb is
     -- APB address decode
     signal floppy_sel     : std_logic;
     signal mon_sel        : std_logic;
+    signal mbox_reg_sel   : std_logic;
+    signal mbox_buf_sel   : std_logic;
     signal apb_wr         : std_logic;
     signal apb_rd         : std_logic;
     signal buf_rd_setup   : std_logic;
@@ -137,10 +149,11 @@ architecture rtl of c1p_floppy_apb is
     signal drive_side     : std_logic_vector(1 downto 0);
     signal fault          : std_logic_vector(1 downto 0);
 
-    -- Bus monitor sub-block (at 0x100)
+    -- Bus monitor sub-block (at 0x100) and mailbox sub-block (at 0x200/0x400)
     signal mon_paddr      : std_logic_vector(11 downto 0);
     signal mon_psel       : std_logic;
     signal mon_prdata     : std_logic_vector(31 downto 0);
+    signal mbox_prdata    : std_logic_vector(31 downto 0);
 
     -- Readback words
     signal ctrl_word      : std_logic_vector(31 downto 0);
@@ -151,9 +164,15 @@ architecture rtl of c1p_floppy_apb is
     signal bufaddr_word   : std_logic_vector(31 downto 0);
     signal floppy_prdata  : std_logic_vector(31 downto 0);
 begin
-    -- Address decode: 0x000-0x01F = floppy registers, 0x100-0x11F = bus monitor
-    floppy_sel <= '1' when apb_paddr(11 downto 5) = "0000000" else '0';
-    mon_sel    <= '1' when apb_paddr(11 downto 5) = "0001000" else '0';
+    -- Address decode:
+    --   0x000-0x01F = floppy registers
+    --   0x100-0x11F = bus monitor
+    --   0x200-0x21F = mailbox control/status registers
+    --   0x400-0x7FF = mailbox 256-byte shared buffer (word-spaced)
+    floppy_sel   <= '1' when apb_paddr(11 downto 5) = "0000000" else '0';
+    mon_sel      <= '1' when apb_paddr(11 downto 5) = "0001000" else '0';
+    mbox_reg_sel <= '1' when apb_paddr(11 downto 5) = "0010000" else '0';
+    mbox_buf_sel <= '1' when apb_paddr(11 downto 10) = "01"     else '0';
 
     apb_wr <= apb_psel and apb_penable and apb_pwrite and floppy_sel;
     apb_rd <= apb_psel and apb_penable and (not apb_pwrite) and floppy_sel;
@@ -304,6 +323,26 @@ begin
         apb_pslverr => open
     );
 
+    u_mailbox : entity work.c1p_mailbox
+    port map (
+        clk         => clk,
+        reset       => reset,
+        mbox_en     => mbox_en,
+        c1p_raddr   => mbox_raddr,
+        c1p_waddr   => mbox_waddr,
+        c1p_wdata   => mbox_wdata,
+        c1p_rdata   => mbox_rdata,
+        c1p_wr_stb  => mbox_wr_stb,
+        apb_paddr   => apb_paddr,
+        apb_psel    => apb_psel,
+        apb_penable => apb_penable,
+        apb_pwrite  => apb_pwrite,
+        apb_pwdata  => apb_pwdata,
+        apb_reg_sel => mbox_reg_sel,
+        apb_buf_sel => mbox_buf_sel,
+        apb_prdata  => mbox_prdata
+    );
+
     -- Assemble readback registers
     ctrl_word     <= (31 downto 3 => '0') & ctrl_ds & ctrl_8inch & ctrl_en;
     status_word   <= bit_pos & bus_active & track_valid & index_pulse & write_en
@@ -326,8 +365,9 @@ begin
         buf_rdata       when "110",
         (others => '0') when others;
 
-    apb_prdata  <= floppy_prdata when floppy_sel = '1' else
-                   mon_prdata    when mon_sel = '1'    else
+    apb_prdata  <= floppy_prdata when floppy_sel = '1'                          else
+                   mon_prdata    when mon_sel = '1'                             else
+                   mbox_prdata   when (mbox_reg_sel = '1' or mbox_buf_sel = '1') else
                    (others => '0');
     apb_pready  <= '1';
     apb_pslverr <= '0';

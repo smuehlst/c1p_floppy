@@ -49,13 +49,36 @@ If your Challenger 1P is inside its enclosure, you can bring the microSD slot ou
 Once `c1p_floppy` detects the 6502 `PHI2` clock toggling, it automatically enables its bus interface:
 
 - **`$2000–$9FFF` (32 KB RAM Extension):** Always active alongside the OSI 600's built-in 8 KB RAM (`$0000–$1FFF`), giving 40 KB of contiguous RAM.
-- **`$C000–$C01F` (OSI 610 Floppy Controller):** Emulated 6820 PIA (`$C000–$C00F`) and 6850 ACIA (`$C010–$C01F`), mirrored across `$C0xx` as on the original OSI 610 board. Active whenever at least one disk image is mounted.
+- **`$C000–$C01F` (OSI 610 Floppy Controller):** Emulated 6820 PIA (`$C000–$C00F`) and 6850 ACIA (`$C010–$C01F`), mirrored across `$C0xx` as on the original OSI 610 board. Active whenever at least one disk image or the virtual boot-menu disk is active.
+- **`$C100–$C1FF` (Host Mailbox):** Command/status registers (`$C100–$C10F`, protected by an `$A5`/`$5A` unlock sequence) and a 240-byte shared data window (`$C110–$C1FF`) bridged to the Sapphire RISC-V SoC.
+- **`$C800–$C87F` (Built-in Loader LUT-ROM):** Read-only 6502 loader stub that streams the on-screen disk selector from internal SPI flash (`0x190000`) into `$9000` and launches it.
 
-### Booting from Disk
+### Booting from Disk & Standalone On-Screen Disk Selector
 
-1. Insert a microSD card with an OS-65D disk image configured for `drive0` (via `/c1p_floppy.cfg` or `fdc mount 0 <file>`).
-2. Power on or reset the Challenger 1P.
-3. At the `D/C/W/M?` prompt, press **`D`** to boot from Drive 0.
+1. **Direct disk boot:** Configure `drive0` in `/c1p_floppy.cfg` (or mount via the on-screen menu / serial console), reset the Challenger 1P, and press **`D`** at `D/C/W/M?`.
+2. **Launch the on-screen disk selector from any state (`RESET → M → C800G`):**
+   - Press **RESET / BREAK**, press **`M`** to enter the 65V Monitor, and type **`C800G`**.
+   - The `$C800` LUT-ROM stub unlocks `$C100`, streams the 6502 selector binary from internal SPI flash into `$9000`, and opens the 24×24 selector screen — even if no disk image is mounted, no SD card is inserted, or the previously booted disk lacks any menu utility.
+3. **Automatic virtual boot-menu disk on `D`:**
+   - With the default `boot_menu=auto`, pressing **`D`** when `drive0` is empty serves a synthetic 1-page Track 0 (`JMP $C800`) instead of hanging in the ROM bootstrap.
+   - Setting `boot_menu=on` in `/c1p_floppy.cfg` (or pressing **`O`** in the selector) always shows the on-screen menu on `D`, with your configured `drive0`/`drive1` pre-mounted; press **`B`** to boot Drive 0 via `$FC00`.
+   - Setting `boot_menu=off` disables the virtual Track 0 completely (the menu remains reachable via `M → C800G`).
+
+#### On-Screen Selector Controls (Stock 53-Key C1P Keyboard, Case-Insensitive)
+
+| Key(s) | Action |
+|---|---|
+| `I` / `K` (or `-` / `+`, `P` / `N`, `SPACE`) | Move selection cursor up / down |
+| `,` / `.` | Page up / page down (12 entries per page) |
+| `0` or `RETURN` | Mount highlighted image on **Drive 0** |
+| `1` | Mount highlighted image on **Drive 1** |
+| `U` → `0` / `1` / `A` | Flush and unmount Drive 0, Drive 1, or All |
+| `W` → `0` / `1` | Toggle Write-Protect (`[RO]` / `[RW]`) on Drive 0 or Drive 1 |
+| `T` / `H` / `O` | Cycle default Type (`AUTO`/`525`/`8"`), Sides (`AUTO`/`SS`/`DS`), or Boot-Menu (`AUTO`/`ON`/`OFF`) |
+| `S` | Save current mounts and preferences to `/c1p_floppy.cfg` |
+| `R` | Remount microSD card and reload `/c1p_floppy.cfg` (useful with a microSD extender cable) |
+| `B` | Prepare Drive 0, lock `$C100`, and boot immediately via `JMP $FC00` |
+| `M` or `ESC` | Lock `$C100` and return to the 65V Monitor (`JMP $FE00`) |
 
 ### Safe Write-Back & Power-Off
 
@@ -107,6 +130,7 @@ Whenever a microSD card is inserted or mounted (or when you run `fdc reload`), t
 | `wp1` | `on`/`off`, `ro`/`rw`, `1`/`0`, `true`/`false`, `yes`/`no` | auto (RW unless FAT read-only) | Write-protect tab for Drive 1. |
 | `type` | `auto`, `525` (`5.25`), `8` (`8inch`) | `auto` | Default drive speed/size geometry hint for mounts. |
 | `sides` | `auto`, `1` (`ss`), `2` (`ds`) | `auto` | Default single-/double-sided hint for mounts. |
+| `boot_menu` | `auto`, `on`, `off` | `auto` | Virtual Track 0 boot-menu disk behavior on `D` (`auto` = when `drive0` empty, `on` = always, `off` = disabled). |
 
 ### Example `/c1p_floppy.cfg`
 
@@ -118,6 +142,7 @@ drive1=work.img
 wp1=off
 type=auto
 sides=auto
+boot_menu=auto
 ```
 
 You can also configure drives interactively over the serial console and save the current state directly to `/c1p_floppy.cfg` using **`fdc save`**.
@@ -172,6 +197,7 @@ picocom -b 115200 /dev/serial/by-id/usb-STM_C1P_610_Floppy_Emulator_*-if02-port0
 | `fdc reload` | Unmount all drives and re-read `/c1p_floppy.cfg` from the microSD card. |
 | `fdc type <auto\|525\|8>` | Set the default drive type preference for future mounts and `fdc save`. |
 | `fdc sides <auto\|1\|2\|ss\|ds>` | Set the default sides preference for future mounts and `fdc save`. |
+| `fdc bootmenu <auto\|on\|off>` | Set virtual Track 0 boot-menu disk mode (`auto`, `on`, `off`). |
 | `fdc trace [on\|off]` | Toggle or set verbose track load/save trace logging on the serial console. |
 
 #### Diagnostics & Help
@@ -179,6 +205,7 @@ picocom -b 115200 /dev/serial/by-id/usb-STM_C1P_610_Floppy_Emulator_*-if02-port0
 | Command | Description |
 |---|---|
 | `bus` | Sample the 6502 bus monitor for 100 ms and print `LIVE`, `LAST`, `COUNT` (with measured `PHI2` frequency in kHz), `LAST_IO`, and `IO_CNT` (`$C0xx` accesses). |
+| `menu` | Print `$C100` mailbox status and verify the 6502 menu binary in internal SPI flash (`0x190000`) or SD fallback (`/c1p_menu.bin`). |
 | `fdc test` | Unmount SD images and load a synthetic 5.25" read-only test track (`$00..$FF` in 8E1) into BRAM for hardware testing. |
 | `fdc valid` | Debug helper: clear sticky events and assert `MOUNTED` + `VALID` on Drive 0. |
 | `fdc clear` | Debug helper: clear sticky controller status/event flags. |

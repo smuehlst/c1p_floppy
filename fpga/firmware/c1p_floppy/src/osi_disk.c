@@ -577,6 +577,30 @@ void osi_disk_encode_blank(uint32_t const bit_track_len,
 	}
 }
 
+void osi_disk_encode_vboot_track(osi_write_word_fn const write_word,
+		void *const write_ctx)
+{
+	static uint8_t const hdr[6] =
+	{
+		0x03u, 0x00u, 0x01u, /* load $0300, 1 page (256 B) */
+		0x4Cu, 0x00u, 0xC8u  /* JMP $C800 */
+	};
+
+	bit_writer_t bw;
+	bw_init(&bw, write_word, write_ctx, OSI_TRACKLEN_525);
+	bw_push_idle(&bw, OSI_INDEX_BITS + OSI_POST_INDEX_GAP_525);
+
+	for (size_t i = 0u; i < sizeof hdr; i++)
+	{
+		(void) bw_push_byte_8e1(&bw, hdr[i]);
+	}
+	for (uint32_t i = 3u; i < 256u; i++)
+	{
+		(void) bw_push_byte_8e1(&bw, 0x00u);
+	}
+	bw_finish(&bw, OSI_TRACKLEN_525);
+}
+
 bool osi_disk_encode_track(osi_geom_t const *const geom, uint8_t const track,
 		osi_read_at_fn const read_at, void *const read_ctx,
 		uint32_t const track_offset, osi_write_word_fn const write_word,

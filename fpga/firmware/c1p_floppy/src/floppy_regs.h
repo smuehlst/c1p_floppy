@@ -69,4 +69,34 @@
 #define BUS_MON_LAST_IO         (BUS_MON_BASE + 0x10u)
 #define BUS_MON_IO_COUNT        (BUS_MON_BASE + 0x14u)
 
+/* c1p_mailbox at offsets 0x200..0x20C (regs) and 0x400..0x7FC (256 B BRAM) */
+#define MBOX_BASE               (FLOPPY_BASE + 0x200u)
+#define MBOX_CTRL               (MBOX_BASE + 0x00u)
+#define MBOX_STATUS             (MBOX_BASE + 0x04u)
+#define MBOX_ARGS               (MBOX_BASE + 0x08u)
+#define MBOX_RESP               (MBOX_BASE + 0x0Cu)
+#define MBOX_BUF_BASE           (FLOPPY_BASE + 0x400u)
+#define MBOX_BUF_REG(off)       (MBOX_BUF_BASE + ((uint32_t) (off) << 2))
+
+/* MBOX_CTRL bits */
+#define MBOX_CTRL_EN            (1u << 0)
+#define MBOX_CTRL_FORCE_LOCK    (1u << 1)
+
+/* MBOX_STATUS bits */
+#define MBOX_ST_BUSY            (1u << 0)
+#define MBOX_ST_ERR             (1u << 1)
+#define MBOX_ST_UNLOCKED        (1u << 2)
+#define MBOX_ST_CMD_SHIFT       8u
+#define MBOX_ST_ARG0_SHIFT      16u
+#define MBOX_ST_ARG1_SHIFT      24u
+
+/* MBOX_ARGS bits */
+#define MBOX_ARGS_ARG2_SHIFT    0u
+#define MBOX_ARGS_ARG3_SHIFT    8u
+
+/* MBOX_RESP bits (write atomically publishes response and clears BUSY) */
+#define MBOX_RESP_LEN_SHIFT     0u
+#define MBOX_RESP_CODE_SHIFT    8u
+#define MBOX_RESP_ERR           (1u << 16)
+
 #endif /* FLOPPY_REGS_H */

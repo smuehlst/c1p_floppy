@@ -10,6 +10,7 @@ Install the following Efinix tools (available from the Efinix Support Center):
 
 - **Efinity 2026.2** (synthesis, Interface Designer, IP Manager, place & route, bitstream generation, Programmer)
 - **Efinity RISC-V Embedded Software IDE v2026.2** (includes the `riscv-none-elf-` GCC toolchain and OpenOCD)
+- **llvm-mos-sdk** (prebuilt Linux archive `llvm-mos-linux.tar.xz` from [llvm-mos/llvm-mos-sdk Releases](https://github.com/llvm-mos/llvm-mos-sdk/releases), e.g. extracted to `~/local/llvm-mos`) for building the 6502 `$C800` loader stub and `$9000` on-screen disk selector
 - **Java 21 (OpenJDK 21)** if your system's default JVM is newer than what Efinity expects (for example `/usr/lib/jvm/java-21-openjdk-amd64`)
 
 Optional tools for simulation and host testing:
@@ -132,18 +133,34 @@ Both variants use separate output directories (`build/debug/` and `build/release
 
 ---
 
-## 5. Fast Firmware-Only Flash Update
+## 4b. Building the 6502 Loader Stub & On-Screen Menu (`fpga/c1p_menu/`)
 
-Because the application firmware lives at flash address `0x180000` (separate from the FPGA bitstream at `0x000000`), firmware changes do **not** require recompiling the FPGA:
+The `$C800` combinational LUT-ROM stub (`stub_c800.S`) and the `$9000` Challenger 1P on-screen disk selector (`menu.c` + `c1p_hw.S`) are built with **`llvm-mos-sdk`** (`mos-common-clang`):
 
-1. Build the release firmware: `make DEBUG=no`.
+```bash
+make -C fpga/c1p_menu
+```
+
+This produces:
+- `fpga/c1p_boot_rom.vhd` — combinational 128×8 LUT-ROM entity (0 BRAM) compiled into the FPGA bitstream
+- `fpga/c1p_menu/build/c1p_menu.bin` — 16-byte `"C1PM"` + CRC-32 framed binary (can also be placed on the microSD root as `/c1p_menu.bin` as a development fallback when SPI flash `0x190000` is blank)
+- `fpga/c1p_menu/build/c1p_menu_spi.hex` — Efinix raw hex file for programming internal SPI flash at **`0x190000`**
+
+Override the toolchain location with `LLVM_MOS_DIR=/path/to/llvm-mos` if installed outside `~/local/llvm-mos`.
+
+---
+
+## 5. Fast Firmware / 6502 Menu Flash Updates
+
+Because the application firmware (`0x180000`) and 6502 menu (`0x190000`) sit in separate 64 KB-aligned regions of the 2 MB internal SPI flash, updating either one does **not** require recompiling the FPGA:
+
+1. Build the release firmware (`make DEBUG=no`) and/or the 6502 menu (`make -C fpga/c1p_menu`).
 2. In **Efinity Programmer** (with `fpga/c1p_floppy_ft4232h.json` installed in `$EFINITY_USER_DIR/pgm/boards/`, see [BOARD_SETUP.md](BOARD_SETUP.md#4-programming-the-internal-spi-flash)):
    - **USB Target:** `C1P Floppy Board (FT4232H)` (FT4232H Channel B)
-   - **Image File:** `fpga/firmware/c1p_floppy/build/release/c1p_floppy_fw.hex`
-   - **Programming Mode:** `SPI Active using JTAG Bridge`
-   - **JTAG Bridge Image:** `u00210A79_t20.bit` (in Efinity's `pgm/bitstream/` directory)
-   - **Starting Flash Address:** `0x180000`
-   - **Erase Before Programming:** Checked (erases only the firmware region, preserving the bitstream at `0x000000`)
+   - **Programming Mode:** `SPI Active using JTAG Bridge` with JTAG Bridge Image `u00210A79_t20.bit`
+   - **Firmware image:** `fpga/firmware/c1p_floppy/build/release/c1p_floppy_fw.hex` at Starting Flash Address **`0x180000`**
+   - **6502 menu image:** `fpga/c1p_menu/build/c1p_menu_spi.hex` at Starting Flash Address **`0x190000`**
+   - **Erase Before Programming:** Checked (erases only the target address range, preserving the bitstream at `0x000000`)
 3. Click **Start Program**, then press `SW1` (`CRST`) or power-cycle the board.
 
 > [!WARNING]
@@ -153,14 +170,20 @@ Because the application firmware lives at flash address `0x180000` (separate fro
 
 ## 6. Creating a Combined Release Image
 
-To produce a single-pass flash image for `release/` (e.g. `release/c1p_floppy_v1.0.hex`):
+To produce a single-pass 3-image flash file for `release/` (bitstream + Sapphire firmware + 6502 menu):
 
-1. Open **Efinity Programmer** and choose **File → Combine Multiple Image Files**.
-2. Set **Mode** to **Generic Image Combination**.
-3. Add two input files:
-   - `fpga/outflow/c1p_floppy.hex` at address **`0x000000`**
-   - `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` at address **`0x180000`**
-4. Save the output as `release/c1p_floppy_v<major>.<minor>.hex`.
+- **Command line (`pack_menu.py`):**
+  ```bash
+  python3 fpga/c1p_menu/pack_menu.py --combine \
+    release/c1p_floppy_v<major>.<minor>.hex \
+    fpga/outflow/c1p_floppy.hex \
+    fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin \
+    fpga/c1p_menu/build/c1p_menu.bin
+  ```
+- **Or in Efinity Programmer:** open **File → Combine Multiple Image Files** (**Mode: Generic Image Combination**) and add:
+  - `fpga/outflow/c1p_floppy.hex` at address **`0x000000`**
+  - `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` at address **`0x180000`**
+  - `fpga/c1p_menu/build/c1p_menu.bin` at address **`0x190000`**
 
 This combined file can be flashed at starting address `0x000000` in a single pass using the Efinity Standalone Programmer (see [BOARD_SETUP.md](BOARD_SETUP.md#4-programming-the-internal-spi-flash)).
 
@@ -170,7 +193,7 @@ This combined file can be flashed at starting address `0x000000` in a single pas
 
 ### Gateware Simulation (GHDL)
 
-Run all VHDL-2008 testbenches (`c1p_addr_decode`, `c1p_bus_if`, `c1p_bus_monitor`, `pia6820`, `acia6850`, `floppy_drive`, `c1p_floppy_apb`):
+Run all VHDL-2008 testbenches (`c1p_addr_decode`, `c1p_bus_if`, `c1p_bus_monitor`, `pia6820`, `acia6850`, `floppy_drive`, `c1p_mailbox`, `c1p_floppy_apb`):
 
 ```bash
 fpga/sim/run.sh
@@ -178,15 +201,30 @@ fpga/sim/run.sh
 
 *(GHDL simulates the VHDL gateware only; Verilog `sapphire.v` and Efinix primitives are not included.)*
 
-### Firmware Host Unit Tests (`osi_disk`)
+### 6502 Stub & Menu Emulator Test
 
-`osi_disk.c` is transport-agnostic and includes a bit-accurate 6850 ACIA 8E1 receiver test suite that runs natively on Linux:
+Verifies `c1p_boot_rom.vhd` matches `stub_c800.bin` and runs the real `llvm-mos`-compiled `$C800` stub and `$9000` menu inside a functional NMOS 6502 emulator:
+
+```bash
+make -C fpga/c1p_menu check-rom
+python3 fpga/c1p_menu/test_menu_emu.py
+```
+
+### Firmware Host Unit Tests (`osi_disk` & `mbox_mgr`)
+
+`osi_disk.c` and the transport-agnostic `mbox_mgr.c` helpers (CRC-32, `"C1PM"` header parser, filename filter, virtual boot Track 0 8E1 encoder) run natively on Linux:
 
 ```bash
 gcc -Wall -Wextra -Ifpga/firmware/c1p_floppy/src \
   fpga/firmware/c1p_floppy/src/osi_disk.c \
   fpga/firmware/c1p_floppy/tests/test_osi_disk.c \
   -o /tmp/test_osi_disk && /tmp/test_osi_disk
+
+gcc -Wall -Wextra -DMBOX_HOST_TEST -Ifpga/firmware/c1p_floppy/src \
+  fpga/firmware/c1p_floppy/src/osi_disk.c \
+  fpga/firmware/c1p_floppy/src/mbox_mgr.c \
+  fpga/firmware/c1p_floppy/tests/test_mbox.c \
+  -o /tmp/test_mbox && /tmp/test_mbox
 ```
 
 ### Live GDB Debugging via Soft TAP (OpenOCD)

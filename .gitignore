@@ -21,6 +21,7 @@ _autosave-*
 /fpga/embedded_sw
 # Firmware build output (make / RISC-V IDE)
 /fpga/firmware/*/build
+/fpga/c1p_menu/build
 # Proprietary Efinix documentation (kept locally only)
 /docs/an006-*.pdf
 /docs/an042-*.pdf

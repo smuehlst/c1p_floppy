@@ -30,6 +30,7 @@
 #include "board.h"
 #include "floppy_mgr.h"
 #include "floppy_regs.h"
+#include "mbox_mgr.h"
 #include "osi_disk.h"
 #include "sd_spi.h"
 #include "ymodem.h"
@@ -81,10 +82,13 @@ static void print_help(void)
 			"                  show, save or reload /c1p_floppy.cfg\n"
 			"  fdc type <auto|525|8> | sides <auto|1|2>\n"
 			"                  set default drive geometry for cfg/mount\n"
+			"  fdc bootmenu <auto|on|off>\n"
+			"                  set virtual Track 0 boot-menu disk mode\n"
 			"  fdc trace [on|off]\n"
 			"                  toggle track load/save trace logging\n"
 			"  fdc test|valid|clear|off\n"
 			"                  hardware test track / debug helpers\n"
+			"  menu            show C1P mailbox and SPI flash menu status\n"
 			"  help (?)        show this help\n");
 }
 
@@ -171,6 +175,7 @@ static void list_root(void)
 
 static void unmount(void)
 {
+	mbox_mgr_on_sd_unmount();
 	floppy_mgr_unmount_all();
 	if (mounted)
 	{
@@ -178,6 +183,11 @@ static void unmount(void)
 		mounted = false;
 	}
 	board_led(BOARD_LED2, false);
+}
+
+static bool sd_is_mounted_cb(void)
+{
+	return mounted;
 }
 
 static void mount_and_list(void)
@@ -192,6 +202,7 @@ static void mount_and_list(void)
 			xprintf(" (SD: %s)", sd_result_str(sd_init_result()));
 		}
 		xputc('\n');
+		floppy_mgr_sync_vboot();
 		return;
 	}
 	mounted = true;
@@ -213,6 +224,7 @@ static void card_changed(bool const present)
 	{
 		xputs("No card\n");
 		unmount();
+		floppy_mgr_sync_vboot();
 	}
 }
 
@@ -341,6 +353,7 @@ static bool confirm_yes(char const *const action, char const *const target)
 	{
 		uint32_t const t = now_ticks();
 		floppy_mgr_poll(t);
+		mbox_mgr_poll();
 		if ((t - blink_at) >= BLINK_MS * TICKS_PER_MS)
 		{
 			blink_at = t;
@@ -557,7 +570,8 @@ static void bw_push_byte_8e1(bit_writer_t *const bw, uint8_t const byte)
 
 static void cmd_fdc_test(void)
 {
-	/* Unmount any SD images so polled track loading will not overwrite test */
+	/* Disable virtual boot and unmount SD images so test track stays loaded */
+	floppy_mgr_disable_vboot();
 	floppy_mgr_unmount_all();
 
 	/* Disable valid flag while filling the 8 KB track buffer */
@@ -869,6 +883,30 @@ static void cmd_fdc(char **const cursor)
 			xputs("Usage: fdc sides <auto|1|2|ss|ds>\n");
 		}
 	}
+	else if (strcmp(sub, "bootmenu") == 0)
+	{
+		char const *const val = next_token(cursor);
+		if (val == NULL)
+		{
+			xputs("Usage: fdc bootmenu <auto|on|off>\n");
+		}
+		else if (strcmp(val, "auto") == 0)
+		{
+			floppy_mgr_set_cfg_boot_menu(FLOPPY_BOOT_AUTO);
+		}
+		else if ((strcmp(val, "on") == 0) || (strcmp(val, "1") == 0))
+		{
+			floppy_mgr_set_cfg_boot_menu(FLOPPY_BOOT_ON);
+		}
+		else if ((strcmp(val, "off") == 0) || (strcmp(val, "0") == 0))
+		{
+			floppy_mgr_set_cfg_boot_menu(FLOPPY_BOOT_OFF);
+		}
+		else
+		{
+			xputs("Usage: fdc bootmenu <auto|on|off>\n");
+		}
+	}
 	else if (strcmp(sub, "trace") == 0)
 	{
 		char const *const val = next_token(cursor);
@@ -907,13 +945,14 @@ static void cmd_fdc(char **const cursor)
 	}
 	else if (strcmp(sub, "off") == 0)
 	{
+		floppy_mgr_disable_vboot();
 		floppy_mgr_unmount_all();
 		floppy_mgr_print_status();
 	}
 	else
 	{
 		xputs("Usage: fdc [status|mount|unmount|wp|flush|config|save|reload|"
-				"type|sides|trace|test|valid|clear|off]\n");
+				"type|sides|bootmenu|trace|test|valid|clear|off]\n");
 	}
 }
 
@@ -964,6 +1003,10 @@ static void run_command(char *line)
 	{
 		cmd_fdc(&cursor);
 	}
+	else if (strcmp(cmd, "menu") == 0)
+	{
+		mbox_mgr_print_status();
+	}
 	else if ((strcmp(cmd, "help") == 0) || (strcmp(cmd, "?") == 0))
 	{
 		print_help();
@@ -984,6 +1027,7 @@ int main(void)
 	bsp_init();
 	board_init();
 	floppy_mgr_init();
+	mbox_mgr_init(sd_is_mounted_cb, mount_and_list);
 	xdev_out(console_putc);
 
 	xputs("\nc1p_floppy firmware, built " __DATE__ " " __TIME__ "\n");
@@ -1004,8 +1048,9 @@ int main(void)
 	{
 		uint32_t const t = now_ticks();
 
-		/* poll floppy drive step/select/side events and load tracks */
+		/* poll floppy drive step/select/side events and C1P mailbox */
 		floppy_mgr_poll(t);
+		mbox_mgr_poll();
 
 		/* card detect with debouncing */
 		bool const raw = board_card_present();

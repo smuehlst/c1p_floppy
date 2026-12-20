@@ -8,6 +8,8 @@
 --   $C0xx        sel_pia    A5..A4 = 00: 610 floppy PIA (6820), RS1..RS0 = A1..A0
 --                sel_acia   A5..A4 = 01: 610 floppy ACIA (6850), RS = A0
 --                sel_timer  A5 = 1:      610 interval timer clear (write)
+--   $C100-$C1FF  sel_mbox   256-byte host mailbox (regs $C100-$C10F, buf $C110-$C1FF)
+--   $C800-$C87F  sel_rom    128-byte combinational LUT-ROM loader stub
 --
 -- The $C0xx decode is the 610's (docs/osi/c1p_memory_map.md, "610 board I/O
 -- decoding"): A7, A6, A3 and A2 are not decoded, so the PIA repeats at $C000,
@@ -25,7 +27,9 @@ entity c1p_addr_decode is
         sel_ram   : out std_logic;
         sel_pia   : out std_logic;
         sel_acia  : out std_logic;
-        sel_timer : out std_logic
+        sel_timer : out std_logic;
+        sel_mbox  : out std_logic;
+        sel_rom   : out std_logic
     );
 end entity c1p_addr_decode;
 
@@ -41,4 +45,7 @@ begin
     sel_pia   <= page_c0 when a(5 downto 4) = "00" else '0';
     sel_acia  <= page_c0 when a(5 downto 4) = "01" else '0';
     sel_timer <= page_c0 and a(5);
+
+    sel_mbox  <= '1' when a(15 downto 8) = x"C1" else '0';
+    sel_rom   <= '1' when a(15 downto 7) = (x"C8" & '0') else '0';
 end architecture rtl;

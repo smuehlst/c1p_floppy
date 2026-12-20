@@ -17,6 +17,8 @@
         <efx:design_file name="c1p_floppy_apb.vhd" version="default" library="default"/>
         <efx:design_file name="acia6850.vhd" version="default" library="default"/>
         <efx:design_file name="floppy_drive.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_boot_rom.vhd" version="default" library="default"/>
+        <efx:design_file name="c1p_mailbox.vhd" version="default" library="default"/>
         <efx:top_vhdl_arch name="top"/>
         <efx:msg_config name=""/>
         <efx:partition_definitions name=""/>

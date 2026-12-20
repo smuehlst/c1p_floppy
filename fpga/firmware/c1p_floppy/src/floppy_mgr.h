@@ -18,6 +18,20 @@
 #define FLOPPY_NAME_MAX      64u
 #define FLOPPY_CFG_PATH      "/c1p_floppy.cfg"
 
+typedef enum
+{
+	FLOPPY_BOOT_AUTO = 0, /* virtual boot disk on D when drive0 is empty */
+	FLOPPY_BOOT_ON   = 1, /* always offer virtual boot menu on D after reset */
+	FLOPPY_BOOT_OFF  = 2  /* never serve virtual boot disk (C800G only) */
+} floppy_boot_mode_t;
+
+typedef struct
+{
+	bool mounted;
+	bool wp;
+	char const *path;
+} floppy_drive_info_t;
+
 /* Return human-readable FatFs error name. */
 char const *floppy_fresult_str(FRESULT res);
 
@@ -63,6 +77,29 @@ void floppy_mgr_set_cfg_type(int8_t hint_8inch);
 
 /* Set default sides preference (0 = auto, 1 = SS, 2 = DS). */
 void floppy_mgr_set_cfg_sides(uint8_t hint_sides);
+
+/* Set/get virtual boot-menu disk mode (auto / on / off). */
+void floppy_mgr_set_cfg_boot_menu(floppy_boot_mode_t mode);
+floppy_boot_mode_t floppy_mgr_get_cfg_boot_menu(void);
+
+/* Read-only config & drive status accessors for the C1P mailbox. */
+int8_t floppy_mgr_get_cfg_type(void);
+uint8_t floppy_mgr_get_cfg_sides(void);
+void floppy_mgr_get_drive_info(uint8_t drv_idx, floppy_drive_info_t *out);
+bool floppy_mgr_is_vboot_active(void);
+bool floppy_mgr_is_dirty(void);
+
+/*
+ * Prepare Drive 0 for booting via $FC00: verifies Drive 0 is mounted, clears
+ * any one-shot virtual boot override, and preloads Drive 0 Track 0 into BRAM.
+ */
+bool floppy_mgr_prep_boot(void);
+
+/* Re-evaluate virtual boot Track 0 state (e.g. after SD card removal). */
+void floppy_mgr_sync_vboot(void);
+
+/* Suppress virtual boot Track 0 until next init/config load (for fdc test/off). */
+void floppy_mgr_disable_vboot(void);
 
 /* Enable or disable verbose track-load trace messages on UART0. */
 void floppy_mgr_set_trace(bool enable);
