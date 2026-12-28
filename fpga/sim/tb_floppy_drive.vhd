@@ -16,6 +16,8 @@
 --   7. Write-protect fault latch (PA2) and fault reset (PB4), plus writable
 --      bit capture into track_ram and readback on next revolution.
 --   8. Simultaneous APB buffer read/write collision with drive accesses.
+--   9. Regression: index pulse (PA7) suppressed while track_valid = 0 during
+--      step/reload, then resumes cleanly with valid data once track_valid = 1.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -287,13 +289,19 @@ begin
         assert track_valid_o = '0' and rxd = '1'
             report "track_valid must be 0 and rxd idle high after reset" severity error;
 
-        -- 2. Single-sided PB5=0 deselects drive: PA1/PA2/PA5/PA7 all go inactive '1'
+        -- 2. Single-sided PB5=0 deselects drive: PA1/PA2/PA5/PA7 all go inactive '1'.
+        --    Also verify PA7 stays inactive ('1') while mounted with track_valid=0,
+        --    and activates once track_valid=1.
         mounted <= "01"; -- mount drive 0
         tick(2);
         assert pa_in(0) = '0' and pa_in(4) = '1'
             report "Mounted drive 0 must assert PA0=0, PA4=1" severity error;
+        assert pa_in(7) = '1' and index_o = '0'
+            report "Index must stay inactive while track_valid=0" severity error;
+
+        set_valid(0, '1');
         assert pa_in(7) = '0' and index_o = '1'
-            report "Index must be active at bit_pos=0 when mounted & selected" severity error;
+            report "Index must be active at bit_pos=0 when mounted, selected, and valid" severity error;
 
         pb_out(5) <= '0';
         tick(2);
@@ -313,6 +321,7 @@ begin
             report "PB5 rise with PB3 already low must not cause false step" severity error;
         pb_out(3) <= '1';
         tick(2);
+        set_valid(0, '0');
 
         -- 3. Stepping drive 0 in/out, Track 0 sensor, clamping, and track_valid clearing
         set_valid(0, '1');
@@ -526,6 +535,75 @@ begin
                 report "Expected 1 rx_ce and 1 tx_ce per 8-inch bit cell" severity error;
             assert b = WR_PAT(pos)
                 report "8-inch readback mismatch at pos " & integer'image(pos) severity error;
+        end loop;
+
+        -- 9. Regression (OS-65D ERR #9 on step/reload):
+        --    Select drive 1, step across the index window while track_valid=0
+        --    (simulating SD reload latency), verify PA7 never asserts during the
+        --    invalid sweep, then set_valid(1, '1') and verify the next index pulse
+        --    and immediately following track data read back cleanly.
+        drive_8inch <= '0';
+        wp          <= "11";
+        pa_ddr(6)   <= '1';
+        pa_out(6)   <= '0'; -- select drive 1
+        pb_out(7)   <= '0'; -- head loaded
+        tick(3);
+        assert cur_drive_o = '1' and track_valid_o = '0'
+            report "Drive 1 select did not invalidate track buffer" severity error;
+
+        -- Advance to bit_pos = 0 first
+        while unsigned(bit_pos_o) /= 0 loop
+            advance_one_bit('0', b, rc, tc);
+        end loop;
+
+        -- Sweep across an entire revolution while track_valid=0:
+        -- PA7 must stay '1' (no false index pulse) and rxd must stay idle '1'
+        for pos in 0 to 95 loop
+            assert index_o = '0' and pa_in(7) = '1'
+                report "Index must stay suppressed while track_valid=0 at pos "
+                       & integer'image(pos) severity error;
+            advance_one_bit('0', b, rc, tc);
+            assert b = '1'
+                report "rxd must stay idle '1' while track_valid=0 at pos "
+                       & integer'image(pos) severity error;
+        end loop;
+        assert unsigned(bit_pos_o) = 0
+            report "bit_pos did not wrap cleanly during invalid sweep" severity error;
+
+        -- Simulate firmware completing SD load of drive 1 track (word 0 = w0, word 1 = w1)
+        -- right after bit_pos has passed IDX_BITS (the exact XQT CHESS1 failure case)
+        buf_write_word(0, w0);
+        buf_write_word(1, w1);
+        buf_write_word(2, w2);
+        for pos in 0 to IDX_BITS + 3 loop
+            assert index_o = '0' and pa_in(7) = '1'
+                report "Index must remain suppressed before set_valid at pos "
+                       & integer'image(pos) severity error;
+            advance_one_bit('0', b, rc, tc);
+        end loop;
+
+        set_valid(1, '1');
+        assert index_o = '0' and pa_in(7) = '1'
+            report "Index must be inactive past IDX_BITS even after set_valid" severity error;
+
+        -- Advance to next wrap (bit_pos = 0); now index pulse must fire and data must follow
+        while unsigned(bit_pos_o) /= 0 loop
+            advance_one_bit('0', b, rc, tc);
+        end loop;
+        for pos in 0 to 31 loop
+            if pos < IDX_BITS then
+                assert index_o = '1' and pa_in(7) = '0'
+                    report "Index must assert after set_valid at pos "
+                           & integer'image(pos) severity error;
+            else
+                assert index_o = '0' and pa_in(7) = '1'
+                    report "Index must deassert at IDX_BITS (pos "
+                           & integer'image(pos) & ")" severity error;
+            end if;
+            advance_one_bit('0', b, rc, tc);
+            assert b = w0(pos)
+                report "Drive 1 post-index read mismatch at pos "
+                       & integer'image(pos) severity error;
         end loop;
 
         report "tb_floppy_drive: done";

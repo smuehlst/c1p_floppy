@@ -28,7 +28,8 @@
 --     PA4: Drive 2 ready (0 = ready = mounted(1))
 --     PA5: Write protect (0 = selected drive protected)
 --     PA6: Drive select readback (1 = drive 1, 0 = drive 2; input counts as 1)
---     PA7: Index (0 = index hole, bit_pos < INDEX_BITS when selected & mounted)
+--     PA7: Index (0 = index hole, bit_pos < INDEX_BITS when selected, mounted,
+--                 and active track buffer is valid)
 --   Port B (from pia6820 pb_out/pb_ddr, pulled up when input):
 --     PB0: Write enable (0 = write)
 --     PB1: Erase enable (0 = erase; tracked via PB0)
@@ -199,9 +200,12 @@ begin
     -- Track buffer is valid for the currently selected drive
     active_valid <= '1' when (track_valid = '1' and buf_drive = cur_drive) else '0';
 
-    -- Index pulse from position 0 for INDEX_BITS bit cells when selected and mounted
+    -- Index pulse from position 0 for INDEX_BITS bit cells when selected, mounted,
+    -- and track buffer is valid (suppressing index while firmware reloads BRAM so
+    -- OS-65D RSACIA never syncs to a track that is still being read from microSD)
     index_active <= '1' when (drive_en = '1'
                               and mounted(sel_idx) = '1'
+                              and active_valid = '1'
                               and to_integer(bit_pos) < INDEX_BITS) else '0';
 
     -- Track RAM (8 KB, 2048 x 32 SDP): APB has priority on its active slot

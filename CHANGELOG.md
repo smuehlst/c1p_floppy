@@ -8,6 +8,9 @@ PCB hardware revisions (`pcb-vX.Y`) and FPGA/firmware releases (`fpga-vX.Y`, wit
 - **`.lod`-to-OS-65D `XQT` converter (`tools/lod_to_xqt.py`):** Converts plain 65V machine-monitor `.lod` files as well as two-stage MOS-hex and OSI-binary cassette `.lod` files into OS-65D `XQT` executables wrapped in a zero-page-safe 6502 relocator stub (targeting `$327E` on 5.25" or `$317E` on 8").
 - **OS-65D Drive B `.65d` disk image generator (`tools/mk_os65d_disk.py`):** Builds 5.25" and 8" OS-65D Drive B `.65d` data disk images from `.xqt` or raw OS-65D files (with optional `--convert-lod` auto-conversion and `--list` directory inspection), backed by shared OS-65D format helpers (`tools/os65d.py`), automated tests (`tools/test_os65d_tools.py`), and usage documentation in `docs/USER_GUIDE.md`.
 
+### Fixed
+- **Floppy index-pulse race during track reload (`fpga/floppy_drive.vhd`):** Gated the emulated drive's index pulse (`PA7`) on `active_valid = '1'` so OS-65D `RSACIA` cannot synchronize to an index pulse while the newly stepped track is still loading from microSD into BRAM, preventing deterministic `ERR #9` failures on phase-locked seeks (with regression coverage in `fpga/sim/tb_floppy_drive.vhd`).
+
 ## [fpga-v1.1] - 2026-12-20
 
 Compatible with `pcb-v1.0`. Pre-built combined SPI flash image: `release/c1p_floppy_v1.1.hex` (FPGA bitstream at `0x000000`, Sapphire firmware at `0x180000`, 6502 menu at `0x190000`).
