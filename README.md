@@ -3,7 +3,7 @@
 `c1p_floppy` is an open-hardware expansion board and FPGA/RISC-V design that plugs directly into the **Ohio Scientific Challenger 1P (OSI 600)** 40-pin expansion bus (`J1`) and provides:
 
 - **32 KB RAM extension** (`$2000–$9FFF`), expanding a standard 8 KB Challenger 1P to 40 KB of contiguous RAM.
-- **Dual-drive OSI 610 floppy disk controller emulation** (`$C000–$C01F`, 6820 PIA + 6850 ACIA) supporting **5.25"** and **8"** single- and double-sided raw OSI disk images (`.65d`, `.img`) for **OS-65D** (with a host converter in `tools/os5_to_65d.py` for `.os5` `OSIDISKBITSTREAM` images such as CP/M-65).
+- **Dual-drive OSI 610 floppy disk controller emulation** (`$C000–$C01F`, 6820 PIA + 6850 ACIA) supporting **5.25"** and **8"** single- and double-sided raw OSI disk images (`.65d`, `.img`) for **OS-65D** (with host utilities in `tools/` to convert `.os5` `OSIDISKBITSTREAM` images, convert C1P `.lod` programs to OS-65D `XQT` executables, and build OS-65D Drive B `.65d` disk images).
 - **microSD card storage** (FAT12/FAT16/FAT32) with automatic disk mounting via `/c1p_floppy.cfg` and automatic dirty-track write-back.
 - **USB serial management console** (115200 8N1 over FT4232H) with live disk mounting, write-protect control, YMODEM image uploads, and a real-time 6502 bus monitor.
 - **Self-contained single-board design** built around an **Efinix Trion T20Q100F3C4** FPGA (with internal SPI flash and a Sapphire RISC-V soft SoC) and safe 5 V ↔ 3.3 V level translation (`74ALVC164245` with `Ioff` power-off isolation).
@@ -72,7 +72,7 @@ c1p_floppy/
 │   └── tools/                 # Interface Designer & pinout verification scripts
 ├── pcb/                       # KiCad 9 schematic, 4-layer PCB, local libraries, JLCPCB guide
 ├── release/                   # Versioned combined flash images (release/c1p_floppy_v1.0.hex)
-└── tools/                     # Host utilities (e.g. os5_to_65d.py disk image converter)
+└── tools/                     # Host utilities (os5_to_65d.py, lod_to_xqt.py, mk_os65d_disk.py)
 ```
 
 ---

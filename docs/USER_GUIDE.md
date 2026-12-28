@@ -121,6 +121,30 @@ python3 tools/os5_to_65d.py osi600mf.os5
 # writes osi600mf.65d (40 tracks, 92,160 bytes)
 ```
 
+#### Packaging C1P `.lod` Programs onto an OS-65D Drive B Disk Image
+
+To run 65V machine-monitor `.lod` programs from **OS-65D** via the `XQT` command on Drive B (with your standard OS-65D boot disk in Drive A):
+
+1. Convert each `.lod` file into an OS-65D `XQT` executable with [tools/lod_to_xqt.py](../tools/lod_to_xqt.py) (supports plain 65V `.lod` as well as two-stage MOS-hex and OSI-binary cassette `.lod` files, wrapping the segments in a zero-page-safe 6502 relocator stub at `$327E` for 5.25" or `$317E` for 8"):
+
+   ```bash
+   python3 tools/lod_to_xqt.py myprog.lod myprog.xqt -v
+   ```
+
+2. Build a Drive B `.65d` data disk image from one or more `.xqt` (or raw OS-65D) files with [tools/mk_os65d_disk.py](../tools/mk_os65d_disk.py):
+
+   ```bash
+   python3 tools/mk_os65d_disk.py -o diskb.65d MYPROG=myprog.xqt OTHER=other.xqt -v
+   # or auto-convert .lod inputs directly:
+   python3 tools/mk_os65d_disk.py -o diskb.65d --convert-lod MYPROG=myprog.lod -v
+   # inspect an existing .65d directory:
+   python3 tools/mk_os65d_disk.py --list diskb.65d
+   ```
+
+3. Copy `diskb.65d` to the microSD card (or upload via `rx`), mount your OS-65D boot disk on **Drive 0** and `diskb.65d` on **Drive 1**, boot OS-65D (`D`), and run:
+   - From the `A*` kernel prompt: `SELECT B`, then `XQT MYPROG`
+   - From BASIC: `DISK! "SELECT B"`, then `DISK! "XQT MYPROG"` (or `RUN "DIR"` to list Drive B)
+
 ---
 
 ## 5. Configuration File (`/c1p_floppy.cfg`)
