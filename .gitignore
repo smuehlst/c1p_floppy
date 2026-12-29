@@ -32,3 +32,4 @@ _autosave-*
 /pcb/datasheets/trion-*.pdf
 # Vintage OSI and chip reference PDFs (kept locally only)
 /docs/osi/*.pdf
+__pycache__
