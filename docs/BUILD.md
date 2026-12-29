@@ -12,12 +12,13 @@ Install the following Efinix tools (available from the Efinix Support Center):
 - **Efinity RISC-V Embedded Software IDE v2026.2** (includes the `riscv-none-elf-` GCC toolchain and OpenOCD)
 - **llvm-mos-sdk** (prebuilt Linux archive `llvm-mos-linux.tar.xz` from [llvm-mos/llvm-mos-sdk Releases](https://github.com/llvm-mos/llvm-mos-sdk/releases), e.g. extracted to `~/local/llvm-mos`) for building the 6502 `$C800` loader stub and `$9000` on-screen disk selector
 - **Java 21 (OpenJDK 21)** if your system's default JVM is newer than what Efinity expects (for example `/usr/lib/jvm/java-21-openjdk-amd64`)
+- **GNU Make 4.3 or newer** (the firmware makefile uses grouped targets `&:`)
+- **Python 3** (used by `pack_fw.py` during the firmware build, `pack_menu.py`, and `fpga/tools/pincheck.py`)
 
 Optional tools for simulation and host testing:
 
 - **GHDL** (VHDL-2008, e.g. `sudo apt install ghdl`) for running the gateware testbenches in `fpga/sim/`
 - **Host `gcc`** for running the `osi_disk.c` unit tests
-- **Python 3** for `fpga/tools/pincheck.py`
 
 Adjust the installation paths in the commands below to match where you installed Efinity (the examples assume `~/local/efinity/2026.2` and `~/local/efinity/efinity-riscv-ide-2026.2`).
 

@@ -73,13 +73,14 @@ OBJS += $(OS_OBJS) $(FATFS_OBJS)
 # failed and still has .flash_rodata ALLOC/LOAD) so the next make rebuilds it.
 .DELETE_ON_ERROR:
 
-$(OBJDIR)/$(PROJ_NAME).elf: $(OBJS) $(LDSCRIPT) pack_fw.py | $(OBJDIR)
+$(OBJDIR)/$(PROJ_NAME).elf $(OBJDIR)/$(PROJ_NAME)_str.bin &: $(OBJS) $(LDSCRIPT) pack_fw.py | $(OBJDIR)
 	@echo "LD $(PROJ_NAME)"
-	@$(RISCV_CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
-	@$(RISCV_OBJCOPY) -O binary -j .flash_rodata $@ $(@:.elf=_str.bin)
-	@$(PYTHON) pack_fw.py --id $(@:.elf=_str.bin) $(@:.elf=_strid.bin)
-	@$(RISCV_OBJCOPY) --update-section .flash_str_id=$(@:.elf=_strid.bin) \
-		--set-section-flags .flash_rodata=contents,readonly $@
+	@$(RISCV_CC) $(CFLAGS) -o $(OBJDIR)/$(PROJ_NAME).elf $(OBJS) $(LDFLAGS) $(LIBS)
+	@$(RISCV_OBJCOPY) -O binary -j .flash_rodata $(OBJDIR)/$(PROJ_NAME).elf $(OBJDIR)/$(PROJ_NAME)_str.bin
+	@$(PYTHON) pack_fw.py --id $(OBJDIR)/$(PROJ_NAME)_str.bin $(OBJDIR)/$(PROJ_NAME)_strid.bin
+	@$(RISCV_OBJCOPY) --update-section .flash_str_id=$(OBJDIR)/$(PROJ_NAME)_strid.bin \
+		--set-section-flags .flash_rodata=contents,readonly $(OBJDIR)/$(PROJ_NAME).elf
+	@rm -f $(OBJDIR)/$(PROJ_NAME)_strid.bin
 
 $(OS_OBJS): $(OBJDIR)/obj_files/%.o: src/%.c | $(OBJDIR)/obj_files
 	@echo "CC $< (-Os)"
@@ -98,8 +99,6 @@ $(OBJS): makefile
 # (padded with 0xFF to offset 0xC000) into c1p_floppy_fw.bin and Efinix raw hex
 # c1p_floppy_fw.hex for SPI Active programming at 0x180000.
 all: $(OBJDIR)/$(PROJ_NAME)_fw.hex
-
-$(OBJDIR)/$(PROJ_NAME)_str.bin: $(OBJDIR)/$(PROJ_NAME).elf ;
 
 $(OBJDIR)/$(PROJ_NAME)_fw.bin: $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin pack_fw.py
 	@$(PYTHON) pack_fw.py $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin $@
