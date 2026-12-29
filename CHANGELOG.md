@@ -1,12 +1,17 @@
 # Changelog
 
-PCB hardware revisions (`pcb-vX.Y`) and FPGA/firmware releases (`fpga-vX.Y`, with pre-built combined SPI flash images in `release/c1p_floppy_vX.Y.hex`) are versioned independently.
+PCB hardware revisions (`pcb-vX.Y`) and FPGA/firmware releases (`fpga-vX.Y`, with pre-built combined SPI flash images `c1p_floppy_vX.Y.hex` attached to GitHub Releases) are versioned independently.
 
-## [fpga-v1.2]
+## [fpga-v1.2] - 2026-12-29
+
+Compatible with `pcb-v1.0`. Pre-built combined SPI flash image: `c1p_floppy_v1.2.hex` (attached to the GitHub Release; FPGA bitstream at `0x000000`, Sapphire firmware at `0x180000`, 6502 menu at `0x190000`).
 
 ### Added
 - **`.lod`-to-OS-65D `XQT` converter (`tools/lod_to_xqt.py`):** Converts plain 65V machine-monitor `.lod` files as well as two-stage MOS-hex and OSI-binary cassette `.lod` files into OS-65D `XQT` executables wrapped in a zero-page-safe 6502 relocator stub (targeting `$327E` on 5.25" or `$317E` on 8").
 - **OS-65D Drive B `.65d` disk image generator (`tools/mk_os65d_disk.py`):** Builds 5.25" and 8" OS-65D Drive B `.65d` data disk images from `.xqt` or raw OS-65D files (with optional `--convert-lod` auto-conversion and `--list` directory inspection), backed by shared OS-65D format helpers (`tools/os65d.py`), automated tests (`tools/test_os65d_tools.py`), and usage documentation in `docs/USER_GUIDE.md`.
+
+### Changed
+- **Release image distribution (`release/README.md`):** Stopped committing pre-built combined `.hex` flash images to git and removed the previously committed `.hex` files from `release/`; pre-built images are now distributed as GitHub Release assets.
 
 ### Fixed
 - **Floppy index-pulse race during track reload (`fpga/floppy_drive.vhd`):** Gated the emulated drive's index pulse (`PA7`) on `active_valid = '1'` so OS-65D `RSACIA` cannot synchronize to an index pulse while the newly stepped track is still loading from microSD into BRAM, preventing deterministic `ERR #9` failures on phase-locked seeks (with regression coverage in `fpga/sim/tb_floppy_drive.vhd`).
@@ -49,7 +54,8 @@ Compatible with `pcb-v1.0`. Pre-built combined SPI flash image: `release/c1p_flo
   - FT4232H USB interface for FPGA JTAG (Channel B), Sapphire Soft TAP (Channel A), and UART console (Channel C), plus microSD socket (`J3`) and standalone bench power header (`J4`).
   - Project-local KiCad symbol and footprint libraries, JLCPCB fabrication/assembly guide (`pcb/JLCPCB_ORDER.md`), hand-soldered parts helper (`pcb/hand_soldered_parts.py`), and `docs/PCB.md`.
 
-[Unreleased]: https://github.com/smuehlst/c1p_floppy/compare/fpga-v1.1...HEAD
+[Unreleased]: https://github.com/smuehlst/c1p_floppy/compare/fpga-v1.2...HEAD
+[fpga-v1.2]: https://github.com/smuehlst/c1p_floppy/compare/fpga-v1.1...fpga-v1.2
 [fpga-v1.1]: https://github.com/smuehlst/c1p_floppy/compare/fpga-v1.0...fpga-v1.1
 [fpga-v1.0]: https://github.com/smuehlst/c1p_floppy/releases/tag/fpga-v1.0
 [pcb-v1.0]: https://github.com/smuehlst/c1p_floppy/releases/tag/pcb-v1.0
