@@ -11,7 +11,7 @@ Each combined `.hex` image bundles the FPGA bitstream (with embedded SPI flash b
 | Flash Address | Contents |
 |---|---|
 | `0x000000` | Trion T20 FPGA bitstream (`c1p_floppy.hex`, includes the custom 1 KB SPI bootloader in on-chip RAM) |
-| `0x180000` | `c1p_floppy` RISC-V application firmware (`c1p_floppy.bin`, up to `0xBC00` / 48,128 bytes) |
+| `0x180000` | `c1p_floppy` RISC-V application firmware (`c1p_floppy_fw.bin`: RAM image up to `0xBC00` / 48,128 bytes at `0x180000`, `0xFF`-padded to `0x18C000`, followed by up to 16 KB of offloaded `.flash_rodata` strings at `0x18C000–0x18FFFF`) |
 | `0x190000` | 6502 on-screen disk switcher menu (`c1p_menu.bin`, `"C1PM"` header + CRC-32; `fpga-v1.1` and later) |
 
 ## Naming Convention

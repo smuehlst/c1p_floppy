@@ -33,6 +33,7 @@
 #include "mbox_mgr.h"
 #include "osi_disk.h"
 #include "sd_spi.h"
+#include "spi_flash.h"
 #include "ymodem.h"
 
 #define TICKS_PER_MS     (SYSTEM_CLINT_HZ / 1000u)
@@ -63,7 +64,7 @@ static uint32_t now_ticks(void)
 
 static void print_help(void)
 {
-	xputs("Commands:\n"
+	flash_puts("Commands:\n"
 			"  ls (l)          list files on /\n"
 			"  mount           remount microSD, list /, auto-mount cfg\n"
 			"  rx              upload a file to / via YMODEM (no overwrite)\n"
@@ -138,7 +139,7 @@ static void list_root(void)
 	uint32_t files = 0u;
 	uint32_t dirs = 0u;
 	uint32_t bytes = 0u;
-	xputs("Directory of /\n");
+	flash_puts("Directory of /\n");
 	for (;;)
 	{
 		res = f_readdir(&dir, &fno);
@@ -217,12 +218,12 @@ static void card_changed(bool const present)
 {
 	if (present)
 	{
-		xputs("Card inserted\n");
+		flash_puts("Card inserted\n");
 		mount_and_list();
 	}
 	else
 	{
-		xputs("No card\n");
+		flash_puts("No card\n");
 		unmount();
 		floppy_mgr_sync_vboot();
 	}
@@ -339,7 +340,7 @@ static bool require_mounted(void)
 {
 	if (!mounted)
 	{
-		xputs("No card mounted (insert card or run 'mount')\n");
+		flash_puts("No card mounted (insert card or run 'mount')\n");
 		return false;
 	}
 	return true;
@@ -389,7 +390,7 @@ static void cmd_rx(void)
 	/* Flush any pending floppy write before entering blocking YMODEM transfer */
 	(void) floppy_mgr_flush();
 
-	xputs("Waiting for YMODEM sender (Ctrl-X twice to cancel)...\n");
+	flash_puts("Waiting for YMODEM sender (Ctrl-X twice to cancel)...\n");
 
 	static ymodem_io_t const io =
 	{ ym_uart_putc, ym_uart_getc, ym_on_packet };
@@ -410,7 +411,7 @@ static void cmd_rx(void)
 	}
 	else if ((res == YMODEM_ERR_SINK) && sctx.name_too_long)
 	{
-		xputs("Upload rejected: filename too long\n");
+		flash_puts("Upload rejected: filename too long\n");
 	}
 	else if ((res == YMODEM_ERR_SINK) && (sctx.last_err == FR_EXIST))
 	{
@@ -435,7 +436,7 @@ static void cmd_rm(char const *const name)
 	}
 	if (name == NULL)
 	{
-		xputs("Usage: rm <file>\n");
+		flash_puts("Usage: rm <file>\n");
 		return;
 	}
 	if (floppy_mgr_is_file_mounted(name))
@@ -454,7 +455,7 @@ static void cmd_rm(char const *const name)
 
 	if (!confirm_yes("Delete", name))
 	{
-		xputs("Aborted\n");
+		flash_puts("Aborted\n");
 		return;
 	}
 
@@ -475,7 +476,7 @@ static void cmd_mv(char const *const old_name, char const *const new_name)
 	}
 	if ((old_name == NULL) || (new_name == NULL))
 	{
-		xputs("Usage: mv <old> <new>\n");
+		flash_puts("Usage: mv <old> <new>\n");
 		return;
 	}
 	if (floppy_mgr_is_file_mounted(old_name))
@@ -525,7 +526,7 @@ static void cmd_bus(void)
 			khz_x10 % 10u);
 	if (io_count == 0u)
 	{
-		xputs("LAST_IO: (none)\n");
+		flash_puts("LAST_IO: (none)\n");
 	}
 	else
 	{
@@ -653,7 +654,7 @@ static void cmd_fdc_mount(char **const cursor)
 	char const *const file_s = next_token(cursor);
 	if ((drv_s == NULL) || (file_s == NULL))
 	{
-		xputs("Usage: fdc mount <0|1> <file> [525|8] [ss|ds] [ro|rw]\n");
+		flash_puts("Usage: fdc mount <0|1> <file> [525|8] [ss|ds] [ro|rw]\n");
 		return;
 	}
 
@@ -668,7 +669,7 @@ static void cmd_fdc_mount(char **const cursor)
 	}
 	else
 	{
-		xputs("Drive must be 0 or 1\n");
+		flash_puts("Drive must be 0 or 1\n");
 		return;
 	}
 
@@ -722,7 +723,7 @@ static void cmd_fdc_wp(char **const cursor)
 	char const *const drv_s = next_token(cursor);
 	if (drv_s == NULL)
 	{
-		xputs("Usage: fdc wp <0|1> [on|off]\n");
+		flash_puts("Usage: fdc wp <0|1> [on|off]\n");
 		return;
 	}
 
@@ -737,7 +738,7 @@ static void cmd_fdc_wp(char **const cursor)
 	}
 	else
 	{
-		xputs("Drive must be 0 or 1\n");
+		flash_puts("Drive must be 0 or 1\n");
 		return;
 	}
 
@@ -758,7 +759,7 @@ static void cmd_fdc_wp(char **const cursor)
 	}
 	else
 	{
-		xputs("Usage: fdc wp <0|1> [on|off]\n");
+		flash_puts("Usage: fdc wp <0|1> [on|off]\n");
 	}
 }
 
@@ -767,27 +768,27 @@ static void cmd_fdc_unmount(char **const cursor)
 	char const *const drv_s = next_token(cursor);
 	if (drv_s == NULL)
 	{
-		xputs("Usage: fdc unmount <0|1|all>\n");
+		flash_puts("Usage: fdc unmount <0|1|all>\n");
 		return;
 	}
 	if (strcmp(drv_s, "0") == 0)
 	{
 		floppy_mgr_unmount(0u);
-		xputs("DRIVE0: unmounted\n");
+		flash_puts("DRIVE0: unmounted\n");
 	}
 	else if (strcmp(drv_s, "1") == 0)
 	{
 		floppy_mgr_unmount(1u);
-		xputs("DRIVE1: unmounted\n");
+		flash_puts("DRIVE1: unmounted\n");
 	}
 	else if (strcmp(drv_s, "all") == 0)
 	{
 		floppy_mgr_unmount_all();
-		xputs("All drives unmounted\n");
+		flash_puts("All drives unmounted\n");
 	}
 	else
 	{
-		xputs("Usage: fdc unmount <0|1|all>\n");
+		flash_puts("Usage: fdc unmount <0|1|all>\n");
 	}
 }
 
@@ -814,7 +815,7 @@ static void cmd_fdc(char **const cursor)
 	{
 		if (floppy_mgr_flush())
 		{
-			xputs("Flushed\n");
+			flash_puts("Flushed\n");
 		}
 	}
 	else if (strcmp(sub, "config") == 0)
@@ -840,7 +841,7 @@ static void cmd_fdc(char **const cursor)
 		char const *const val = next_token(cursor);
 		if (val == NULL)
 		{
-			xputs("Usage: fdc type <auto|525|8>\n");
+			flash_puts("Usage: fdc type <auto|525|8>\n");
 		}
 		else if (strcmp(val, "auto") == 0)
 		{
@@ -856,7 +857,7 @@ static void cmd_fdc(char **const cursor)
 		}
 		else
 		{
-			xputs("Usage: fdc type <auto|525|8>\n");
+			flash_puts("Usage: fdc type <auto|525|8>\n");
 		}
 	}
 	else if (strcmp(sub, "sides") == 0)
@@ -864,7 +865,7 @@ static void cmd_fdc(char **const cursor)
 		char const *const val = next_token(cursor);
 		if (val == NULL)
 		{
-			xputs("Usage: fdc sides <auto|1|2|ss|ds>\n");
+			flash_puts("Usage: fdc sides <auto|1|2|ss|ds>\n");
 		}
 		else if (strcmp(val, "auto") == 0)
 		{
@@ -880,7 +881,7 @@ static void cmd_fdc(char **const cursor)
 		}
 		else
 		{
-			xputs("Usage: fdc sides <auto|1|2|ss|ds>\n");
+			flash_puts("Usage: fdc sides <auto|1|2|ss|ds>\n");
 		}
 	}
 	else if (strcmp(sub, "bootmenu") == 0)
@@ -888,7 +889,7 @@ static void cmd_fdc(char **const cursor)
 		char const *const val = next_token(cursor);
 		if (val == NULL)
 		{
-			xputs("Usage: fdc bootmenu <auto|on|off>\n");
+			flash_puts("Usage: fdc bootmenu <auto|on|off>\n");
 		}
 		else if (strcmp(val, "auto") == 0)
 		{
@@ -904,7 +905,7 @@ static void cmd_fdc(char **const cursor)
 		}
 		else
 		{
-			xputs("Usage: fdc bootmenu <auto|on|off>\n");
+			flash_puts("Usage: fdc bootmenu <auto|on|off>\n");
 		}
 	}
 	else if (strcmp(sub, "trace") == 0)
@@ -924,7 +925,7 @@ static void cmd_fdc(char **const cursor)
 		}
 		else
 		{
-			xputs("Usage: fdc trace [on|off]\n");
+			flash_puts("Usage: fdc trace [on|off]\n");
 		}
 	}
 	else if (strcmp(sub, "test") == 0)
@@ -951,7 +952,7 @@ static void cmd_fdc(char **const cursor)
 	}
 	else
 	{
-		xputs("Usage: fdc [status|mount|unmount|wp|flush|config|save|reload|"
+		flash_puts("Usage: fdc [status|mount|unmount|wp|flush|config|save|reload|"
 				"type|sides|bootmenu|trace|test|valid|clear|off]\n");
 	}
 }
@@ -1026,6 +1027,7 @@ int main(void)
 {
 	bsp_init();
 	board_init();
+	spi_flash_init();
 	floppy_mgr_init();
 	mbox_mgr_init(sd_is_mounted_cb, mount_and_list);
 	xdev_out(console_putc);

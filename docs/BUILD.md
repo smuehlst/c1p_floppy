@@ -117,11 +117,14 @@ cd fpga/firmware/c1p_floppy
 # Debug build (-g3 -Og) -> build/debug/c1p_floppy.elf (for OpenOCD/GDB RAM debugging)
 PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make
 
-# Release build (-Os) -> build/release/c1p_floppy.bin & c1p_floppy_fw.hex (for SPI flash boot)
+# Release build (-Os) -> build/release/c1p_floppy.bin, c1p_floppy_fw.bin & c1p_floppy_fw.hex
 PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no
 ```
 
-Both variants use separate output directories (`build/debug/` and `build/release/`), so switching requires no `make clean`. After linking, the makefile automatically checks that `c1p_floppy.bin` fits within the bootloader's **48,128-byte (`0xBC00`)** limit and generates `c1p_floppy_fw.hex` (one uppercase hex byte per line) for Efinity Programmer.
+Both variants use separate output directories (`build/debug/` and `build/release/`), so switching requires no `make clean`. After linking:
+- Stable modules (`mbox_mgr.c`, `sd_spi.c`, `ymodem.c`) and third-party FatFs/`xprintf` are compiled with `-Os` even in Debug builds (keeping `-g3` symbols) to preserve 48 KB OCR headroom.
+- Long plain console strings (`flash_puts()`, declared in `src/spi_flash.h`) are placed in linker section `.flash_rodata` at virtual/SPI address **`0x0018C000`** (`flash_str` region in `c1p_floppy.ld`, 16 KB max). Sapphire has no memory-mapped SPI flash; the linker uses `0x0018C000` purely to compute each literal's exact 24-bit SPI0 flash address and patch it directly as an immediate argument to `flash_puts_addr()` (0 bytes of OCR, no runtime offset table). Post-link `objcopy` clears `ALLOC`/`LOAD` on `.flash_rodata` in `c1p_floppy.elf` so OpenOCD/GDB `load` only writes `0xF9000000` RAM.
+- `pack_fw.py` verifies `c1p_floppy.bin` fits within the bootloader's **48,128-byte (`0xBC00`)** limit and `.flash_rodata` fits within **16,384 bytes (`0x4000`)**, then packs the RAM image (`0x0000`), `0xFF` padding (`0xBC00–0xBFFF`), and string table (`0xC000` → flash `0x18C000`) into **`c1p_floppy_fw.bin`** and **`c1p_floppy_fw.hex`** (one uppercase hex byte per line) for Efinity Programmer at **`0x180000`**.
 
 ### Building in Efinity RISC-V Embedded Software IDE v2026.2
 
@@ -177,12 +180,12 @@ To produce a single-pass 3-image flash file for `release/` (bitstream + Sapphire
   python3 fpga/c1p_menu/pack_menu.py --combine \
     release/c1p_floppy_v<major>.<minor>.hex \
     fpga/outflow/c1p_floppy.hex \
-    fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin \
+    fpga/firmware/c1p_floppy/build/release/c1p_floppy_fw.bin \
     fpga/c1p_menu/build/c1p_menu.bin
   ```
 - **Or in Efinity Programmer:** open **File → Combine Multiple Image Files** (**Mode: Generic Image Combination**) and add:
   - `fpga/outflow/c1p_floppy.hex` at address **`0x000000`**
-  - `fpga/firmware/c1p_floppy/build/release/c1p_floppy.bin` at address **`0x180000`**
+  - `fpga/firmware/c1p_floppy/build/release/c1p_floppy_fw.bin` at address **`0x180000`** (bundles RAM image at `0x180000` + offloaded strings at `0x18C000`)
   - `fpga/c1p_menu/build/c1p_menu.bin` at address **`0x190000`**
 
 This combined file can be flashed at starting address `0x000000` in a single pass using the Efinity Standalone Programmer (see [BOARD_SETUP.md](BOARD_SETUP.md#4-programming-the-internal-spi-flash)).
@@ -234,3 +237,4 @@ The Sapphire SoC enables a Soft TAP routed to **FT4232H Channel A** (independent
 - The FPGA must already be configured (from flash or volatile JTAG).
 - Use `fpga/firmware/c1p_floppy_ft4232h.cfg` (do **not** use the auto-generated `external.cfg`, which targets an FT232H and does not drive `ADBUS5` low to enable the TDO buffer `U15`).
 - In Efinity RISC-V IDE, launch the `c1p_floppy_softTap.launch` debug configuration to halt the core and load `build/debug/c1p_floppy.elf` into on-chip RAM.
+  - Because `flash_puts()` reads offloaded plain strings from internal SPI0 flash at `0x18C000`, make sure `c1p_floppy_fw.hex` has been programmed to `0x180000` whenever `flash_puts()` strings are added or changed. (If `0x18C000` is blank `0xFF`, `flash_puts()` prints `?` cleanly; the startup build banner and console prompt remain in RAM.)

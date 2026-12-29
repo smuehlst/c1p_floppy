@@ -114,16 +114,14 @@ bool mbox_is_disk_image_name(char const *const name)
 
 #include "bsp.h"
 #include "io.h"
-#include "spi.h"
 
 #include "ff.h"
 #include "xprintf.h"
 
 #include "floppy_mgr.h"
 #include "floppy_regs.h"
+#include "spi_flash.h"
 
-#define SPI_FLASH_CTRL   SYSTEM_SPI_0_IO_CTRL
-#define SPI_FLASH_CS     0u
 #define VERIFY_CHUNK     64u
 
 typedef enum
@@ -203,40 +201,12 @@ static bool sd_ready(void)
 
 /* ---- SPI0 internal flash & SD menu image reader --------------------------- */
 
-static void spi0_flash_init(void)
-{
-	Spi_Config cfg;
-	cfg.cpol = 0u;
-	cfg.cpha = 0u;
-	cfg.mode = 0u;
-	cfg.clkDivider = 2u;
-	cfg.ssSetup = 5u;
-	cfg.ssHold = 2u;
-	cfg.ssDisable = 7u;
-	spi_applyConfig(SPI_FLASH_CTRL, &cfg);
-	spi_diselect(SPI_FLASH_CTRL, SPI_FLASH_CS);
-	spi_select(SPI_FLASH_CTRL, SPI_FLASH_CS);
-	spi_write(SPI_FLASH_CTRL, 0xABu); /* release from power-down */
-	spi_diselect(SPI_FLASH_CTRL, SPI_FLASH_CS);
-}
-
 static bool menu_read_bytes(menu_src_t const src, FIL *const sd_file,
 		uint32_t const rel_off, uint8_t *const dst, size_t const len)
 {
 	if (src == MENU_SRC_FLASH)
 	{
-		uint32_t const addr = MBOX_MENU_FLASH_ADDR + rel_off;
-		spi_select(SPI_FLASH_CTRL, SPI_FLASH_CS);
-		spi_write(SPI_FLASH_CTRL, 0x0Bu);
-		spi_write(SPI_FLASH_CTRL, (addr >> 16) & 0xFFu);
-		spi_write(SPI_FLASH_CTRL, (addr >> 8) & 0xFFu);
-		spi_write(SPI_FLASH_CTRL, addr & 0xFFu);
-		spi_write(SPI_FLASH_CTRL, 0x00u);
-		for (size_t i = 0u; i < len; i++)
-		{
-			dst[i] = spi_read(SPI_FLASH_CTRL);
-		}
-		spi_diselect(SPI_FLASH_CTRL, SPI_FLASH_CS);
+		spi_flash_read(MBOX_MENU_FLASH_ADDR + rel_off, dst, len);
 		return true;
 	}
 	if ((sd_file == NULL) || (f_lseek(sd_file, rel_off) != FR_OK))
@@ -685,7 +655,6 @@ void mbox_mgr_init(mbox_sd_is_mounted_fn const sd_is_mounted,
 	mb.sd_is_mounted = sd_is_mounted;
 	mb.sd_remount = sd_remount;
 
-	spi0_flash_init();
 	write_u32(0u, MBOX_RESP);
 	write_u32(MBOX_CTRL_EN | MBOX_CTRL_FORCE_LOCK, MBOX_CTRL);
 }
@@ -817,7 +786,7 @@ void mbox_mgr_print_status(void)
 	}
 	else
 	{
-		xputs("MENU:    none (flash 0x190000 blank/invalid)\n");
+		flash_puts("MENU:    none (flash 0x190000 blank/invalid)\n");
 	}
 }
 

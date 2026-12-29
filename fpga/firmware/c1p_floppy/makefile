@@ -4,21 +4,25 @@
 PROJ_NAME=c1p_floppy
 STANDALONE = ../../embedded_sw/sapphire/software/standalone
 BSP ?= efinix/EfxSapphireSoc
+PYTHON ?= python3
 
 
+# Actively developed project sources (Debug uses -g3 -Og; Release uses -Os).
 # Every project source file is listed explicitly; add new ones here.
 SRCS = 	src/c1p_floppy.c \
 		src/floppy_mgr.c \
-		src/mbox_mgr.c \
 		src/osi_disk.c \
-		src/sd_spi.c \
 		src/diskio.c \
-		src/ymodem.c \
+		src/spi_flash.c \
 		${STANDALONE}/common/start.S
 
-# Third-party FatFs / xprintf sources: compiled with -Os even in Debug builds
-# to keep the 48 KB OCR debug ELF well within RAM headroom while keeping -Og -g3
-# on all project sources above.
+# Stable project sources compiled with -Os even in Debug builds (keeps -g3) to
+# preserve 48 KB OCR headroom during OpenOCD/GDB debugging.
+OS_SRCS = src/mbox_mgr.c \
+		src/sd_spi.c \
+		src/ymodem.c
+
+# Third-party FatFs / xprintf sources: compiled with -Os even in Debug builds.
 FATFS_SRCS = src/fatfs/ff.c \
 		src/fatfs/ffunicode.c \
 		src/fatfs/xprintf.c
@@ -52,10 +56,23 @@ include ${STANDALONE}/common/standalone.mk
 # Project-local linker script (48K RAM, 4 KB stack; efx_soc 4.0.1 caps 48K OCR at 32K).
 LDSCRIPT = c1p_floppy.ld
 
+OS_OBJS = $(addprefix $(OBJDIR)/obj_files/,$(notdir $(OS_SRCS:.c=.o)))
 FATFS_OBJS = $(addprefix $(OBJDIR)/obj_files/,$(notdir $(FATFS_SRCS:.c=.o)))
-OBJS += $(FATFS_OBJS)
+OBJS += $(OS_OBJS) $(FATFS_OBJS)
 
-$(OBJDIR)/$(PROJ_NAME).elf: $(FATFS_OBJS)
+# Explicit link rule (overrides standalone.mk's pattern rule): links all OBJS
+# and clears ALLOC/LOAD on .flash_rodata right after linking. Because 0x0018C000
+# is SPI0 flash (not CPU-mapped memory), stripping ALLOC/LOAD prevents both
+# OpenOCD/GDB 'load' and standalone.mk's 'objcopy -O binary' from trying to
+# access 0x0018C000 while preserving the string bytes and symbols in the ELF.
+$(OBJDIR)/$(PROJ_NAME).elf: $(OBJS) $(LDSCRIPT) | $(OBJDIR)
+	@echo "LD $(PROJ_NAME)"
+	@$(RISCV_CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
+	@$(RISCV_OBJCOPY) --set-section-flags .flash_rodata=contents,readonly $@
+
+$(OS_OBJS): $(OBJDIR)/obj_files/%.o: src/%.c | $(OBJDIR)/obj_files
+	@echo "CC $< (-Os)"
+	@$(RISCV_CC) -c $(CFLAGS) -Os $(INC) -o $@ $<
 
 $(OBJDIR)/obj_files/%.o: src/fatfs/%.c | $(OBJDIR)/obj_files
 	@echo "CC $< (-Os)"
@@ -66,21 +83,17 @@ $(OBJDIR)/obj_files/%.o: src/fatfs/%.c | $(OBJDIR)/obj_files
 -include $(OBJS:.o=.d)
 $(OBJS): makefile
 
-# Flash boot: firmware/bootloader copies USER_SOFTWARE_SIZE = 0xBC00 bytes from
-# flash 0x180000 into the on-chip RAM, so the image must not be larger.
-MAX_BIN_SIZE = 48128
+# Extract .flash_rodata (0x18C000 SPI0 strings) from the ELF and pack it after
+# the RAM image (padded with 0xFF to offset 0xC000) into c1p_floppy_fw.bin and
+# Efinix raw hex c1p_floppy_fw.hex for SPI Active programming at 0x180000.
+all: $(OBJDIR)/$(PROJ_NAME)_fw.hex
 
-all: check-size $(OBJDIR)/$(PROJ_NAME)_fw.hex
+$(OBJDIR)/$(PROJ_NAME)_str.bin: $(OBJDIR)/$(PROJ_NAME).elf
+	@$(RISCV_OBJCOPY) -O binary -j .flash_rodata \
+		--set-section-flags .flash_rodata=alloc,load $< $@
 
-# Raw hex (one uppercase byte per line) for Efinity Programmer SPI Active flash
-# programming at 0x180000; standalone.mk's .hex is Intel HEX and rejected by it.
-$(OBJDIR)/$(PROJ_NAME)_fw.hex: $(OBJDIR)/$(PROJ_NAME).bin
+$(OBJDIR)/$(PROJ_NAME)_fw.bin: $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin pack_fw.py
+	@$(PYTHON) pack_fw.py $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin $@
+
+$(OBJDIR)/$(PROJ_NAME)_fw.hex: $(OBJDIR)/$(PROJ_NAME)_fw.bin
 	@hexdump -v -e '1/1 "%02X\n"' $< > $@
-
-.PHONY: check-size
-check-size: $(OBJDIR)/$(PROJ_NAME).bin
-	@size=$$(stat -c %s $<); \
-	echo "$(PROJ_NAME).bin: $$size of $(MAX_BIN_SIZE) bytes for flash boot"; \
-	if [ $$size -gt $(MAX_BIN_SIZE) ]; then \
-		echo "error: $(PROJ_NAME).bin is too large for the flash bootloader"; exit 1; \
-	fi

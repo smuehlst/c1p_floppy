@@ -14,9 +14,10 @@ Modes:
       Wrap raw 6502 binary ($9000) with the 16-byte "C1PM" + CRC-32 header,
       writing <out_dir>/c1p_menu.bin and <out_dir>/c1p_menu_spi.hex (Efinix
       raw hex for SPI flash address 0x190000).
-  --combine <out.hex> <bitstream.hex> <firmware.bin> <menu.bin>
+  --combine <out.hex> <bitstream.hex> <firmware_fw.bin> <menu.bin>
       Create a single-pass Efinix raw hex image combining bitstream (0x0),
-      Sapphire firmware (0x180000), and 6502 menu (0x190000).
+      Sapphire firmware + 0x18C000 flash strings (c1p_floppy_fw.bin @ 0x180000),
+      and 6502 menu (0x190000).
 """
 
 from __future__ import annotations
@@ -168,6 +169,13 @@ def cmd_combine(
     fw_bin: pathlib.Path,
     menu_bin: pathlib.Path,
 ) -> int:
+    sibling_fw = fw_bin.with_name("c1p_floppy_fw.bin")
+    if fw_bin.name == "c1p_floppy.bin" and sibling_fw.exists():
+        raise ValueError(
+            f"pass {sibling_fw} instead of {fw_bin.name} so the 0x18C000 "
+            "flash strings are included in the combined image"
+        )
+
     bit_bytes = read_efinix_hex(bit_hex)
     fw_bytes = fw_bin.read_bytes()
     menu_bytes = menu_bin.read_bytes()

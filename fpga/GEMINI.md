@@ -106,7 +106,22 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no 
   command arguments in `.cproject`; the launch always builds Debug and loads
   `build/debug/c1p_floppy.elf`.
 - The makefile lists every source file explicitly (no wildcards); a new file must be added to
-  `SRCS`. After linking it checks that `c1p_floppy.bin` fits the bootloader's 0xBC00 bytes.
+  `SRCS` (or `OS_SRCS` for stable modules compiled with `-Os` even in Debug builds: currently
+  `mbox_mgr.c`, `sd_spi.c`, `ymodem.c`, alongside `FATFS_SRCS`). After linking, `objcopy` clears
+  `ALLOC`/`LOAD` on `.flash_rodata` in `c1p_floppy.elf` (so GDB `load` and `standalone.mk`'s
+  `%.bin` touch only `0xF9000000` RAM) and extracts `c1p_floppy_str.bin`; `pack_fw.py` checks
+  that `c1p_floppy.bin` fits the bootloader's `0xBC00` bytes and `.flash_rodata` fits `0x4000`
+  bytes, then packs RAM (`0x0000`) + `0xFF` pad + strings (`0xC000`, flash `0x18C000`) into
+  `c1p_floppy_fw.bin` and `c1p_floppy_fw.hex`.
+- SPI0 flash string offloading (`src/spi_flash.c/.h`, `c1p_floppy.ld`): Sapphire has no
+  memory-mapped SPI flash; the linker's `flash_str` region (`ORIGIN = 0x0018C000, LENGTH = 16K`,
+  `:NONE` segment) is used purely as an automatic string packer and SPI-address calculator.
+  `flash_puts("...")` places each plain literal into `.flash_rodata.str`, `ld` patches its exact
+  24-bit SPI0 address into `flash_puts_addr()` at link time (0 B OCR, no lookup table), and
+  `spi_flash.c` shares the SPI0 `0x0B` Fast Read driver with `mbox_mgr.c` (`0x190000` menu).
+  During OpenOCD/GDB RAM debugging, ensure `c1p_floppy_fw.hex` is flashed at `0x180000` whenever
+  `flash_puts()` strings change; blank (`0xFF`) flash prints `?` cleanly without looping, and
+  the startup banner + tiny prompt/echo strings stay in RAM via `xputs()`.
 - Code style for project-owned C (`src/` and any future firmware sources): BSD/Allman, as
   Eclipse CDT's built-in "BSD/Allman" formatter profile does it — braces on their own line,
   indentation with tabs (width 4), lines up to 80 columns, `*` attached to the name
@@ -134,10 +149,11 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no 
   includes `"ffconf.h"` from its own directory. `xprintf.c/.h` (ChaN, 2021) come from the
   BSP's `app/fatfs` with Efinix's `bsp.h` include and `bsp_read()` removed; `xprintf.h`: input,
   dump and long long off.
-- Size (2026-12-11, console + YMODEM): `DEBUG=no` 19 410 bytes `.bin`, RAM used 27 696 B
-  (56.4%) of 48 KB including the 6 KB stack; default debug build 22 810 bytes `.bin`, RAM used
-  31 088 B (63.3%). (Increase over the 12 170-byte bring-up image is mostly FatFs write/rename/
-  unlink/stat support plus `ymodem.c` and the line console.)
+- Size (2026-12-29, floppy + mailbox + flash-offloaded plain strings): `DEBUG=no` 36 810 B
+  `c1p_floppy.bin` + 2 304 B `.flash_rodata` (`@ 0x18C000`), RAM used 43 424 B (88.35%) of
+  48 KB including the 4 KB stack (**5 728 B free**); `DEBUG=yes` (with `-Os` on `mbox_mgr.c`,
+  `sd_spi.c`, `ymodem.c`, and FatFs) 39 178 B `c1p_floppy.bin` + 2 304 B `.flash_rodata`, RAM
+  used 45 792 B (93.16%, **3 360 B free**).
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
   own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated
@@ -172,10 +188,11 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no 
      `0x180000`**, and **`Erase Before Programming`** enabled (erases only the target address
      range, leaving the bitstream at `0x0` intact). Click **Start Program** / **Program Flash**,
      then press `SW1` (`CRST`) or power-cycle to boot.
-  - To program bitstream and firmware in a single pass instead, open **File → Combine Multiple
-    Image Files** (**Mode: Generic Image Combination**), add `outflow/c1p_floppy.hex` at `0x0`
-    and `build/release/c1p_floppy.bin` at `0x180000`, and program the combined `.hex` at Starting
-    Flash Address `0x0`.
+  - To program bitstream, firmware + flash strings, and 6502 menu in a single pass instead,
+    run `python3 fpga/c1p_menu/pack_menu.py --combine release/c1p_floppy_vX.Y.hex outflow/c1p_floppy.hex firmware/c1p_floppy/build/release/c1p_floppy_fw.bin c1p_menu/build/c1p_menu.bin`
+    (or open **File → Combine Multiple Image Files** in Efinity Programmer with `c1p_floppy.hex`
+    at `0x0`, `c1p_floppy_fw.bin` at `0x180000`, and `c1p_menu.bin` at `0x190000`) and program
+    the combined `.hex` at Starting Flash Address `0x0`.
 - Debugging: `firmware/c1p_floppy/c1p_floppy_softTap.launch` (GDB Hardware Debugging with
   "GNU MCU OpenOCD", created by the IDE with the project). It starts the IDE's OpenOCD
   (`${eclipse_home}/../openocd/bin/openocd`) with `-c 'set bsp_loc {…/embedded_sw/sapphire}'`

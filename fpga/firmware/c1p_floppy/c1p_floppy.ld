@@ -10,6 +10,15 @@
  * IP Manager (32K / 64K) and caps 48 KB OCR at 32K with a 16K default stack.
  * Keeping this script in the project restores the full 48K RAM and 4 KB stack
  * and prevents IP regeneration from overwriting it.
+ *
+ * SPI0 flash string region (flash_str at 0x0018C000, 16 KB):
+ *   Sapphire has no memory-mapped SPI flash (XIP); 0x0018C000 is NOT CPU
+ *   addressable memory. Instead, the linker packs .flash_rodata strings here
+ *   to compute their exact 24-bit SPI0 flash byte addresses at link time and
+ *   patch them directly as immediate arguments to flash_puts_addr(). The
+ *   section is placed outside the ram PT_LOAD segment (:NONE), and the
+ *   makefile strips ALLOC/LOAD via objcopy after linking so neither GDB's
+ *   RAM loader nor objcopy -O binary attempts to access 0x0018C000.
  */
 
 OUTPUT_ARCH( "riscv" )
@@ -18,7 +27,8 @@ ENTRY( _start )
 
 MEMORY
 {
-  ram  (wxai!r) : ORIGIN = 0xF9000000, LENGTH = 48K
+  ram       (wxai!r) : ORIGIN = 0xF9000000, LENGTH = 48K
+  flash_str (r)      : ORIGIN = 0x0018C000, LENGTH = 16K
 }
 
 PHDRS
@@ -180,4 +190,14 @@ SECTIONS
     PROVIDE( _sp = . );
 	__freertos_irq_stack_top = .;
   } >ram AT>ram :ram
+
+  /* Offloaded read-only strings residing in SPI0 internal flash at 0x18C000
+     (16 KB window between the 0xBC00 bootloader firmware at 0x180000 and the
+     6502 on-screen menu at 0x190000). Not mapped into CPU RAM (:NONE). */
+  .flash_rodata : ALIGN(4)
+  {
+    PROVIDE( __flash_str_start = . );
+    *(.flash_rodata .flash_rodata.*)
+    PROVIDE( __flash_str_end = . );
+  } >flash_str :NONE
 }
