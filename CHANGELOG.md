@@ -2,7 +2,7 @@
 
 PCB hardware revisions (`pcb-vX.Y`) and FPGA/firmware releases (`fpga-vX.Y`, with pre-built combined SPI flash images in `release/c1p_floppy_vX.Y.hex`) are versioned independently.
 
-## [Unreleased]
+## [fpga-v1.2]
 
 ### Added
 - **`.lod`-to-OS-65D `XQT` converter (`tools/lod_to_xqt.py`):** Converts plain 65V machine-monitor `.lod` files as well as two-stage MOS-hex and OSI-binary cassette `.lod` files into OS-65D `XQT` executables wrapped in a zero-page-safe 6502 relocator stub (targeting `$327E` on 5.25" or `$317E` on 8").
