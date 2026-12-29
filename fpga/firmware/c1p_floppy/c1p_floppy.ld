@@ -73,6 +73,14 @@ SECTIONS
     KEEP (*(SORT_NONE(.fini)))
   } >ram AT>ram :ram
 
+  /* {length, CRC-32} of .flash_rodata (8 B). Separate output section so the
+     makefile can patch it after linking via objcopy --update-section
+     (computed by pack_fw.py --id); spi_flash.c verifies flash against it. */
+  .flash_str_id   : ALIGN(4)
+  {
+    KEEP (*(.flash_str_id))
+  } >ram AT>ram :ram
+
   PROVIDE (__etext = .);
   PROVIDE (_etext = .);
   PROVIDE (etext = .);

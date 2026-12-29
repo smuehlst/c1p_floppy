@@ -21,10 +21,24 @@
  *   argument to flash_puts_addr() (no runtime lookup table, 0 bytes of OCR).
  *   pack_fw.py extracts .flash_rodata from the ELF and packs it at offset
  *   0xC000 inside c1p_floppy_fw.bin / c1p_floppy_fw.hex (flashed at 0x180000).
+ *
+ * Stale/missing table detection:
+ *   The makefile patches {length, CRC-32} of .flash_rodata into the 8-byte
+ *   RAM section .flash_str_id after linking (pack_fw.py --id). At boot,
+ *   spi_flash_init() CRCs flash 0x18C000..+length and compares. On mismatch
+ *   (blank flash, or a GDB-loaded ELF whose strings differ from those in
+ *   flash) flash_puts() prints "<str@18C2D8>" placeholders instead of text
+ *   from wrong offsets. Code-only changes keep the table and its CRC
+ *   unchanged, so flash only needs reprogramming when strings change.
+ *
+ * SPI0 usage: flash_puts_addr() keeps the flash selected while it waits on
+ *   xputc() (UART). This is safe because nothing else uses SPI0 meanwhile and
+ *   the firmware has no interrupt handlers; add locking if that changes.
  */
 #ifndef SPI_FLASH_H
 #define SPI_FLASH_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -32,8 +46,17 @@
 #define FLASH_STR_SIZE  0x00004000u
 #define FLASH_STR_END   (FLASH_STR_BASE + FLASH_STR_SIZE)
 
-/* Configure SPI0 controller and wake internal SPI flash from power-down. */
+/*
+ * Configure SPI0 controller, wake internal SPI flash from power-down, and
+ * verify the 0x18C000 string table against the linked-in {length, CRC-32}.
+ */
 void spi_flash_init(void);
+
+/* True if the flash string table matches this firmware build. */
+bool spi_flash_str_valid(void);
+
+/* Print the "STRINGS:" status line (table address, ok/stale, length, CRC). */
+void spi_flash_print_status(void);
 
 /* Read len bytes from internal SPI0 flash starting at 24-bit address addr. */
 void spi_flash_read(uint32_t const addr, uint8_t *const dst, size_t const len);

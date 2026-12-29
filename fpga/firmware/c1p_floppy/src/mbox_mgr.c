@@ -788,6 +788,8 @@ void mbox_mgr_print_status(void)
 	{
 		flash_puts("MENU:    none (flash 0x190000 blank/invalid)\n");
 	}
+
+	spi_flash_print_status();
 }
 
 #endif /* MBOX_HOST_TEST */

@@ -60,19 +60,26 @@ OS_OBJS = $(addprefix $(OBJDIR)/obj_files/,$(notdir $(OS_SRCS:.c=.o)))
 FATFS_OBJS = $(addprefix $(OBJDIR)/obj_files/,$(notdir $(FATFS_SRCS:.c=.o)))
 OBJS += $(OS_OBJS) $(FATFS_OBJS)
 
-# Explicit link rule (overrides standalone.mk's pattern rule): links all OBJS
-# and clears ALLOC/LOAD on .flash_rodata right after linking. Because 0x0018C000
-# is SPI0 flash (not CPU-mapped memory), stripping ALLOC/LOAD prevents both
-# OpenOCD/GDB 'load' and standalone.mk's 'objcopy -O binary' from trying to
-# access 0x0018C000 while preserving the string bytes and symbols in the ELF.
+# Explicit link rule (overrides standalone.mk's pattern rule). After linking:
+#  1. extract .flash_rodata (0x18C000 SPI0 strings) into c1p_floppy_str.bin,
+#  2. compute its {length, CRC-32} (pack_fw.py --id) and patch it into the
+#     8-byte .flash_str_id RAM section, which spi_flash.c checks against flash
+#     at boot (detects missing/stale strings, e.g. GDB load over old flash),
+#  3. clear ALLOC/LOAD on .flash_rodata. Because 0x0018C000 is SPI0 flash (not
+#     CPU-mapped memory), this prevents both OpenOCD/GDB 'load' and
+#     standalone.mk's 'objcopy -O binary' from trying to access 0x0018C000
+#     while preserving the string bytes and symbols in the ELF.
 # .DELETE_ON_ERROR removes a half-made target (e.g. an ELF whose objcopy step
 # failed and still has .flash_rodata ALLOC/LOAD) so the next make rebuilds it.
 .DELETE_ON_ERROR:
 
-$(OBJDIR)/$(PROJ_NAME).elf: $(OBJS) $(LDSCRIPT) | $(OBJDIR)
+$(OBJDIR)/$(PROJ_NAME).elf: $(OBJS) $(LDSCRIPT) pack_fw.py | $(OBJDIR)
 	@echo "LD $(PROJ_NAME)"
 	@$(RISCV_CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
-	@$(RISCV_OBJCOPY) --set-section-flags .flash_rodata=contents,readonly $@
+	@$(RISCV_OBJCOPY) -O binary -j .flash_rodata $@ $(@:.elf=_str.bin)
+	@$(PYTHON) pack_fw.py --id $(@:.elf=_str.bin) $(@:.elf=_strid.bin)
+	@$(RISCV_OBJCOPY) --update-section .flash_str_id=$(@:.elf=_strid.bin) \
+		--set-section-flags .flash_rodata=contents,readonly $@
 
 $(OS_OBJS): $(OBJDIR)/obj_files/%.o: src/%.c | $(OBJDIR)/obj_files
 	@echo "CC $< (-Os)"
@@ -87,14 +94,12 @@ $(OBJDIR)/obj_files/%.o: src/fatfs/%.c | $(OBJDIR)/obj_files
 -include $(OBJS:.o=.d)
 $(OBJS): makefile
 
-# Extract .flash_rodata (0x18C000 SPI0 strings) from the ELF and pack it after
-# the RAM image (padded with 0xFF to offset 0xC000) into c1p_floppy_fw.bin and
-# Efinix raw hex c1p_floppy_fw.hex for SPI Active programming at 0x180000.
+# Pack the string table (written by the ELF recipe above) after the RAM image
+# (padded with 0xFF to offset 0xC000) into c1p_floppy_fw.bin and Efinix raw hex
+# c1p_floppy_fw.hex for SPI Active programming at 0x180000.
 all: $(OBJDIR)/$(PROJ_NAME)_fw.hex
 
-$(OBJDIR)/$(PROJ_NAME)_str.bin: $(OBJDIR)/$(PROJ_NAME).elf
-	@$(RISCV_OBJCOPY) -O binary -j .flash_rodata \
-		--set-section-flags .flash_rodata=alloc,load $< $@
+$(OBJDIR)/$(PROJ_NAME)_str.bin: $(OBJDIR)/$(PROJ_NAME).elf ;
 
 $(OBJDIR)/$(PROJ_NAME)_fw.bin: $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin pack_fw.py
 	@$(PYTHON) pack_fw.py $(OBJDIR)/$(PROJ_NAME).bin $(OBJDIR)/$(PROJ_NAME)_str.bin $@

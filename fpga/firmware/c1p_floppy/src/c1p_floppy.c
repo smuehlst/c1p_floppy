@@ -1033,6 +1033,12 @@ int main(void)
 	xdev_out(console_putc);
 
 	xputs("\nc1p_floppy firmware, built " __DATE__ " " __TIME__ "\n");
+	if (!spi_flash_str_valid())
+	{
+		/* Kept in RAM (xputs): the flash string table is unusable here */
+		xputs("WARNING: flash strings @0x18C000 missing/stale; "
+				"flash c1p_floppy_fw.hex\n");
+	}
 	print_help();
 
 	bool stable = board_card_present();
