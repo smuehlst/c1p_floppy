@@ -61,13 +61,17 @@ void spi_flash_print_status(void);
 /* Read len bytes from internal SPI0 flash starting at 24-bit address addr. */
 void spi_flash_read(uint32_t const addr, uint8_t *const dst, size_t const len);
 
-/* Stream a NUL-terminated string from SPI0 flash address addr via xputc(). */
+/*
+ * Stream a NUL-terminated string from SPI0 flash address addr via xputc(),
+ * followed by a trailing '\n' (matching POSIX puts() semantics).
+ */
 void flash_puts_addr(uint32_t const addr);
 
 /*
  * Offload a plain string literal to .flash_rodata (0x18C000) and print it via
- * xputc(). The array initializer rejects non-literal RAM pointers at compile
- * time while supporting adjacent string-literal concatenation.
+ * xputc() with a trailing '\n' (like puts()). The array initializer rejects
+ * non-literal RAM pointers at compile time while supporting adjacent
+ * string-literal concatenation.
  */
 #define flash_puts(s)                                                          \
 	do                                                                         \

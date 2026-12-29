@@ -632,7 +632,7 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 	size_t const len = strlen(clean);
 	if ((len == 0u) || (len >= FLOPPY_NAME_MAX))
 	{
-		flash_puts("Image filename empty or too long\n");
+		flash_puts("Image filename empty or too long");
 		return false;
 	}
 
@@ -704,7 +704,7 @@ bool floppy_mgr_mount(uint8_t const drv_idx, char const *const filename,
 			&& (mgr.drives[other].geom.is_8inch != geom.is_8inch))
 	{
 		flash_puts("Note: drive0 and drive1 differ in 5.25\"/8\" speed; "
-				"bus clock follows active drive\n");
+				"bus clock follows active drive");
 	}
 	if (fell_back_ro)
 	{
@@ -1023,7 +1023,7 @@ void floppy_mgr_load_config(void)
 	FRESULT const res = f_open(&cfg_file, FLOPPY_CFG_PATH, FA_READ);
 	if (res == FR_NO_FILE)
 	{
-		flash_puts("No " FLOPPY_CFG_PATH " (no disk images auto-mounted)\n");
+		flash_puts("No " FLOPPY_CFG_PATH " (no disk images auto-mounted)");
 		sync_vboot_state();
 		return;
 	}

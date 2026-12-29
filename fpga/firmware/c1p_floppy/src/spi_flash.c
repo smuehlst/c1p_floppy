@@ -120,8 +120,8 @@ void flash_puts_addr(uint32_t const addr)
 	{
 		/*
 		 * Table missing/stale: print the address instead of wrong text (look
-		 * it up in c1p_floppy.map / readelf -s). All flash_puts() literals
-		 * end in '\n', so the placeholder does too.
+		 * it up in c1p_floppy.map / readelf -s). Matches flash_puts() trailing
+		 * '\n' semantics.
 		 */
 		xprintf("<str@%06lX>\n", (unsigned long) addr);
 		return;
@@ -148,4 +148,5 @@ void flash_puts_addr(uint32_t const addr)
 		xputc((int) c);
 	}
 	spi_diselect(SPI_FLASH_CTRL, SPI_FLASH_CS);
+	xputc('\n');
 }

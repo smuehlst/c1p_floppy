@@ -786,7 +786,7 @@ void mbox_mgr_print_status(void)
 	}
 	else
 	{
-		flash_puts("MENU:    none (flash 0x190000 blank/invalid)\n");
+		flash_puts("MENU:    none (flash 0x190000 blank/invalid)");
 	}
 
 	spi_flash_print_status();
