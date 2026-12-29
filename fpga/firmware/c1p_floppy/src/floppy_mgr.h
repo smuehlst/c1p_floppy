@@ -82,6 +82,15 @@ void floppy_mgr_set_cfg_sides(uint8_t hint_sides);
 void floppy_mgr_set_cfg_boot_menu(floppy_boot_mode_t mode);
 floppy_boot_mode_t floppy_mgr_get_cfg_boot_menu(void);
 
+/* 610 programmable interval timer (RTC) configuration and status. */
+bool floppy_mgr_parse_rtc_rate(char const *val, uint32_t *out_ticks);
+bool floppy_mgr_parse_rtc_irq_mode(char const *val, uint8_t *out_mode);
+void floppy_mgr_set_rtc_clock(bool real_clock);
+void floppy_mgr_set_rtc_pin(uint8_t pin_idx, uint32_t ticks);
+void floppy_mgr_set_rtc_irq_mode(uint8_t irq_idx, uint8_t mode);
+void floppy_mgr_rtc_off(void);
+void floppy_mgr_print_rtc(void);
+
 /* Read-only config & drive status accessors for the C1P mailbox. */
 int8_t floppy_mgr_get_cfg_type(void);
 uint8_t floppy_mgr_get_cfg_sides(void);

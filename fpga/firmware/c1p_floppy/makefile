@@ -11,7 +11,6 @@ PYTHON ?= python3
 # Every project source file is listed explicitly; add new ones here.
 SRCS = 	src/c1p_floppy.c \
 		src/floppy_mgr.c \
-		src/osi_disk.c \
 		src/diskio.c \
 		src/spi_flash.c \
 		${STANDALONE}/common/start.S
@@ -19,6 +18,7 @@ SRCS = 	src/c1p_floppy.c \
 # Stable project sources compiled with -Os even in Debug builds (keeps -g3) to
 # preserve 48 KB OCR headroom during OpenOCD/GDB debugging.
 OS_SRCS = src/mbox_mgr.c \
+		src/osi_disk.c \
 		src/sd_spi.c \
 		src/ymodem.c
 

@@ -46,6 +46,9 @@ typedef struct
 	int8_t cfg_8inch;       /* -1 = auto, 0 = 5.25", 1 = 8" */
 	uint8_t cfg_sides;      /*  0 = auto, 1 = SS, 2 = DS */
 	floppy_boot_mode_t cfg_boot_menu;
+	uint32_t rtc_reload[4]; /* CA1, CA2, CB1, CB2 period ticks (0=off) */
+	bool rtc_clk_real;      /* false = phi2, true = real 1.000 MHz */
+	uint8_t rtc_irq_mode[2];/* [0]=irqa, [1]=irqb (0=off,1=irq,2=nmi,3=both) */
 	bool vboot_override;    /* one-shot virtual boot on D when boot_menu=on */
 	bool vboot_active;      /* Drive 0 currently serving virtual Track 0 */
 	bool vboot_suppressed;  /* suppressed by fdc test / fdc off */
@@ -1011,13 +1014,271 @@ static bool parse_boot_menu_value(char const *const val,
 	return false;
 }
 
+static char const *const rtc_pin_names[] =
+{ "ca1", "ca2", "cb1", "cb2" };
+
+static char const *const rtc_irq_names[] =
+{ "irqa", "irqb" };
+
+static char const *const rtc_irq_mode_names[] =
+{ "off", "irq", "nmi", "both" };
+
+static char const *rtc_irq_mode_str(uint8_t const mode)
+{
+	if (mode < (sizeof rtc_irq_mode_names / sizeof rtc_irq_mode_names[0]))
+	{
+		return rtc_irq_mode_names[mode];
+	}
+	return "off";
+}
+
+static void format_rtc_rate(uint32_t const ticks, char *const buf)
+{
+	if (ticks == 0u)
+	{
+		memcpy(buf, "off", 4u);
+		return;
+	}
+	uint32_t val = ticks;
+	char const *unit = "us";
+	if ((ticks % 1000000u) == 0u)
+	{
+		val = ticks / 1000000u;
+		unit = "s";
+	}
+	else if ((ticks % 1000u) == 0u)
+	{
+		val = ticks / 1000u;
+		unit = "ms";
+	}
+
+	char tmp[12];
+	size_t n = 0u;
+	do
+	{
+		tmp[n++] = (char) ('0' + (val % 10u));
+		val /= 10u;
+	} while (val != 0u);
+
+	size_t pos = 0u;
+	while (n > 0u)
+	{
+		buf[pos++] = tmp[--n];
+	}
+	while (*unit != '\0')
+	{
+		buf[pos++] = *unit++;
+	}
+	buf[pos] = '\0';
+}
+
+bool floppy_mgr_parse_rtc_rate(char const *const val, uint32_t *const out_ticks)
+{
+	if (streq_ci(val, "off") || streq_ci(val, "0") || streq_ci(val, "none"))
+	{
+		*out_ticks = 0u;
+		return true;
+	}
+
+	char const *p = val;
+	uint32_t n = 0u;
+	bool has_digit = false;
+	while ((*p >= '0') && (*p <= '9'))
+	{
+		has_digit = true;
+		uint32_t const d = (uint32_t) (*p - '0');
+		if (n > ((FLOPPY_RTC_MAX_RELOAD - d) / 10u))
+		{
+			return false;
+		}
+		n = (n * 10u) + d;
+		p++;
+	}
+	if (!has_digit || (n == 0u))
+	{
+		return false;
+	}
+
+	uint32_t ticks = 0u;
+	if ((*p == '\0') || streq_ci(p, "us"))
+	{
+		ticks = n;
+	}
+	else if (streq_ci(p, "ms"))
+	{
+		if (n > (FLOPPY_RTC_MAX_RELOAD / 1000u))
+		{
+			return false;
+		}
+		ticks = n * 1000u;
+	}
+	else if (streq_ci(p, "s"))
+	{
+		if (n > (FLOPPY_RTC_MAX_RELOAD / 1000000u))
+		{
+			return false;
+		}
+		ticks = n * 1000000u;
+	}
+	else if (streq_ci(p, "hz"))
+	{
+		if (n > 500000u)
+		{
+			return false;
+		}
+		ticks = (1000000u + (n / 2u)) / n;
+	}
+	else
+	{
+		return false;
+	}
+
+	if ((ticks < FLOPPY_RTC_MIN_RELOAD) || (ticks > FLOPPY_RTC_MAX_RELOAD))
+	{
+		return false;
+	}
+	*out_ticks = ticks;
+	return true;
+}
+
+bool floppy_mgr_parse_rtc_irq_mode(char const *const val,
+		uint8_t *const out_mode)
+{
+	if (streq_ci(val, "off") || streq_ci(val, "0") || streq_ci(val, "none"))
+	{
+		*out_mode = FLOPPY_RTC_IRQ_OFF;
+		return true;
+	}
+	if (streq_ci(val, "irq"))
+	{
+		*out_mode = FLOPPY_RTC_IRQ_IRQ;
+		return true;
+	}
+	if (streq_ci(val, "nmi"))
+	{
+		*out_mode = FLOPPY_RTC_IRQ_NMI;
+		return true;
+	}
+	if (streq_ci(val, "both"))
+	{
+		*out_mode = FLOPPY_RTC_IRQ_BOTH;
+		return true;
+	}
+	return false;
+}
+
+static void apply_rtc_regs(void)
+{
+	bool any = (mgr.rtc_irq_mode[0] != 0u) || (mgr.rtc_irq_mode[1] != 0u);
+	for (uint8_t i = 0u; i < 4u; i++)
+	{
+		write_u32(mgr.rtc_reload[i], FLOPPY_RTC_CH_REG(i));
+		if (mgr.rtc_reload[i] != 0u)
+		{
+			any = true;
+		}
+	}
+
+	uint32_t v = 0u;
+	if (any)
+	{
+		v |= FLOPPY_RTC_EN;
+	}
+	if (mgr.rtc_clk_real)
+	{
+		v |= FLOPPY_RTC_CLK_REAL;
+	}
+	v |= ((uint32_t) mgr.rtc_irq_mode[0] & FLOPPY_RTC_IRQ_MASK)
+			<< FLOPPY_RTC_IRQA_SHIFT;
+	v |= ((uint32_t) mgr.rtc_irq_mode[1] & FLOPPY_RTC_IRQ_MASK)
+			<< FLOPPY_RTC_IRQB_SHIFT;
+	write_u32(v, FLOPPY_RTC_CTRL);
+}
+
+void floppy_mgr_set_rtc_clock(bool const real_clock)
+{
+	mgr.rtc_clk_real = real_clock;
+	apply_rtc_regs();
+	xprintf("RTC clock = %s (use 'fdc save' to persist)\n",
+			real_clock ? "real" : "phi2");
+}
+
+void floppy_mgr_set_rtc_pin(uint8_t const pin_idx, uint32_t const ticks)
+{
+	if (pin_idx >= 4u)
+	{
+		return;
+	}
+	mgr.rtc_reload[pin_idx] = ticks;
+	apply_rtc_regs();
+	char rbuf[16];
+	format_rtc_rate(ticks, rbuf);
+	xprintf("RTC %s = %s (use 'fdc save' to persist)\n",
+			rtc_pin_names[pin_idx], rbuf);
+}
+
+void floppy_mgr_set_rtc_irq_mode(uint8_t const irq_idx, uint8_t const mode)
+{
+	if ((irq_idx >= 2u) || (mode > FLOPPY_RTC_IRQ_BOTH))
+	{
+		return;
+	}
+	mgr.rtc_irq_mode[irq_idx] = mode;
+	apply_rtc_regs();
+	xprintf("RTC %s = %s (use 'fdc save' to persist)\n",
+			rtc_irq_names[irq_idx], rtc_irq_mode_str(mode));
+}
+
+void floppy_mgr_rtc_off(void)
+{
+	for (uint8_t i = 0u; i < 4u; i++)
+	{
+		mgr.rtc_reload[i] = 0u;
+	}
+	mgr.rtc_irq_mode[0] = FLOPPY_RTC_IRQ_OFF;
+	mgr.rtc_irq_mode[1] = FLOPPY_RTC_IRQ_OFF;
+	apply_rtc_regs();
+	flash_puts("RTC disabled (use 'fdc save' to persist)");
+}
+
+void floppy_mgr_print_rtc(void)
+{
+	uint32_t const reg = read_u32(FLOPPY_RTC_CTRL);
+	char r0[16];
+	char r1[16];
+	char r2[16];
+	char r3[16];
+	format_rtc_rate(mgr.rtc_reload[0], r0);
+	format_rtc_rate(mgr.rtc_reload[1], r1);
+	format_rtc_rate(mgr.rtc_reload[2], r2);
+	format_rtc_rate(mgr.rtc_reload[3], r3);
+	xprintf("RTC:     en=%lu clk=%s irqa=%s irqb=%s\n",
+			(reg & FLOPPY_RTC_EN) != 0u ? 1ul : 0ul,
+			mgr.rtc_clk_real ? "real" : "phi2",
+			rtc_irq_mode_str(mgr.rtc_irq_mode[0]),
+			rtc_irq_mode_str(mgr.rtc_irq_mode[1]));
+	xprintf("         ca1=%s ca2=%s cb1=%s cb2=%s\n", r0, r1, r2, r3);
+	xprintf("         act: irqa=%lu irqb=%lu outs=0x%lX (ctrl=0x%08lX)\n",
+			(reg & FLOPPY_RTC_IRQA_ACT) != 0u ? 1ul : 0ul,
+			(reg & FLOPPY_RTC_IRQB_ACT) != 0u ? 1ul : 0ul,
+			(reg >> FLOPPY_RTC_OUTS_SHIFT) & FLOPPY_RTC_OUTS_MASK, reg);
+}
+
 void floppy_mgr_load_config(void)
 {
 	floppy_mgr_unmount_all();
 	mgr.cfg_8inch = -1;
 	mgr.cfg_sides = 0u;
 	mgr.cfg_boot_menu = FLOPPY_BOOT_AUTO;
+	for (uint8_t i = 0u; i < 4u; i++)
+	{
+		mgr.rtc_reload[i] = 0u;
+	}
+	mgr.rtc_clk_real = false;
+	mgr.rtc_irq_mode[0] = FLOPPY_RTC_IRQ_OFF;
+	mgr.rtc_irq_mode[1] = FLOPPY_RTC_IRQ_OFF;
 	mgr.vboot_suppressed = false;
+	apply_rtc_regs();
 
 	FIL cfg_file;
 	FRESULT const res = f_open(&cfg_file, FLOPPY_CFG_PATH, FA_READ);
@@ -1151,8 +1412,68 @@ void floppy_mgr_load_config(void)
 				mgr.cfg_boot_menu = v;
 			}
 		}
+		else if (streq_ci(key, "rtc_clock"))
+		{
+			if (streq_ci(val, "real"))
+			{
+				mgr.rtc_clk_real = true;
+			}
+			else if (streq_ci(val, "phi2"))
+			{
+				mgr.rtc_clk_real = false;
+			}
+		}
+		else if (streq_ci(key, "rtc_ca1"))
+		{
+			uint32_t v = 0u;
+			if (floppy_mgr_parse_rtc_rate(val, &v))
+			{
+				mgr.rtc_reload[0] = v;
+			}
+		}
+		else if (streq_ci(key, "rtc_ca2"))
+		{
+			uint32_t v = 0u;
+			if (floppy_mgr_parse_rtc_rate(val, &v))
+			{
+				mgr.rtc_reload[1] = v;
+			}
+		}
+		else if (streq_ci(key, "rtc_cb1"))
+		{
+			uint32_t v = 0u;
+			if (floppy_mgr_parse_rtc_rate(val, &v))
+			{
+				mgr.rtc_reload[2] = v;
+			}
+		}
+		else if (streq_ci(key, "rtc_cb2"))
+		{
+			uint32_t v = 0u;
+			if (floppy_mgr_parse_rtc_rate(val, &v))
+			{
+				mgr.rtc_reload[3] = v;
+			}
+		}
+		else if (streq_ci(key, "rtc_irqa"))
+		{
+			uint8_t v = 0u;
+			if (floppy_mgr_parse_rtc_irq_mode(val, &v))
+			{
+				mgr.rtc_irq_mode[0] = v;
+			}
+		}
+		else if (streq_ci(key, "rtc_irqb"))
+		{
+			uint8_t v = 0u;
+			if (floppy_mgr_parse_rtc_irq_mode(val, &v))
+			{
+				mgr.rtc_irq_mode[1] = v;
+			}
+		}
 	}
 
+	apply_rtc_regs();
 	xprintf("Loaded %s (type=%s, sides=%s, boot_menu=%s)\n", FLOPPY_CFG_PATH,
 			cfg_type_str(mgr.cfg_8inch), cfg_sides_str(mgr.cfg_sides),
 			cfg_boot_menu_str(mgr.cfg_boot_menu));
@@ -1224,6 +1545,21 @@ bool floppy_mgr_save_config(void)
 	append_str(buf, sizeof buf, &pos, cfg_sides_str(mgr.cfg_sides));
 	append_str(buf, sizeof buf, &pos, "\nboot_menu=");
 	append_str(buf, sizeof buf, &pos, cfg_boot_menu_str(mgr.cfg_boot_menu));
+	append_str(buf, sizeof buf, &pos, "\nrtc_clock=");
+	append_str(buf, sizeof buf, &pos, mgr.rtc_clk_real ? "real" : "phi2");
+	for (uint8_t i = 0u; i < 4u; i++)
+	{
+		char rbuf[16];
+		format_rtc_rate(mgr.rtc_reload[i], rbuf);
+		append_str(buf, sizeof buf, &pos, "\nrtc_");
+		append_str(buf, sizeof buf, &pos, rtc_pin_names[i]);
+		append_str(buf, sizeof buf, &pos, "=");
+		append_str(buf, sizeof buf, &pos, rbuf);
+	}
+	append_str(buf, sizeof buf, &pos, "\nrtc_irqa=");
+	append_str(buf, sizeof buf, &pos, rtc_irq_mode_str(mgr.rtc_irq_mode[0]));
+	append_str(buf, sizeof buf, &pos, "\nrtc_irqb=");
+	append_str(buf, sizeof buf, &pos, rtc_irq_mode_str(mgr.rtc_irq_mode[1]));
 	append_str(buf, sizeof buf, &pos, "\n");
 
 	FIL cfg_file;
@@ -1265,6 +1601,15 @@ void floppy_mgr_print_config(void)
 	xprintf("  sides     = %s\n", cfg_sides_str(mgr.cfg_sides));
 	xprintf("  boot_menu = %s%s\n", cfg_boot_menu_str(mgr.cfg_boot_menu),
 			mgr.vboot_active ? " (virtual Track 0 active)" : "");
+	xprintf("  rtc_clock = %s\n", mgr.rtc_clk_real ? "real" : "phi2");
+	for (uint8_t i = 0u; i < 4u; i++)
+	{
+		char rbuf[16];
+		format_rtc_rate(mgr.rtc_reload[i], rbuf);
+		xprintf("  rtc_%s   = %s\n", rtc_pin_names[i], rbuf);
+	}
+	xprintf("  rtc_irqa  = %s\n", rtc_irq_mode_str(mgr.rtc_irq_mode[0]));
+	xprintf("  rtc_irqb  = %s\n", rtc_irq_mode_str(mgr.rtc_irq_mode[1]));
 }
 
 void floppy_mgr_set_cfg_type(int8_t const hint_8inch)

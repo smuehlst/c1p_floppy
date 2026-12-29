@@ -22,6 +22,7 @@ The Efinity project lives directly in this directory (Efinity 2026.2):
 - `c1p_ram.vhd` — 32 KB inferred simple dual-port RAM (64 RAM blocks).
 - `c1p_boot_rom.vhd` — combinational 128×8 LUT-ROM loader stub at `$C800–$C87F` (0 BRAM), generated from `c1p_menu/stub_c800.S`.
 - `c1p_mailbox.vhd` — `$C100–$C1FF` host mailbox (unlock FSM, command/status regs, 1 RAM5K SDP block for `$C110–$C1FF`) bridged to APB offsets `0x200..0x20C` and `0x400..0x7FC`.
+- `c1p_timer.vhd` — programmable 4-channel 610 interval timer / Real Time Clock driving PIA `CA1`/`CA2`/`CB1`/`CB2` (24-bit reload periods, `phi2` or `peri_clk ÷ 50` 1.000 MHz `real` clock base, synchronous `$C020–$C03F` clear) bridged to APB offsets `0x020..0x030`.
 - `c1p_menu/` — `llvm-mos-sdk` (`~/local/llvm-mos`) project building `stub_c800.S` (`$C800`), the `$9000` C on-screen disk selector (`menu.c` + `c1p_hw.S`), SPI flash image (`0x190000`), and 6502 emulator test (`test_menu_emu.py`).
 - `sim/` — GHDL testbenches for the decoder, `c1p_bus_if` and `c1p_bus_monitor`; run `sim/run.sh` (VHDL-2008,
   work files in `sim/work/`, ignored by git). GHDL 5 is installed from Ubuntu's `ghdl` package.
@@ -107,7 +108,7 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no 
   `build/debug/c1p_floppy.elf`.
 - The makefile lists every source file explicitly (no wildcards); a new file must be added to
   `SRCS` (or `OS_SRCS` for stable modules compiled with `-Os` even in Debug builds: currently
-  `mbox_mgr.c`, `sd_spi.c`, `ymodem.c`, alongside `FATFS_SRCS`). After linking, the ELF recipe
+  `mbox_mgr.c`, `osi_disk.c`, `sd_spi.c`, `ymodem.c`, alongside `FATFS_SRCS`). After linking, the ELF recipe
   extracts `c1p_floppy_str.bin`, patches its `{length, CRC-32}` (`pack_fw.py --id`) into the
   8-byte `.flash_str_id` RAM section via `objcopy --update-section`, and clears
   `ALLOC`/`LOAD` on `.flash_rodata` in `c1p_floppy.elf` (so GDB `load` and `standalone.mk`'s
@@ -155,11 +156,11 @@ PATH=~/local/efinity/efinity-riscv-ide-2026.2/toolchain/bin:$PATH make DEBUG=no 
   includes `"ffconf.h"` from its own directory. `xprintf.c/.h` (ChaN, 2021) come from the
   BSP's `app/fatfs` with Efinix's `bsp.h` include and `bsp_read()` removed; `xprintf.h`: input,
   dump and long long off.
-- Size (2026-12-29, floppy + mailbox + flash-offloaded plain strings with length/CRC check):
-  `DEBUG=no` 37 178 B `c1p_floppy.bin` + 2 304 B `.flash_rodata` (`@ 0x18C000`), RAM used
-  43 792 B (89.10%) of 48 KB including the 4 KB stack (**5 360 B free**); `DEBUG=yes` (with
-  `-Os` on `mbox_mgr.c`, `sd_spi.c`, `ymodem.c`, and FatFs) 39 562 B `c1p_floppy.bin` + 2 304 B
-  `.flash_rodata`, RAM used 46 176 B (93.95%, **2 976 B free**).
+- Size (2026-12-29, floppy + mailbox + programmable 610 RTC + flash-offloaded plain strings):
+  `DEBUG=no` 40 026 B `c1p_floppy.bin` + 2 706 B `.flash_rodata` (`@ 0x18C000`), RAM used
+  46 656 B (94.92%) of 48 KB including the 4 KB stack (**2 496 B free**); `DEBUG=yes` (with
+  `-Os` on `mbox_mgr.c`, `osi_disk.c`, `sd_spi.c`, `ymodem.c`, and FatFs) 41 930 B `c1p_floppy.bin`
+  + 2 706 B `.flash_rodata`, RAM used 48 560 B (98.80%, **592 B free**).
 - `firmware/bootloader/` is a copy of the generated `software/standalone/bootloader` with its
   own `src/bootloaderConfig.h`: SPI0 (the internal flash), application at flash
   `0x180000`, 0xBC00 bytes to `0xF9000000`. It uses the generated
@@ -304,7 +305,8 @@ schematic netlist (verified against the compiled `outflow/c1p_floppy.pinout.csv`
   clock has to change in three places together: the IP Manager's Frequency (BSP clock
   constants), the PLL CLKOUT0 divider and the `sys_clk` period in `c1p_floppy.sdc`. Sapphire reset = `not pll_locked`.
 - C1P bus: `t_a`, `t_d_in`, `t_phi2`, `t_rw` in; `t_dd`, `t_oe_n`, `t_d_out`, `t_d_oe` from
-  `c1p_bus_if` (below); `t_irq`, `t_nmi` are `'0'`.
+  `c1p_bus_if` (below); `t_irq`, `t_nmi` driven from PIA `irqa_n`/`irqb_n` via independent
+  2-bit routing in `RTC_CTRL` (`0x020`), gated by `bus_active` and `RTC_CTRL.EN` (`'0'` at reset).
 - UART0 on FT4232H channel C (`RXD` pin 74, `TXD` pin 73); SPI1 on the microSD in SPI mode
   (SCLK 67, CMD/MOSI 68, DAT0/MISO 66, DAT3/CS 71).
 - SPI0 on the internal flash through the Interface Designer block `spi_flash` (`SPI_FLASH0`,

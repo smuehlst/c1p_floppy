@@ -44,6 +44,11 @@ architecture sim of tb_c1p_floppy_apb is
     constant REG_TRACKLEN : std_logic_vector(11 downto 0) := x"010";
     constant REG_BUFADDR  : std_logic_vector(11 downto 0) := x"014";
     constant REG_BUFDATA  : std_logic_vector(11 downto 0) := x"018";
+    constant REG_RTC_CTRL : std_logic_vector(11 downto 0) := x"020";
+    constant REG_RTC_CA1  : std_logic_vector(11 downto 0) := x"024";
+    constant REG_RTC_CA2  : std_logic_vector(11 downto 0) := x"028";
+    constant REG_RTC_CB1  : std_logic_vector(11 downto 0) := x"02C";
+    constant REG_RTC_CB2  : std_logic_vector(11 downto 0) := x"030";
     constant REG_MON_LIVE : std_logic_vector(11 downto 0) := x"100";
     constant REG_MON_LAST : std_logic_vector(11 downto 0) := x"104";
     constant REG_MON_CNT  : std_logic_vector(11 downto 0) := x"108";
@@ -80,6 +85,23 @@ architecture sim of tb_c1p_floppy_apb is
     signal pia_pa_ddr   : std_logic_vector(7 downto 0);
     signal pia_pb_out   : std_logic_vector(7 downto 0);
     signal pia_pb_ddr   : std_logic_vector(7 downto 0);
+    signal pia_irqa_n   : std_logic;
+    signal pia_irqb_n   : std_logic;
+    signal pia_ca1      : std_logic;
+    signal pia_ca2_in   : std_logic;
+    signal pia_cb1      : std_logic;
+    signal pia_cb2_in   : std_logic;
+
+    signal timer_clr_stb  : std_logic;
+    signal rtc_en         : std_logic;
+    signal rtc_clk_real   : std_logic;
+    signal rtc_irqa_mode  : std_logic_vector(1 downto 0);
+    signal rtc_irqb_mode  : std_logic_vector(1 downto 0);
+    signal rtc_ca1_reload : std_logic_vector(23 downto 0);
+    signal rtc_ca2_reload : std_logic_vector(23 downto 0);
+    signal rtc_cb1_reload : std_logic_vector(23 downto 0);
+    signal rtc_cb2_reload : std_logic_vector(23 downto 0);
+    signal rtc_outs       : std_logic_vector(3 downto 0);
 
     signal acia_rs      : std_logic;
     signal acia_rdata   : std_logic_vector(7 downto 0);
@@ -166,9 +188,11 @@ begin
         acia_en     => floppy_en,
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
-        acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb,
-        mbox_en     => mbox_en,
+        acia_wr_stb   => acia_wr_stb,
+        acia_rd_stb   => acia_rd_stb,
+        timer_en      => rtc_en,
+        timer_clr_stb => timer_clr_stb,
+        mbox_en       => mbox_en,
         mbox_raddr  => mbox_raddr,
         mbox_waddr  => mbox_waddr,
         mbox_rdata  => mbox_rdata,
@@ -183,6 +207,25 @@ begin
         data => rom_rdata
     );
 
+    u_timer : entity work.c1p_timer
+    port map (
+        clk        => clk,
+        reset      => reset,
+        en         => rtc_en,
+        clock_real => rtc_clk_real,
+        phi2_rise  => phi2_rise,
+        clr_stb    => timer_clr_stb,
+        ca1_reload => rtc_ca1_reload,
+        ca2_reload => rtc_ca2_reload,
+        cb1_reload => rtc_cb1_reload,
+        cb2_reload => rtc_cb2_reload,
+        outs       => rtc_outs,
+        ca1        => pia_ca1,
+        ca2_in     => pia_ca2_in,
+        cb1        => pia_cb1,
+        cb2_in     => pia_cb2_in
+    );
+
     u_pia : entity work.pia6820
     port map (
         clk     => clk,
@@ -194,20 +237,20 @@ begin
         rd_stb  => pia_rd_stb,
         e_rise  => phi2_rise,
         e_fall  => phi2_fall,
-        irqa_n  => open,
-        irqb_n  => open,
+        irqa_n  => pia_irqa_n,
+        irqb_n  => pia_irqb_n,
         pa_in   => pia_pa_in,
         pa_out  => pia_pa_out,
         pa_ddr  => pia_pa_ddr,
         pb_in   => (others => '1'),
         pb_out  => pia_pb_out,
         pb_ddr  => pia_pb_ddr,
-        ca1     => '1',
-        ca2_in  => '1',
+        ca1     => pia_ca1,
+        ca2_in  => pia_ca2_in,
         ca2_out => open,
         ca2_oe  => open,
-        cb1     => '1',
-        cb2_in  => '1',
+        cb1     => pia_cb1,
+        cb2_in  => pia_cb2_in,
         cb2_out => open,
         cb2_oe  => open
     );
@@ -252,8 +295,19 @@ begin
         mbox_wdata  => io_wdata,
         mbox_rdata  => mbox_rdata,
         mbox_wr_stb => mbox_wr_stb,
-        irq_o       => irq_o,
-        pa_in       => pia_pa_in,
+        irq_o          => irq_o,
+        rtc_en         => rtc_en,
+        rtc_clk_real   => rtc_clk_real,
+        rtc_irqa_mode  => rtc_irqa_mode,
+        rtc_irqb_mode  => rtc_irqb_mode,
+        rtc_ca1_reload => rtc_ca1_reload,
+        rtc_ca2_reload => rtc_ca2_reload,
+        rtc_cb1_reload => rtc_cb1_reload,
+        rtc_cb2_reload => rtc_cb2_reload,
+        rtc_outs       => rtc_outs,
+        pia_irqa_n     => pia_irqa_n,
+        pia_irqb_n     => pia_irqb_n,
+        pa_in          => pia_pa_in,
         pa_out      => pia_pa_out,
         pa_ddr      => pia_pa_ddr,
         pb_out      => pia_pb_out,
@@ -449,6 +503,12 @@ begin
         apb_read(x"01C", rdata);
         assert rdata = x"00000000"
             report "Unmapped 0x01C non-zero" severity error;
+        apb_read(REG_RTC_CTRL, rdata);
+        assert rdata(25 downto 0) = (25 downto 0 => '0') and rdata(29 downto 26) = "1111"
+            report "RTC_CTRL reset mismatch: " & to_hstring(rdata) severity error;
+        apb_read(REG_RTC_CA1, rdata);
+        assert rdata = x"00000000"
+            report "RTC_CA1 reset mismatch: " & to_hstring(rdata) severity error;
         apb_read(x"200", rdata);
         assert rdata = x"00000000"
             report "Unmapped 0x200 non-zero" severity error;
@@ -709,6 +769,45 @@ begin
         apb_read(REG_DRIVE0, rdata);
         assert unsigned(rdata(14 downto 8)) = 0
             report "DRIVE0 HEAD_POS modified by DRIVE1 step: " & to_hstring(rdata) severity error;
+
+        ------------------------------------------------------------------------
+        -- 7. RTC registers (0x020..0x030): reload clamping, independent IRQA/B
+        ------------------------------------------------------------------------
+        -- Reload=1 clamps to 2
+        apb_write(REG_RTC_CA2, x"00000001");
+        apb_read(REG_RTC_CA2, rdata);
+        assert rdata = x"00000002"
+            report "RTC_CA2=1 did not clamp to 2: " & to_hstring(rdata) severity error;
+        apb_write(REG_RTC_CA2, x"00000000");
+
+        -- Configure CA1=10 ticks, CB1=12 ticks, EN=1, CLK_REAL=0, IRQA=IRQ(01), IRQB=NMI(10)
+        apb_write(REG_RTC_CA1, std_logic_vector(to_unsigned(10, 32)));
+        apb_write(REG_RTC_CB1, std_logic_vector(to_unsigned(12, 32)));
+        apb_write(REG_RTC_CTRL, x"00000025"); -- EN=1, IRQA=01 (bits 3:2), IRQB=10 (bits 5:4)
+        apb_read(REG_RTC_CTRL, rdata);
+        assert rdata(5 downto 0) = "100101"
+            report "RTC_CTRL readback mismatch: " & to_hstring(rdata) severity error;
+        assert rtc_irqa_mode = "01" and rtc_irqb_mode = "10" and rtc_clk_real = '0'
+            report "RTC mode outputs mismatch" severity error;
+
+        cpu_idle_cycles(1);
+        -- Clear timer and enable PIA CA1 & CB1 falling-edge interrupts (CRA/CRB = $05)
+        cpu_write(x"C020", x"00");
+        cpu_write(x"C001", x"05");
+        cpu_write(x"C003", x"05");
+        -- Clear any pending flags by reading Port A and Port B
+        cpu_read(x"C000", cpu_val, dd_seen);
+        cpu_read(x"C002", cpu_val, dd_seen);
+        wait for 100 ns;
+        assert pia_irqa_n = '1' and pia_irqb_n = '1'
+            report "PIA IRQA_N/IRQB_N not cleared before RTC test" severity error;
+        -- Run enough PHI2 cycles for both CA1 (10) and CB1 (12) to wrap
+        cpu_idle_cycles(16);
+        assert pia_irqa_n = '0' and pia_irqb_n = '0'
+            report "PIA IRQA_N/IRQB_N did not assert from programmable RTC" severity error;
+        apb_read(REG_RTC_CTRL, rdata);
+        assert rdata(24) = '1' and rdata(25) = '1'
+            report "RTC_CTRL.IRQA_ACT/IRQB_ACT not set: " & to_hstring(rdata) severity error;
 
         report "tb_c1p_floppy_apb: done";
         done <= true;

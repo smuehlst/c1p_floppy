@@ -122,10 +122,13 @@ effects and the interrupt routing.
 - **Safe states:** `T_OE_N` high, `T_DD` low and `T_D` tri-stated until
   PHI2 has been seen toggling; back to that state when it stops. `T_DD`, `T_IRQ`, `T_NMI` and
   `T_OE_N` are always driven.
-- **Interrupts & interval timer:** on the 610, the PIA's IRQA and IRQB are tied together and reach
-  the bus only through an optional jumper, to IRQ or to NMI (sheet 7, dashed); the ACIA's IRQ pin
-  is not connected (pin 7 not drawn on sheet 8). OS-65D polls. Decision: leave `T_IRQ` and `T_NMI`
-  tied `'0'` and leave `sel_timer` (`$C020–$C0FF`) unconnected for now.
+- **Interrupts & interval timer:** *(implemented 2026-12-29)* `c1p_timer.vhd` provides four
+  independent 24-bit programmable reload channels driving PIA `CA1`/`CA2`/`CB1`/`CB2` (covering
+  all 610 74LS390 decade taps `10 µs..1 s`, intermediate `2 µs..200 ms` taps, and arbitrary rates
+  like `50 Hz`/`60 Hz`/`250 ms`), selectable `phi2` or `real` (`peri_clk ÷ 50` = 1.000 MHz) clock
+  base, synchronous clear on `$C020–$C03F` writes (`sel_timer`), and independent PIA `/IRQA` /
+  `/IRQB` routing to `T_IRQ` and/or `T_NMI` (gated by `bus_active` and `RTC_CTRL.EN`; disabled at
+  reset). Configured via APB `0x020–0x030`, `/c1p_floppy.cfg`, and `fdc rtc`.
 
 ## 4. 6820 PIA (`pia6820`)
 
@@ -292,6 +295,8 @@ offset inside the same window.
 | `0x010` | TRACKLEN | bits per track |
 | `0x014` | BUFADDR | buffer word address, auto-increment |
 | `0x018` | BUFDATA | 32 bit cells per access |
+| `0x020` | RTC_CTRL | 610 interval timer enable, `phi2`/`real` clock select, independent `IRQA`/`IRQB` routing (`off`/`irq`/`nmi`/`both`), live status |
+| `0x024–0x030` | RTC_CA1..CB2 | 24-bit reload period in ticks per PIA control line (`0` = off, `2..16777215`) |
 | `0x100` | MONITOR | `c1p_bus_monitor` LIVE / LAST / COUNT |
 
 The address/data pair keeps the buffer out of the 4 KB window; at 50 MHz APB it moves a 5.2 KB
@@ -319,7 +324,8 @@ Settled (2026-12-12):
 - **Drive types & geometry:** 5.25″ and 8″, single- and double-sided (one 8 KB / 16-block track
   buffer).
 - **Image format & write support:** raw OSI images (as in W_osi), read-only first.
-- **Interrupts & timer:** leave `T_IRQ`, `T_NMI` tied `'0'` and `sel_timer` unused for now.
+- **Interrupts & timer:** implemented (`c1p_timer.vhd`, APB `0x020–0x030`, `fdc rtc` CLI and
+  `/c1p_floppy.cfg`; disabled at reset so polling software like OS-65D is unaffected).
 - **PB6 & PA3:** ignore PB6 (spin whenever mounted); tie PA3 = `'1'` (inactive).
 - **φ2 timing:** fixed `TRACKLEN` per drive/image type; do not measure φ2 at runtime.
 - **Firmware events:** poll APB `STATUS` in the main loop (leave `irq_o` unconnected for now).

@@ -35,6 +35,17 @@
 --   0x010 TRACKLEN  R/W  [16:0]  bits per track (1..65536; reset 25000)
 --   0x014 BUFADDR   R/W  [10:0]  32-bit word index (0..2047), auto-increments
 --   0x018 BUFDATA   R/W  [31:0]  32 bit cells at BUFADDR (bit 0 = earliest)
+--   0x020 RTC_CTRL  R/W  [0]     EN           610 interval timer master enable
+--                        [1]     CLK_REAL     0 = PHI2, 1 = real 1.000 MHz
+--                        [3:2]   IRQA_MODE    00=off, 01=IRQ, 10=NMI, 11=both
+--                        [5:4]   IRQB_MODE    00=off, 01=IRQ, 10=NMI, 11=both
+--                   RO   [24]    IRQA_ACT     live not pia_irqa_n
+--                        [25]    IRQB_ACT     live not pia_irqb_n
+--                        [29:26] OUTS         live CB2/CB1/CA2/CA1 outputs
+--   0x024 RTC_CA1   R/W  [23:0]  CA1 reload ticks (0=off, 2..16777215; 1->2)
+--   0x028 RTC_CA2   R/W  [23:0]  CA2 reload ticks
+--   0x02C RTC_CB1   R/W  [23:0]  CB1 reload ticks
+--   0x030 RTC_CB2   R/W  [23:0]  CB2 reload ticks
 --   0x100 MONITOR   RO   0x100 LIVE, 0x104 LAST, 0x108 COUNT,
 --                        0x110 LAST_IO, 0x114 IO_COUNT (c1p_bus_monitor)
 --   0x200 MBOX      R/W  0x200 CTRL, 0x204 STATUS, 0x208 ARGS, 0x20C RESP,
@@ -77,6 +88,19 @@ entity c1p_floppy_apb is
         -- Optional interrupt output (active high when any sticky STATUS event is set)
         irq_o       : out std_logic;
 
+        -- 610 interval timer / RTC control and live status
+        rtc_en         : out std_logic;
+        rtc_clk_real   : out std_logic;
+        rtc_irqa_mode  : out std_logic_vector(1 downto 0);
+        rtc_irqb_mode  : out std_logic_vector(1 downto 0);
+        rtc_ca1_reload : out std_logic_vector(23 downto 0);
+        rtc_ca2_reload : out std_logic_vector(23 downto 0);
+        rtc_cb1_reload : out std_logic_vector(23 downto 0);
+        rtc_cb2_reload : out std_logic_vector(23 downto 0);
+        rtc_outs       : in  std_logic_vector(3 downto 0);
+        pia_irqa_n     : in  std_logic;
+        pia_irqb_n     : in  std_logic;
+
         -- 6820 PIA ports
         pa_in       : out std_logic_vector(7 downto 0);
         pa_out      : in  std_logic_vector(7 downto 0);
@@ -108,11 +132,13 @@ architecture rtl of c1p_floppy_apb is
 
     -- APB address decode
     signal floppy_sel     : std_logic;
+    signal rtc_sel        : std_logic;
     signal mon_sel        : std_logic;
     signal mbox_reg_sel   : std_logic;
     signal mbox_buf_sel   : std_logic;
     signal apb_wr         : std_logic;
     signal apb_rd         : std_logic;
+    signal rtc_wr         : std_logic;
     signal buf_rd_setup   : std_logic;
     signal buf_wr_en      : std_logic;
 
@@ -120,6 +146,14 @@ architecture rtl of c1p_floppy_apb is
     signal ctrl_en        : std_logic;
     signal ctrl_8inch     : std_logic;
     signal ctrl_ds        : std_logic;
+    signal rtc_en_r       : std_logic;
+    signal rtc_clk_real_r : std_logic;
+    signal rtc_irqa_r     : std_logic_vector(1 downto 0);
+    signal rtc_irqb_r     : std_logic_vector(1 downto 0);
+    signal rtc_ca1_r      : std_logic_vector(23 downto 0);
+    signal rtc_ca2_r      : std_logic_vector(23 downto 0);
+    signal rtc_cb1_r      : std_logic_vector(23 downto 0);
+    signal rtc_cb2_r      : std_logic_vector(23 downto 0);
     signal mounted_r      : std_logic_vector(1 downto 0);
     signal wp_r           : std_logic_vector(1 downto 0);
     signal track_len_r    : unsigned(16 downto 0);
@@ -162,20 +196,34 @@ architecture rtl of c1p_floppy_apb is
     signal drive1_word    : std_logic_vector(31 downto 0);
     signal tracklen_word  : std_logic_vector(31 downto 0);
     signal bufaddr_word   : std_logic_vector(31 downto 0);
+    signal rtc_ctrl_word  : std_logic_vector(31 downto 0);
+    signal rtc_prdata     : std_logic_vector(31 downto 0);
     signal floppy_prdata  : std_logic_vector(31 downto 0);
+
+    function clamp_reload(w : std_logic_vector(23 downto 0)) return std_logic_vector is
+    begin
+        if unsigned(w) = 1 then
+            return std_logic_vector(to_unsigned(2, 24));
+        else
+            return w;
+        end if;
+    end function clamp_reload;
 begin
     -- Address decode:
     --   0x000-0x01F = floppy registers
+    --   0x020-0x03F = RTC / interval timer registers
     --   0x100-0x11F = bus monitor
     --   0x200-0x21F = mailbox control/status registers
     --   0x400-0x7FF = mailbox 256-byte shared buffer (word-spaced)
     floppy_sel   <= '1' when apb_paddr(11 downto 5) = "0000000" else '0';
+    rtc_sel      <= '1' when apb_paddr(11 downto 5) = "0000001" else '0';
     mon_sel      <= '1' when apb_paddr(11 downto 5) = "0001000" else '0';
     mbox_reg_sel <= '1' when apb_paddr(11 downto 5) = "0010000" else '0';
     mbox_buf_sel <= '1' when apb_paddr(11 downto 10) = "01"     else '0';
 
     apb_wr <= apb_psel and apb_penable and apb_pwrite and floppy_sel;
     apb_rd <= apb_psel and apb_penable and (not apb_pwrite) and floppy_sel;
+    rtc_wr <= apb_psel and apb_penable and apb_pwrite and rtc_sel;
 
     -- BUFDATA (0x018, word offset "110") BRAM control strobes
     buf_rd_setup <= '1' when (apb_psel = '1' and apb_penable = '0'
@@ -192,10 +240,18 @@ begin
         variable w1c_mask : std_logic_vector(3 downto 0);
     begin
         if reset = '1' then
-            ctrl_en     <= '0';
-            ctrl_8inch  <= '0';
-            ctrl_ds     <= '0';
-            mounted_r   <= "00";
+            ctrl_en        <= '0';
+            ctrl_8inch     <= '0';
+            ctrl_ds        <= '0';
+            rtc_en_r       <= '0';
+            rtc_clk_real_r <= '0';
+            rtc_irqa_r     <= (others => '0');
+            rtc_irqb_r     <= (others => '0');
+            rtc_ca1_r      <= (others => '0');
+            rtc_ca2_r      <= (others => '0');
+            rtc_cb1_r      <= (others => '0');
+            rtc_cb2_r      <= (others => '0');
+            mounted_r      <= "00";
             wp_r        <= "11"; -- write-protected by default
             track_len_r <= DEFAULT_TRACKLEN;
             buf_addr_r  <= (others => '0');
@@ -242,6 +298,29 @@ begin
             elsif apb_rd = '1' and apb_paddr(4 downto 2) = "110" then
                 -- BUFDATA read: auto-increment BUFADDR
                 buf_addr_r <= buf_addr_r + 1;
+            elsif rtc_wr = '1' then
+                case apb_paddr(4 downto 2) is
+                    when "000" => -- RTC_CTRL (0x020)
+                        rtc_en_r       <= apb_pwdata(0);
+                        rtc_clk_real_r <= apb_pwdata(1);
+                        rtc_irqa_r     <= apb_pwdata(3 downto 2);
+                        rtc_irqb_r     <= apb_pwdata(5 downto 4);
+
+                    when "001" => -- RTC_CA1 (0x024)
+                        rtc_ca1_r <= clamp_reload(apb_pwdata(23 downto 0));
+
+                    when "010" => -- RTC_CA2 (0x028)
+                        rtc_ca2_r <= clamp_reload(apb_pwdata(23 downto 0));
+
+                    when "011" => -- RTC_CB1 (0x02C)
+                        rtc_cb1_r <= clamp_reload(apb_pwdata(23 downto 0));
+
+                    when "100" => -- RTC_CB2 (0x030)
+                        rtc_cb2_r <= clamp_reload(apb_pwdata(23 downto 0));
+
+                    when others =>
+                        null;
+                end case;
             end if;
 
             -- Sticky event flags: HW event set has priority over simultaneous W1C
@@ -354,6 +433,9 @@ begin
                      & fault(1) & (track_valid and buf_drive) & wp_r(1) & mounted_r(1);
     tracklen_word <= (31 downto 17 => '0') & std_logic_vector(track_len_r);
     bufaddr_word  <= (31 downto 11 => '0') & std_logic_vector(buf_addr_r);
+    rtc_ctrl_word <= "00" & rtc_outs & (not pia_irqb_n) & (not pia_irqa_n)
+                     & (23 downto 6 => '0')
+                     & rtc_irqb_r & rtc_irqa_r & rtc_clk_real_r & rtc_en_r;
 
     with apb_paddr(4 downto 2) select floppy_prdata <=
         ctrl_word       when "000",
@@ -365,13 +447,30 @@ begin
         buf_rdata       when "110",
         (others => '0') when others;
 
+    with apb_paddr(4 downto 2) select rtc_prdata <=
+        rtc_ctrl_word             when "000",
+        x"00" & rtc_ca1_r         when "001",
+        x"00" & rtc_ca2_r         when "010",
+        x"00" & rtc_cb1_r         when "011",
+        x"00" & rtc_cb2_r         when "100",
+        (others => '0')           when others;
+
     apb_prdata  <= floppy_prdata when floppy_sel = '1'                          else
+                   rtc_prdata    when rtc_sel = '1'                             else
                    mon_prdata    when mon_sel = '1'                             else
                    mbox_prdata   when (mbox_reg_sel = '1' or mbox_buf_sel = '1') else
                    (others => '0');
     apb_pready  <= '1';
     apb_pslverr <= '0';
 
-    floppy_en <= ctrl_en;
-    irq_o     <= ev_status(0) or ev_status(1) or ev_status(2) or ev_status(3);
+    floppy_en      <= ctrl_en;
+    rtc_en         <= rtc_en_r;
+    rtc_clk_real   <= rtc_clk_real_r;
+    rtc_irqa_mode  <= rtc_irqa_r;
+    rtc_irqb_mode  <= rtc_irqb_r;
+    rtc_ca1_reload <= rtc_ca1_r;
+    rtc_ca2_reload <= rtc_ca2_r;
+    rtc_cb1_reload <= rtc_cb1_r;
+    rtc_cb2_reload <= rtc_cb2_r;
+    irq_o          <= ev_status(0) or ev_status(1) or ev_status(2) or ev_status(3);
 end architecture rtl;

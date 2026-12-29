@@ -85,6 +85,8 @@ static void print_help(void)
 			"                  set default drive geometry for cfg/mount\n"
 			"  fdc bootmenu <auto|on|off>\n"
 			"                  set virtual Track 0 boot-menu disk mode\n"
+			"  fdc rtc [off | clock <phi2|real> | <ca1..cb2> <rate|off> | <irqa|irqb> <off|irq|nmi|both>]\n"
+			"                  configure programmable 610 interval timer / RTC\n"
 			"  fdc trace [on|off]\n"
 			"                  toggle track load/save trace logging\n"
 			"  fdc test|valid|clear|off\n"
@@ -792,6 +794,82 @@ static void cmd_fdc_unmount(char **const cursor)
 	}
 }
 
+static void cmd_fdc_rtc(char **const cursor)
+{
+	char const *const sub = next_token(cursor);
+	if (sub == NULL)
+	{
+		floppy_mgr_print_rtc();
+		return;
+	}
+	if (strcmp(sub, "off") == 0)
+	{
+		floppy_mgr_rtc_off();
+		return;
+	}
+	if (strcmp(sub, "clock") == 0)
+	{
+		char const *const val = next_token(cursor);
+		if ((val != NULL) && (strcmp(val, "phi2") == 0))
+		{
+			floppy_mgr_set_rtc_clock(false);
+		}
+		else if ((val != NULL) && (strcmp(val, "real") == 0))
+		{
+			floppy_mgr_set_rtc_clock(true);
+		}
+		else
+		{
+			flash_puts("Usage: fdc rtc clock <phi2|real>");
+		}
+		return;
+	}
+	if ((strcmp(sub, "irqa") == 0) || (strcmp(sub, "irqb") == 0))
+	{
+		char const *const val = next_token(cursor);
+		uint8_t mode = 0u;
+		if ((val == NULL) || !floppy_mgr_parse_rtc_irq_mode(val, &mode))
+		{
+			flash_puts("Usage: fdc rtc <irqa|irqb> <off|irq|nmi|both>");
+			return;
+		}
+		floppy_mgr_set_rtc_irq_mode((sub[3] == 'b') ? 1u : 0u, mode);
+		return;
+	}
+
+	uint8_t pin_idx = 0u;
+	if (strcmp(sub, "ca1") == 0)
+	{
+		pin_idx = 0u;
+	}
+	else if (strcmp(sub, "ca2") == 0)
+	{
+		pin_idx = 1u;
+	}
+	else if (strcmp(sub, "cb1") == 0)
+	{
+		pin_idx = 2u;
+	}
+	else if (strcmp(sub, "cb2") == 0)
+	{
+		pin_idx = 3u;
+	}
+	else
+	{
+		flash_puts("Usage: fdc rtc [off | clock <phi2|real> | <ca1..cb2> <rate|off> | <irqa|irqb> <off|irq|nmi|both>]");
+		return;
+	}
+
+	char const *const val = next_token(cursor);
+	uint32_t ticks = 0u;
+	if ((val == NULL) || !floppy_mgr_parse_rtc_rate(val, &ticks))
+	{
+		flash_puts("Rate: off | <N>us | <N>ms | <N>s | <N>hz (2 us .. 16.77 s)");
+		return;
+	}
+	floppy_mgr_set_rtc_pin(pin_idx, ticks);
+}
+
 static void cmd_fdc(char **const cursor)
 {
 	char const *const sub = next_token(cursor);
@@ -907,6 +985,10 @@ static void cmd_fdc(char **const cursor)
 		{
 			flash_puts("Usage: fdc bootmenu <auto|on|off>");
 		}
+	}
+	else if (strcmp(sub, "rtc") == 0)
+	{
+		cmd_fdc_rtc(cursor);
 	}
 	else if (strcmp(sub, "trace") == 0)
 	{

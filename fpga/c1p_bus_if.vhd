@@ -76,6 +76,10 @@ entity c1p_bus_if is
         acia_wr_stb : out std_logic;
         acia_rd_stb : out std_logic;
 
+        -- 610 interval timer clear ($C020-$C03F, mirrored at $C060/$C0A0/$C0E0)
+        timer_en      : in  std_logic;
+        timer_clr_stb : out std_logic;
+
         -- Host mailbox ($C100-$C1FF) & LUT-ROM stub ($C800-$C87F)
         mbox_en     : in  std_logic;
         mbox_raddr  : out std_logic_vector(7 downto 0);
@@ -115,6 +119,7 @@ architecture rtl of c1p_bus_if is
     -- Peripheral enables latched outside phi2-high so T_DD never glitches
     signal pia_en_r    : std_logic;
     signal acia_en_r   : std_logic;
+    signal timer_en_r  : std_logic;
     signal mbox_en_r   : std_logic;
 
     -- read: decode of the pins, combinational with PHI2 for T_DD;
@@ -124,11 +129,12 @@ architecture rtl of c1p_bus_if is
     signal rd_sel_acia   : std_logic;
     signal rd_sel_mbox   : std_logic;
     signal rd_sel_rom    : std_logic;
-    signal sync_sel_ram  : std_logic;
-    signal sync_sel_pia  : std_logic;
-    signal sync_sel_acia : std_logic;
-    signal sync_sel_mbox : std_logic;
-    signal sync_sel_rom  : std_logic;
+    signal sync_sel_ram   : std_logic;
+    signal sync_sel_pia   : std_logic;
+    signal sync_sel_acia  : std_logic;
+    signal sync_sel_timer : std_logic;
+    signal sync_sel_mbox  : std_logic;
+    signal sync_sel_rom   : std_logic;
 
     signal board_read_sel : std_logic;
     signal dd             : std_logic;
@@ -179,14 +185,16 @@ begin
     en_latch : process (clk, reset)
     begin
         if reset = '1' then
-            pia_en_r  <= '0';
-            acia_en_r <= '0';
-            mbox_en_r <= '0';
+            pia_en_r   <= '0';
+            acia_en_r  <= '0';
+            timer_en_r <= '0';
+            mbox_en_r  <= '0';
         elsif rising_edge(clk) then
             if active = '0' or phi2_fall_i = '1' then
-                pia_en_r  <= pia_en;
-                acia_en_r <= acia_en;
-                mbox_en_r <= mbox_en;
+                pia_en_r   <= pia_en;
+                acia_en_r  <= acia_en;
+                timer_en_r <= timer_en;
+                mbox_en_r  <= mbox_en;
             end if;
         end if;
     end process en_latch;
@@ -208,7 +216,7 @@ begin
         sel_ram   => sync_sel_ram,
         sel_pia   => sync_sel_pia,
         sel_acia  => sync_sel_acia,
-        sel_timer => open,
+        sel_timer => sync_sel_timer,
         sel_mbox  => sync_sel_mbox,
         sel_rom   => sync_sel_rom
     );
@@ -227,9 +235,10 @@ begin
     ram_we      <= phi2_fall_i and active and (not bus_s4.rw) and sync_sel_ram;
     pia_wr_stb  <= phi2_fall_i and active and pia_en_r  and (not bus_s4.rw) and sync_sel_pia;
     pia_rd_stb  <= phi2_fall_i and active and pia_en_r  and bus_s4.rw       and sync_sel_pia;
-    acia_wr_stb <= phi2_fall_i and active and acia_en_r and (not bus_s4.rw) and sync_sel_acia;
-    acia_rd_stb <= phi2_fall_i and active and acia_en_r and bus_s4.rw       and sync_sel_acia;
-    mbox_wr_stb <= phi2_fall_i and active and mbox_en_r and (not bus_s4.rw) and sync_sel_mbox;
+    acia_wr_stb   <= phi2_fall_i and active and acia_en_r  and (not bus_s4.rw) and sync_sel_acia;
+    acia_rd_stb   <= phi2_fall_i and active and acia_en_r  and bus_s4.rw       and sync_sel_acia;
+    timer_clr_stb <= phi2_fall_i and active and timer_en_r and (not bus_s4.rw) and sync_sel_timer;
+    mbox_wr_stb   <= phi2_fall_i and active and mbox_en_r  and (not bus_s4.rw) and sync_sel_mbox;
 
     io_wdata   <= bus_s4.d;
     pia_rs     <= bus_s4.a(1 downto 0);

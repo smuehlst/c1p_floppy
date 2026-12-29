@@ -67,19 +67,24 @@ architecture sim of tb_c1p_bus_if is
     signal cb2_oe      : std_logic;
 
     -- ACIA signals
-    signal acia_en     : std_logic := '0';
-    signal acia_rs     : std_logic;
-    signal acia_rdata  : std_logic_vector(7 downto 0);
-    signal acia_wr_stb : std_logic;
-    signal acia_rd_stb : std_logic;
-    signal acia_irq_n  : std_logic;
-    signal acia_rx_ce  : std_logic := '0';
-    signal acia_rxd    : std_logic := '1';
-    signal acia_tx_ce  : std_logic := '0';
-    signal acia_txd    : std_logic;
-    signal acia_dcd_n  : std_logic := '0';
-    signal acia_cts_n  : std_logic := '0';
-    signal acia_rts_n  : std_logic;
+    signal acia_en       : std_logic := '0';
+    signal acia_rs       : std_logic;
+    signal acia_rdata    : std_logic_vector(7 downto 0);
+    signal acia_wr_stb   : std_logic;
+    signal acia_rd_stb   : std_logic;
+    signal acia_irq_n    : std_logic;
+    signal acia_rx_ce    : std_logic := '0';
+    signal acia_rxd      : std_logic := '1';
+    signal acia_tx_ce    : std_logic := '0';
+    signal acia_txd      : std_logic;
+    signal acia_dcd_n    : std_logic := '0';
+    signal acia_cts_n    : std_logic := '0';
+    signal acia_rts_n    : std_logic;
+
+    -- Timer clear signals
+    signal timer_en      : std_logic := '0';
+    signal timer_clr_stb : std_logic;
+    signal timer_clr_cnt : natural := 0;
 
     signal done        : boolean := false;
 begin
@@ -109,9 +114,11 @@ begin
         acia_en     => acia_en,
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
-        acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb,
-        mbox_en     => '0',
+        acia_wr_stb   => acia_wr_stb,
+        acia_rd_stb   => acia_rd_stb,
+        timer_en      => timer_en,
+        timer_clr_stb => timer_clr_stb,
+        mbox_en       => '0',
         mbox_raddr  => open,
         mbox_waddr  => open,
         mbox_rdata  => x"00",
@@ -181,8 +188,12 @@ begin
                 report "t_dd high during write" severity error;
             assert not (bus_active = '0' and (pia_wr_stb = '1' or pia_rd_stb = '1' or
                                               acia_wr_stb = '1' or acia_rd_stb = '1' or
+                                              timer_clr_stb = '1' or
                                               phi2_rise = '1' or phi2_fall = '1'))
                 report "peripheral strobe or phi2 edge while bus_active = '0'" severity error;
+            if timer_clr_stb = '1' then
+                timer_clr_cnt <= timer_clr_cnt + 1;
+            end if;
             assert not (pia_wr_stb = '1' and pia_rd_stb = '1')
                 report "pia_wr_stb and pia_rd_stb both high" severity error;
             assert not (acia_wr_stb = '1' and acia_rd_stb = '1')
@@ -790,6 +801,25 @@ begin
             rd(x"1FFF", '0', x"00");
         end loop;
         rd(x"C000", '1', saved_ddra);
+
+        -- 10. Interval timer clear strobes ($C020-$C03F, mirrored at $C060/$C0A0/$C0E0)
+        assert timer_clr_cnt = 0
+            report "timer_clr_stb pulsed while timer_en = '0'" severity error;
+        timer_en <= '1';
+        rd(x"1FFF", '0', x"00"); -- latch timer_en
+        rd(x"C020", '0', x"00"); -- read must not assert T_DD or clear timer
+        wait for 100 ns;
+        assert timer_clr_cnt = 0
+            report "read from $C020 pulsed timer_clr_stb" severity error;
+        wr(x"C020", x"00");
+        wr(x"C03F", x"00");
+        wr(x"C060", x"00");
+        wr(x"C0A0", x"00");
+        wr(x"C0E0", x"00");
+        wait for 100 ns;
+        assert timer_clr_cnt = 5
+            report "expected 5 timer_clr_stb pulses, got " & integer'image(timer_clr_cnt)
+            severity error;
 
         report "tb_c1p_bus_if: done";
         done <= true;

@@ -24,6 +24,35 @@
 #define FLOPPY_BUFADDR          (FLOPPY_BASE + 0x014u)
 #define FLOPPY_BUFDATA          (FLOPPY_BASE + 0x018u)
 
+/* Programmable 610 interval timer / RTC at offsets 0x020..0x030 */
+#define FLOPPY_RTC_CTRL         (FLOPPY_BASE + 0x020u)
+#define FLOPPY_RTC_CA1          (FLOPPY_BASE + 0x024u)
+#define FLOPPY_RTC_CA2          (FLOPPY_BASE + 0x028u)
+#define FLOPPY_RTC_CB1          (FLOPPY_BASE + 0x02Cu)
+#define FLOPPY_RTC_CB2          (FLOPPY_BASE + 0x030u)
+#define FLOPPY_RTC_CH_REG(idx)  (FLOPPY_RTC_CA1 + ((uint32_t) (idx) << 2))
+
+/* RTC_CTRL bits */
+#define FLOPPY_RTC_EN           (1u << 0)
+#define FLOPPY_RTC_CLK_REAL     (1u << 1)
+#define FLOPPY_RTC_IRQA_SHIFT   2u
+#define FLOPPY_RTC_IRQB_SHIFT   4u
+#define FLOPPY_RTC_IRQ_MASK     0x03u
+#define FLOPPY_RTC_IRQA_ACT     (1u << 24)
+#define FLOPPY_RTC_IRQB_ACT     (1u << 25)
+#define FLOPPY_RTC_OUTS_SHIFT   26u
+#define FLOPPY_RTC_OUTS_MASK    0x0Fu
+
+/* RTC interrupt routing modes (2 bits per PIA IRQ line) */
+#define FLOPPY_RTC_IRQ_OFF      0u
+#define FLOPPY_RTC_IRQ_IRQ      1u
+#define FLOPPY_RTC_IRQ_NMI      2u
+#define FLOPPY_RTC_IRQ_BOTH     3u
+
+/* 24-bit reload period range in ticks (0 = off, 2..16777215) */
+#define FLOPPY_RTC_MIN_RELOAD   2u
+#define FLOPPY_RTC_MAX_RELOAD   0xFFFFFFu
+
 /* CTRL bits */
 #define FLOPPY_CTRL_EN          (1u << 0)
 #define FLOPPY_CTRL_8INCH       (1u << 1)

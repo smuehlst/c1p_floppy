@@ -157,6 +157,25 @@ architecture top of c1p_floppy is
     signal pia_pa_ddr      : std_logic_vector(7 downto 0);
     signal pia_pb_out      : std_logic_vector(7 downto 0);
     signal pia_pb_ddr      : std_logic_vector(7 downto 0);
+    signal pia_irqa_n      : std_logic;
+    signal pia_irqb_n      : std_logic;
+    signal irqa_active     : std_logic;
+    signal irqb_active     : std_logic;
+    signal pia_ca1         : std_logic;
+    signal pia_ca2_in      : std_logic;
+    signal pia_cb1         : std_logic;
+    signal pia_cb2_in      : std_logic;
+
+    signal timer_clr_stb   : std_logic;
+    signal rtc_en          : std_logic;
+    signal rtc_clk_real    : std_logic;
+    signal rtc_irqa_mode   : std_logic_vector(1 downto 0);
+    signal rtc_irqb_mode   : std_logic_vector(1 downto 0);
+    signal rtc_ca1_reload  : std_logic_vector(23 downto 0);
+    signal rtc_ca2_reload  : std_logic_vector(23 downto 0);
+    signal rtc_cb1_reload  : std_logic_vector(23 downto 0);
+    signal rtc_cb2_reload  : std_logic_vector(23 downto 0);
+    signal rtc_outs        : std_logic_vector(3 downto 0);
 
     signal acia_rs         : std_logic;
     signal acia_rdata      : std_logic_vector(7 downto 0);
@@ -181,9 +200,17 @@ begin
     async_reset <= not pll_locked;
 
     -- C1P bus: c1p_bus_if drives T_DD, T_OE_N and T_D (RAM extension + PIA/ACIA).
-    -- No interrupts (OS-65D polls).
-    t_irq   <= '0';
-    t_nmi   <= '0';
+    -- Q2/Q3 invert active-high T_NMI/T_IRQ to active-low C1P_NMI_N/C1P_IRQ_N.
+    irqa_active <= not pia_irqa_n;
+    irqb_active <= not pia_irqb_n;
+    t_irq       <= bus_active and rtc_en and (
+                       (rtc_irqa_mode(0) and irqa_active) or
+                       (rtc_irqb_mode(0) and irqb_active)
+                   );
+    t_nmi       <= bus_active and rtc_en and (
+                       (rtc_irqa_mode(1) and irqa_active) or
+                       (rtc_irqb_mode(1) and irqb_active)
+                   );
 
     u_bus_if : entity work.c1p_bus_if
     port map (
@@ -209,9 +236,11 @@ begin
         acia_en     => floppy_en,
         acia_rs     => acia_rs,
         acia_rdata  => acia_rdata,
-        acia_wr_stb => acia_wr_stb,
-        acia_rd_stb => acia_rd_stb,
-        mbox_en     => mbox_en,
+        acia_wr_stb   => acia_wr_stb,
+        acia_rd_stb   => acia_rd_stb,
+        timer_en      => rtc_en,
+        timer_clr_stb => timer_clr_stb,
+        mbox_en       => mbox_en,
         mbox_raddr  => mbox_raddr,
         mbox_waddr  => mbox_waddr,
         mbox_rdata  => mbox_rdata,
@@ -227,9 +256,29 @@ begin
         data => rom_rdata
     );
 
+    -- 610 programmable interval timer / Real Time Clock.
+    u_timer : entity work.c1p_timer
+    port map (
+        clk        => peri_clk,
+        reset      => peri_reset,
+        en         => rtc_en,
+        clock_real => rtc_clk_real,
+        phi2_rise  => phi2_rise,
+        clr_stb    => timer_clr_stb,
+        ca1_reload => rtc_ca1_reload,
+        ca2_reload => rtc_ca2_reload,
+        cb1_reload => rtc_cb1_reload,
+        cb2_reload => rtc_cb2_reload,
+        outs       => rtc_outs,
+        ca1        => pia_ca1,
+        ca2_in     => pia_ca2_in,
+        cb1        => pia_cb1,
+        cb2_in     => pia_cb2_in
+    );
+
     -- 6820 PIA ($C000-$C00F, mirrored at $C040/$C080/$C0C0).
     -- Port A/B connect internally to floppy_drive inside c1p_floppy_apb.
-    -- CA1/CA2/CB1/CB2 stay inactive high.
+    -- CA1/CA2/CB1/CB2 come from c1p_timer (idle high when disconnected).
     u_pia : entity work.pia6820
     port map (
         clk     => peri_clk,
@@ -241,20 +290,20 @@ begin
         rd_stb  => pia_rd_stb,
         e_rise  => phi2_rise,
         e_fall  => phi2_fall,
-        irqa_n  => open,
-        irqb_n  => open,
+        irqa_n  => pia_irqa_n,
+        irqb_n  => pia_irqb_n,
         pa_in   => pia_pa_in,
         pa_out  => pia_pa_out,
         pa_ddr  => pia_pa_ddr,
         pb_in   => (others => '1'),
         pb_out  => pia_pb_out,
         pb_ddr  => pia_pb_ddr,
-        ca1     => '1',
-        ca2_in  => '1',
+        ca1     => pia_ca1,
+        ca2_in  => pia_ca2_in,
         ca2_out => open,
         ca2_oe  => open,
-        cb1     => '1',
-        cb2_in  => '1',
+        cb1     => pia_cb1,
+        cb2_in  => pia_cb2_in,
         cb2_out => open,
         cb2_oe  => open
     );
@@ -372,8 +421,19 @@ begin
         mbox_wdata  => io_wdata,
         mbox_rdata  => mbox_rdata,
         mbox_wr_stb => mbox_wr_stb,
-        irq_o       => open,
-        pa_in       => pia_pa_in,
+        irq_o          => open,
+        rtc_en         => rtc_en,
+        rtc_clk_real   => rtc_clk_real,
+        rtc_irqa_mode  => rtc_irqa_mode,
+        rtc_irqb_mode  => rtc_irqb_mode,
+        rtc_ca1_reload => rtc_ca1_reload,
+        rtc_ca2_reload => rtc_ca2_reload,
+        rtc_cb1_reload => rtc_cb1_reload,
+        rtc_cb2_reload => rtc_cb2_reload,
+        rtc_outs       => rtc_outs,
+        pia_irqa_n     => pia_irqa_n,
+        pia_irqb_n     => pia_irqb_n,
+        pa_in          => pia_pa_in,
         pa_out      => pia_pa_out,
         pa_ddr      => pia_pa_ddr,
         pb_out      => pia_pb_out,
