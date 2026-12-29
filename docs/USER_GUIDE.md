@@ -52,6 +52,7 @@ Once `c1p_floppy` detects the 6502 `PHI2` clock toggling, it automatically enabl
 
 - **`$2000–$9FFF` (32 KB RAM Extension):** Always active alongside the OSI 600's built-in 8 KB RAM (`$0000–$1FFF`), giving 40 KB of contiguous RAM.
 - **`$C000–$C01F` (OSI 610 Floppy Controller):** Emulated 6820 PIA (`$C000–$C00F`) and 6850 ACIA (`$C010–$C01F`), mirrored across `$C0xx` as on the original OSI 610 board. Active whenever at least one disk image or the virtual boot-menu disk is active.
+- **`$C020–$C03F` (OSI 610 Interval Timer / RTC Clear):** Write-only synchronous clear for the programmable 4-channel interval timer (mirrored at `$C060`, `$C0A0`, `$C0E0`; reads do not drive the bus). Timer outputs feed PIA `CA1`/`CA2`/`CB1`/`CB2`, and PIA `/IRQA` and `/IRQB` can be independently routed to C1P `/IRQ` or `/NMI` (disabled at reset; see [Section 7](#7-programmable-610-interval-timer-real-time-clock)).
 - **`$C100–$C1FF` (Host Mailbox):** Command/status registers (`$C100–$C10F`, protected by an `$A5`/`$5A` unlock sequence) and a 240-byte shared data window (`$C110–$C1FF`) bridged to the Sapphire RISC-V SoC.
 - **`$C800–$C87F` (Built-in Loader LUT-ROM):** Read-only 6502 loader stub that streams the on-screen disk selector from internal SPI flash (`0x190000`) into `$9000` and launches it.
 
@@ -166,6 +167,9 @@ Whenever a microSD card is inserted or mounted (or when you run `fdc reload`), t
 | `type` | `auto`, `525` (`5.25`), `8` (`8inch`) | `auto` | Default drive speed/size geometry hint for mounts. |
 | `sides` | `auto`, `1` (`ss`), `2` (`ds`) | `auto` | Default single-/double-sided hint for mounts. |
 | `boot_menu` | `auto`, `on`, `off` | `auto` | Virtual Track 0 boot-menu disk behavior on `D` (`auto` = when `drive0` empty, `on` = always, `off` = disabled). |
+| `rtc_clock` | `phi2`, `real` | `phi2` | Interval timer clock base: `phi2` (~983.04 kHz C1P bus clock, 610-authentic) or `real` (exact 1.000 MHz from the board oscillator). |
+| `rtc_ca1` .. `rtc_cb2` | `off`, `<N>us`, `<N>ms`, `<N>s`, `<N>hz` | `off` | Programmable reload period (2 µs – 16.77 s) for each PIA control line (`rtc_ca1`, `rtc_ca2`, `rtc_cb1`, `rtc_cb2`). |
+| `rtc_irqa`, `rtc_irqb` | `off`, `irq`, `nmi`, `both` | `off` | Independent interrupt routing from PIA `/IRQA` (`CA1`/`CA2`) and `/IRQB` (`CB1`/`CB2`) to C1P `/IRQ` and/or `/NMI`. |
 
 ### Example `/c1p_floppy.cfg`
 
@@ -178,6 +182,13 @@ wp1=off
 type=auto
 sides=auto
 boot_menu=auto
+rtc_clock=phi2
+rtc_ca1=off
+rtc_ca2=off
+rtc_cb1=off
+rtc_cb2=off
+rtc_irqa=off
+rtc_irqb=off
 ```
 
 You can also configure drives interactively over the serial console and save the current state directly to `/c1p_floppy.cfg` using **`fdc save`**.
@@ -227,12 +238,17 @@ picocom -b 115200 /dev/serial/by-id/usb-STM_C1P_610_Floppy_Emulator_*-if02-port0
 | `fdc unmount <0\|1\|all>` | Flush dirty tracks and unmount Drive 0, Drive 1, or both (`umount` is accepted as an alias). |
 | `fdc wp <0\|1> [on\|off]` | Toggle or set the write-protect tab on Drive 0 or 1 (`1`/`ro` = `on`, `0`/`rw` = `off`). Flushes any dirty track before switching to read-only. |
 | `fdc flush` | Immediately write any dirty track in BRAM back to the microSD card (`sync` is accepted as an alias). |
-| `fdc config` | Print current default `type`/`sides` preferences and mounted drive paths. |
-| `fdc save` | Write the current mounted drives, write-protect states, and `type`/`sides` preferences to `/c1p_floppy.cfg`. |
+| `fdc config` | Print current default `type`/`sides`/`boot_menu` preferences, mounted drive paths, and RTC settings. |
+| `fdc save` | Write the current mounted drives, write-protect states, `type`/`sides`/`boot_menu` preferences, and RTC settings to `/c1p_floppy.cfg`. |
 | `fdc reload` | Unmount all drives and re-read `/c1p_floppy.cfg` from the microSD card. |
 | `fdc type <auto\|525\|8>` | Set the default drive type preference for future mounts and `fdc save`. |
 | `fdc sides <auto\|1\|2\|ss\|ds>` | Set the default sides preference for future mounts and `fdc save`. |
 | `fdc bootmenu <auto\|on\|off>` | Set virtual Track 0 boot-menu disk mode (`auto`, `on`, `off`). |
+| `fdc rtc` | Show current RTC configuration (`en`, `clk`, `irqa`, `irqb`, `ca1..cb2`) and live PIA interrupt/output status. |
+| `fdc rtc off` | Disconnect all four RTC channels and disable both `irqa` and `irqb` interrupt routes. |
+| `fdc rtc clock <phi2\|real>` | Select the RTC clock base (`phi2` = C1P `PHI2`, `real` = 1.000 MHz board oscillator). |
+| `fdc rtc <ca1\|ca2\|cb1\|cb2> <off\|rate>` | Set the period for a PIA control line (`off`, `<N>us`, `<N>ms`, `<N>s`, `<N>hz`, or raw ticks, 2 µs – 16.77 s). |
+| `fdc rtc <irqa\|irqb> <off\|irq\|nmi\|both>` | Independently route PIA `/IRQA` or `/IRQB` to C1P `/IRQ`, `/NMI`, both, or neither. |
 | `fdc trace [on\|off]` | Toggle or set verbose track load/save trace logging on the serial console. |
 
 #### Diagnostics & Help
@@ -246,3 +262,106 @@ picocom -b 115200 /dev/serial/by-id/usb-STM_C1P_610_Floppy_Emulator_*-if02-port0
 | `fdc clear` | Debug helper: clear sticky controller status/event flags. |
 | `fdc off` | Unmount all drives and disable the C1P floppy controller. |
 | `help` (or `?`) | Print the built-in command summary. |
+
+---
+
+## 7. Programmable 610 Interval Timer (Real Time Clock)
+
+`c1p_floppy` emulates and extends the OSI 610 expander board's interval timer (`U9–U11`, 74LS390) and its optional jumper pads to the 6820 PIA (`U72`) and CPU interrupt lines:
+
+- **Four independent 24-bit programmable reload channels** drive PIA `CA1`, `CA2`, `CB1`, and `CB2`. Each channel accepts any period from **2 µs to 16.77 s** (`<N>us`, `<N>ms`, `<N>s`, `<N>hz`, or raw tick count; `off` disconnects the channel and holds it idle high). This covers all classic 610 74LS390 decade taps (`10us`, `100us`, `1ms`, `10ms`, `100ms`, `1s`), intermediate `QA` taps (`2us`–`200ms`), and arbitrary rates such as `50hz`, `60hz`, or `250ms`.
+- **Selectable clock base (`rtc_clock`):**
+  - `phi2` *(default)*: clocks from the Challenger 1P's rising `PHI2` (~983.04 kHz), matching original 610 hardware.
+  - `real`: clocks from an internal `50 MHz ÷ 50` prescaler (**exact 1.000 MHz**, ±50 ppm from the board's 12 MHz oscillator), eliminating the ~1.72% (~1 min/hr) wall-clock drift of the C1P's `PHI2` clock.
+- **Synchronous clear:** Any 6502 write to `$C020–$C03F` (mirrored at `$C060`, `$C0A0`, `$C0E0`) resets the `real` prescaler and all four channel counters to 0 in phase.
+- **Independent interrupt routing:** PIA `/IRQA` (driven by `CA1`/`CA2`) and `/IRQB` (driven by `CB1`/`CB2`) can each be independently routed to `off`, `irq` (J1 pin 1), `nmi` (J1 pin 2), or `both`. Both outputs are gated by `bus_active` and disabled at reset so polling software such as OS-65D is unaffected.
+
+### PIA Control Lines (`CA1`, `CA2`, `CB1`, `CB2`)
+
+The MC6820 PIA at `$C000–$C003` provides four peripheral control lines grouped into two symmetric halves:
+
+- **Side A (`CRA` at `$C001`, drives `/IRQA`):** `CA1` (input-only) and `CA2` (dual-purpose input/output).
+- **Side B (`CRB` at `$C003`, drives `/IRQB`):** `CB1` (input-only) and `CB2` (dual-purpose input/output).
+
+On each side (`CRA` for Side A, `CRB` for Side B):
+- **`CA1` / `CB1` (always interrupt inputs):** `CRx` bit 1 selects the active edge (`0` = falling, `1` = rising). An active transition latches `CRx` bit 7 (`IRQA1` / `IRQB1`), and asserts `/IRQA` / `/IRQB` when `CRx` bit 0 = `1`.
+- **`CA2` / `CB2` (dual-purpose):** When `CRx` bit 5 = `0`, `CA2` / `CB2` operates as a second edge-triggered interrupt input: `CRx` bit 4 selects the active edge (`0` = falling, `1` = rising), latching `CRx` bit 6 (`IRQA2` / `IRQB2`) and asserting `/IRQA` / `/IRQB` when `CRx` bit 3 = `1`. *(When `CRx` bit 5 = `1`, `CA2` / `CB2` switches to output mode—handshake, pulse, or manual—and `IRQA2` / `IRQB2` is disabled.)*
+- **Clearing flags:** Reading Port A (`$C000`, with `CRA` bit 2 = `1`) clears `IRQA1` and `IRQA2` and releases `/IRQA`; reading Port B (`$C002`, with `CRB` bit 2 = `1`) clears `IRQB1` and `IRQB2` and releases `/IRQB`.
+
+On an original OSI 610 board, timer taps and `/IRQA`/`/IRQB` were routed to these lines via solder jumpers; `c1p_floppy` replaces those jumpers with `fdc rtc` and `/c1p_floppy.cfg`.
+
+### HexDOS RTC Interrupt Test Example (`RTCTEST.BAS`)
+
+**Why HexDOS uses `CA2` and `/NMI`:** During boot, HexDOS writes `$0C` (`0000_1100b`) to `$C001` (`CRA`), which selects Port A (bit 2 = `1`), configures **`CA2`** as a falling-edge interrupt input (bits 5:4 = `00`), enables `IRQA2` → `/IRQA` (bit 3 = `1`), and leaves `CA1` (`IRQA1`) disabled (bit 0 = `0`). HexDOS expects the 1-second tick on **`CA2`** routed through `/IRQA` to the 6502's **`/NMI`** input (`fdc rtc ca2 1s` and `fdc rtc irqa nmi`).
+
+The standalone BASIC test program is included in [docs/examples/RTCTEST.BAS](examples/RTCTEST.BAS).
+
+1. **Configure the RTC on the serial console** to generate 1-second NMI interrupts on `CA2` (run `fdc save` afterwards if you want to persist this in `/c1p_floppy.cfg`):
+
+   ```text
+   fdc rtc off
+   fdc rtc clock real
+   fdc rtc ca2 1s
+   fdc rtc irqa nmi
+   ```
+
+2. **Boot HexDOS** (`D` at `D/C/W/M?`, press `RETURN` at `MEMORY SIZE?` and `TERMINAL WIDTH?`), and run `RTCTEST` (source in [docs/examples/RTCTEST.BAS](examples/RTCTEST.BAS)):
+
+   ```basic
+   0 IF F THEN POKE 236,1:GOTO 10
+   5 GOTO 100
+   10 REM --- HEXDOS RTC INTERRUPT HANDLER (CALLED VIA GOSUB 0) ---
+   11 REM HEXDOS EXECUTES GOSUB 0 BEFORE A LINE WHEN PEEK(236)=0
+   12 REM AND PEEK(239)=0. LINE 0 CHECKS F SO RUN JUMPS TO 100,
+   13 REM WHILE AN INTERRUPT SETS 236=1 TO PREVENT RE-ENTRY.
+   20 N=N+1
+   25 REM READ 3-BYTE RTC (SECONDS SINCE BOOT, $E8-$EA):
+   26 REM USR(-4)=LSB, USR(-3)=MID, USR(-2)=MSB
+   30 T=USR(-4)+256*USR(-3)+65536*USR(-2)
+   40 PRINT "INT";N;"T=";T;"C=";C
+   50 C=0
+   55 REM RE-ARM FOR NEXT 1S NMI: POKE 239 THEN 238 WITH 255 ($FFFF
+   56 REM = TWO'S COMPLEMENT OF 1), THEN ENABLE WITH POKE 236,0
+   60 IF N<10 THEN POKE 239,255:POKE 238,255:POKE 236,0
+   70 RETURN
+   100 REM --- MAIN PROGRAM ---
+   101 REM LOC 236 ($EC): 0=ENABLE GOSUB 0, NONZERO=DISABLE
+   102 REM LOC 238 ($EE): COUNTDOWN LOW BYTE (INC ON EACH NMI)
+   103 REM LOC 239 ($EF): COUNTDOWN HIGH BYTE (OVERFLOW TO 0)
+   110 F=1:N=0:C=0
+   120 PRINT "RTC INTERRUPT TEST"
+   130 PRINT "WAITING FOR 10 TICKS..."
+   140 POKE 239,255:POKE 238,255:POKE 236,0
+   150 C=C+1
+   160 IF N<10 THEN 150
+   170 POKE 236,1
+   180 PRINT "DONE!"
+   190 END
+   ```
+
+3. **Expected HexDOS session output** (`T` is HexDOS's 3-byte uptime in seconds from `$E8–$EA`, incrementing by 1 each second; `C` is the main-loop iteration count between interrupts):
+
+   ```text
+   OK
+   LIST
+
+    2 HEXASM
+    9 RTCTEST
+    10 *
+   OK
+   RUN "RTCTEST"
+   RTC INTERRUPT TEST
+   WAITING FOR 10 TICKS...
+   INT 1 T= 20 C= 137
+   INT 2 T= 21 C= 188
+   INT 3 T= 22 C= 187
+   INT 4 T= 23 C= 188
+   INT 5 T= 24 C= 188
+   INT 6 T= 25 C= 188
+   INT 7 T= 26 C= 188
+   INT 8 T= 27 C= 188
+   INT 9 T= 28 C= 187
+   INT 10 T= 29 C= 188
+   DONE!
+   OK
+   ```
