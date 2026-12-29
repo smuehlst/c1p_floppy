@@ -65,6 +65,10 @@ OBJS += $(OS_OBJS) $(FATFS_OBJS)
 # is SPI0 flash (not CPU-mapped memory), stripping ALLOC/LOAD prevents both
 # OpenOCD/GDB 'load' and standalone.mk's 'objcopy -O binary' from trying to
 # access 0x0018C000 while preserving the string bytes and symbols in the ELF.
+# .DELETE_ON_ERROR removes a half-made target (e.g. an ELF whose objcopy step
+# failed and still has .flash_rodata ALLOC/LOAD) so the next make rebuilds it.
+.DELETE_ON_ERROR:
+
 $(OBJDIR)/$(PROJ_NAME).elf: $(OBJS) $(LDSCRIPT) | $(OBJDIR)
 	@echo "LD $(PROJ_NAME)"
 	@$(RISCV_CC) $(CFLAGS) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
